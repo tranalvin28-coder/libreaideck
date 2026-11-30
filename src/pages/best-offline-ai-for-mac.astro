@@ -3,7 +3,7 @@ import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
 const allTools = await getCollection("tools");
-const filteredTools = allTools.filter(t => Array.isArray(t.data.platforms) ? t.data.platforms.some(p => /mac/i.test(p)) : /mac/i.test(String(t.data.platforms || ''))).sort((a, b) => (a.data.minVramGb ?? 0) - (b.data.minVramGb ?? 0));
+const filteredTools = allTools.filter(t => Array.isArray(t.data.platforms) ? t.data.platforms.some(p => /mac/i.test(p)) : /mac/i.test(String(t.data.platforms || ''))).sort((a, b) => (a.data.min_vram_gb ?? 0) - (b.data.min_vram_gb ?? 0));
 const totalCount = filteredTools.length;
 
 const categoryMeta: Record<string, { title: string; desc: string }> = {
@@ -35,8 +35,8 @@ const itemListSchema = {
   "itemListElement": filteredTools.map((tool, idx) => ({
     "@type": "ListItem",
     "position": idx + 1,
-    "name": tool.data.name || tool.data.title || tool.slug,
-    "url": `https://libreaideck.com/tool/${tool.slug}/`
+    "name": tool.data.name || tool.data.title || tool.data.slug,
+    "url": `https://libreaideck.com/tool/${tool.data.slug}/`
   }))
 };
 
@@ -94,15 +94,15 @@ const faqSchema = {
             </thead>
             <tbody class="divide-y divide-slate-800/70">
               {items.map((tool) => {
-                const name = tool.data.name || tool.data.title || tool.slug;
-                const vram = tool.data.minVramGb ?? 0;
-                const ram = tool.data.minRamGb ?? 8;
+                const name = tool.data.name || tool.data.title || tool.data.slug;
+                const vram = tool.data.min_vram_gb ?? 0;
+                const ram = tool.data.min_ram_gb ?? 8;
                 const license = tool.data.license || "Open Source";
                 const platforms = Array.isArray(tool.data.platforms) ? tool.data.platforms.join(", ") : (tool.data.platforms || "Windows, macOS, Linux");
                 return (
                   <tr class="hover:bg-slate-800/40 transition">
                     <td class="py-3.5 px-4 font-semibold text-white">
-                      <a href={`/tool/${tool.slug}/`} class="hover:text-cyan-400 transition">{name}</a>
+                      <a href={`/tool/${tool.data.slug}/`} class="hover:text-cyan-400 transition">{name}</a>
                       {tool.data.tagline && <p class="text-xs font-normal text-slate-400 mt-0.5 line-clamp-1">{tool.data.tagline}</p>}
                     </td>
                     <td class="py-3.5 px-4 font-mono text-cyan-300">{vram === 0 ? "0 GB (CPU)" : `${vram} GB`}</td>
@@ -110,7 +110,7 @@ const faqSchema = {
                     <td class="py-3.5 px-4 text-slate-300">{license}</td>
                     <td class="py-3.5 px-4 text-slate-400 text-xs">{platforms}</td>
                     <td class="py-3.5 px-4 text-right">
-                      <a href={`/tool/${tool.slug}/`} class="inline-block px-3 py-1.5 text-xs font-medium rounded-md bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20 border border-cyan-500/30 transition">Benchmark</a>
+                      <a href={`/tool/${tool.data.slug}/`} class="inline-block px-3 py-1.5 text-xs font-medium rounded-md bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20 border border-cyan-500/30 transition">Benchmark</a>
                     </td>
                   </tr>
                 );

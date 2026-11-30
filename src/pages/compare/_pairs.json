@@ -214,5 +214,14 @@
     "nameB": "InvokeAI",
     "category": "Image",
     "angle": "Zero-Config Midjourney-Style SDXL UI vs Unified Canvas Studio"
+  },
+  {
+    "slug": "gpt-sovits-vs-f5-tts",
+    "slugA": "gpt-sovits",
+    "slugB": "f5-tts",
+    "nameA": "GPT-SoVITS",
+    "nameB": "F5-TTS",
+    "category": "Audio",
+    "angle": "5-Second Few-Shot Voice Cloning Studio vs Fast Zero-Shot Flow-Matching TTS"
   }
 ]

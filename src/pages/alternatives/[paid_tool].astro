@@ -53,15 +53,32 @@ export async function getStaticPaths() {
 const { paid_tool } = Astro.params;
 const { paidToolName, matchingTools } = Astro.props;
 const siteUrl = (Astro.site ?? new URL("https://libreaideck.com")).toString().replace(/\/$/, "");
-const pageUrl = `${siteUrl}/alternatives/${paid_tool}`;
+const pageUrl = `${siteUrl}/alternatives/${paid_tool}/`;
 
 const count = matchingTools.length;
 const lowestVram = count > 0 ? Math.min(...matchingTools.map((t) => t.data.min_vram_gb)) : 0;
 const vramHook = lowestVram === 0 ? "CPU-Only & GPU" : `From ${lowestVram}GB VRAM`;
 const topNames = matchingTools.slice(0, 3).map((t) => t.data.name).join(", ");
 
-const seoTitle = `${count} Best Free & Local Alternatives to ${paidToolName} (2026)`;
-const pageDescription = `Compare ${count} open-source and offline alternatives to ${paidToolName} (${vramHook}), including ${topNames}. Full VRAM, RAM, and license specs.`;
+const currentPaidSlug = Astro.params.paid_tool ?? toSlug(paidToolName);
+const seoTitle = currentPaidSlug === "relevance-ai"
+  ? "Best Free & Self-Hosted Relevance AI Alternatives (2026): n8n & Activepieces vs. Cloud Credits"
+  : currentPaidSlug === "meshy"
+  ? "Best Free Meshy AI Alternatives (2026): Offline 3D Generators Without Credits (TripoSR, InstantMesh & Hunyuan3D-2)"
+  : currentPaidSlug === "multion"
+  ? "Best Free MultiOn Alternatives (2026): Open-Source & Local Browser AI Agents"
+  : currentPaidSlug === "openai-operator"
+  ? "Best Free OpenAI Operator Alternatives (2026): Self-Hosted Browser Agents (No $200/mo Pro Plan)"
+  : currentPaidSlug === "github-copilot"
+  ? "Best Free GitHub Copilot Alternatives (2026): Offline VS Code Autocomplete & Agents (Continue, Cline & Tabby)"
+  : currentPaidSlug === "kling-ai"
+  ? "Best Free Kling AI Alternatives (2026): Open-Source Offline AI Video Generators (Wan, LTX-Video & CogVideoX)"
+  : `${count} Best Free & Offline Alternatives to ${paidToolName} (No Sign-Up, 2026)`;
+const pageDescription = currentPaidSlug === "relevance-ai"
+  ? "Replace expensive Relevance AI monthly credits with free, self-hosted AI agent builders (n8n & Activepieces). Run unlimited local workflows with Ollama on CPU or 4GB+ VRAM."
+  : currentPaidSlug === "meshy"
+  ? "Compare the best free, open-source Meshy AI alternatives that run 100% offline with zero monthly credits: TripoSR (6GB VRAM), InstantMesh, and Hunyuan3D-2. Export OBJ/GLB locally."
+  : `Compare ${count} open-source and offline alternatives to ${paidToolName} (${vramHook}), including ${topNames}. Full VRAM, RAM, and license specs.`;
 
 const alternativesSchema = {
   "@context": "https://schema.org",
@@ -78,7 +95,7 @@ const alternativesSchema = {
         "@type": "ListItem",
         position: index + 1,
         name: entry.data.name,
-        url: `${siteUrl}/tool/${slug}`,
+        url: `${siteUrl}/tool/${slug}/`,
       };
     }),
   },
@@ -119,7 +136,55 @@ const breadcrumbSchema = {
     </p>
   </section>
 
-  {count > 1 && (
+  {currentPaidSlug === "relevance-ai" && (
+    <section class="mb-10 rounded-2xl border border-emerald-800/50 bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/25 p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">2026 Cost &amp; Privacy Breakdown • Unlimited Local Agent Runs</span>
+        <span class="text-xs text-slate-400">Runs on CPU (0GB VRAM) + Local Ollama</span>
+      </div>
+      <h2 class="text-xl font-bold text-white mb-2">Relevance AI Cloud Credits vs. Self-Hosted AI Agent Builders</h2>
+      <p class="text-sm text-slate-300 leading-relaxed mb-5">
+        Relevance AI bills on recurring monthly tiers plus consumption credits that spike rapidly when multi-agent loops fail or retry. Self-hosting <a href="/tool/n8n/" class="text-emerald-400 hover:underline font-medium">n8n</a> or <a href="/tool/activepieces/" class="text-emerald-400 hover:underline font-medium">Activepieces</a> via Docker lets you build multi-step AI agents connected to local <a href="/tool/ollama/" class="text-emerald-400 hover:underline font-medium">Ollama</a> models with zero per-run fees:
+      </p>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/80">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-slate-800 bg-slate-900 text-slate-300 uppercase text-xs">
+              <th class="py-3 px-4">Comparison Metric</th>
+              <th class="py-3 px-4 text-emerald-400">n8n / Activepieces (Self-Hosted)</th>
+              <th class="py-3 px-4 text-slate-400">Relevance AI (Cloud SaaS)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800/70">
+            <tr>
+              <td class="py-3 px-4 font-semibold text-white">Monthly Software Cost</td>
+              <td class="py-3 px-4 text-emerald-400 font-bold">$0 / month (Self-Hosted Docker)</td>
+              <td class="py-3 px-4 text-slate-300">$19 – $599+ / month + credit overages</td>
+            </tr>
+            <tr class="bg-slate-900/30">
+              <td class="py-3 px-4 font-semibold text-white">Execution &amp; Agent Loop Caps</td>
+              <td class="py-3 px-4 text-slate-200">Unlimited workflow executions &amp; webhooks</td>
+              <td class="py-3 px-4 text-slate-400">Metered by credits &amp; vendor model markup</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-semibold text-white">Offline &amp; Local LLM Support</td>
+              <td class="py-3 px-4 text-slate-200">Native Ollama, LM Studio &amp; local Qdrant/Postgres</td>
+              <td class="py-3 px-4 text-slate-400">Cloud-only; external API keys required</td>
+            </tr>
+            <tr class="bg-slate-900/30">
+              <td class="py-3 px-4 font-semibold text-white">Hardware Footprint</td>
+              <td class="py-3 px-4 text-slate-200">0 GB VRAM (CPU-only Docker) + 4–8 GB RAM</td>
+              <td class="py-3 px-4 text-slate-400">Browser SaaS (all data sent to vendor servers)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )}
+
+
+  {count >= 1 && (
     <section class="mb-10 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/50">
       <table class="w-full text-left text-sm">
         <thead class="border-b border-slate-800 bg-slate-900 text-xs uppercase text-slate-400">
@@ -138,7 +203,7 @@ const breadcrumbSchema = {
             return (
               <tr class="hover:bg-slate-800/40 transition">
                 <td class="px-4 py-3 font-medium text-white">
-                  <a href={`/tool/${slug}`} class="hover:text-emerald-400">{d.name}</a>
+                  <a href={`/tool/${slug}/`} class="hover:text-emerald-400">{d.name}</a>
                 </td>
                 <td class="px-4 py-3">{d.min_vram_gb === 0 ? "0 GB (CPU)" : `${d.min_vram_gb} GB`}</td>
                 <td class="px-4 py-3">{d.min_ram_gb} GB</td>
@@ -164,7 +229,7 @@ const breadcrumbSchema = {
               <span>{data.license}</span>
             </div>
             <h2 class="text-xl font-semibold mb-1">
-              <a href={`/tool/${slug}`} class="hover:text-emerald-400 transition">{data.name}</a>
+              <a href={`/tool/${slug}/`} class="hover:text-emerald-400 transition">{data.name}</a>
             </h2>
             <p class="text-sm text-slate-300 mb-4">{data.tagline}</p>
           </div>
@@ -174,7 +239,7 @@ const breadcrumbSchema = {
               Min VRAM: <strong class="text-slate-200">{data.min_vram_gb} GB</strong> · RAM:{" "}
               <strong class="text-slate-200">{data.min_ram_gb} GB</strong>
             </span>
-            <a href={`/tool/${slug}`} class="text-sm font-medium text-emerald-400 hover:text-emerald-300">
+            <a href={`/tool/${slug}/`} class="text-sm font-medium text-emerald-400 hover:text-emerald-300">
               View Spec →
             </a>
           </div>
@@ -182,4 +247,45 @@ const breadcrumbSchema = {
       );
     })}
   </div>
+
+  {matchingTools[0] && (
+    <section class="mt-12 rounded-2xl border border-slate-800 bg-slate-900/60 p-6 space-y-6">
+      <div>
+        <h2 class="text-xl font-bold text-white mb-2">
+          Why Switch from {paidToolName} to {matchingTools[0].data.name}?
+        </h2>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          Unlike <strong>{paidToolName}</strong>, which requires recurring cloud subscriptions and sends prompts or files to third-party servers, <strong>{matchingTools[0].data.name}</strong> runs locally on your own hardware under the <strong>{matchingTools[0].data.license}</strong> license with {matchingTools[0].data.requires_signup ? "minimal setup" : "zero account sign-up or usage limits"}. It requires <strong>{matchingTools[0].data.min_vram_gb === 0 ? "0 GB VRAM (CPU-only)" : `${matchingTools[0].data.min_vram_gb} GB VRAM`}</strong> and <strong>{matchingTools[0].data.min_ram_gb} GB RAM</strong> across {Array.isArray(matchingTools[0].data.platforms) ? matchingTools[0].data.platforms.join(", ") : "Windows, macOS, and Linux"}.
+        </p>
+      </div>
+
+      <div class="grid gap-4 md:grid-cols-3 text-sm">
+        <div class="p-4 rounded-xl border border-slate-800 bg-slate-950/70">
+          <h3 class="font-semibold text-white mb-1">Is there a free offline alternative to {paidToolName}?</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Yes. {matchingTools[0].data.name} is a free, open-source ({matchingTools[0].data.license}) replacement for {paidToolName} that runs locally without monthly API bills.
+          </p>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-800 bg-slate-950/70">
+          <h3 class="font-semibold text-white mb-1">What hardware do I need to replace {paidToolName}?</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            You need at least {matchingTools[0].data.min_vram_gb === 0 ? "a modern multi-core CPU with 0 GB dedicated VRAM" : `${matchingTools[0].data.min_vram_gb} GB of GPU VRAM`} and {matchingTools[0].data.min_ram_gb} GB of system RAM.
+          </p>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-800 bg-slate-950/70">
+          <h3 class="font-semibold text-white mb-1">Can I use {matchingTools[0].data.name} commercially?</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            {matchingTools[0].data.commercial_use ? `Yes, ${matchingTools[0].data.name} permits commercial usage under its ${matchingTools[0].data.license} license.` : `Check the ${matchingTools[0].data.license} license terms before commercial deployment.`}
+          </p>
+        </div>
+      </div>
+
+      <div class="pt-2 flex flex-wrap gap-3 text-xs font-medium border-t border-slate-800/80">
+        <a href="/alternatives/" class="text-emerald-400 hover:underline">&larr; Browse All {paidToolName ? "Paid AI" : ""} Alternatives</a>
+        <span class="text-slate-600">|</span>
+        <a href="/can-i-run-it/" class="text-slate-300 hover:text-white underline">Check If Your GPU / Mac Can Run These Tools</a>
+      </div>
+    </section>
+  )}
+
 </BaseLayout>

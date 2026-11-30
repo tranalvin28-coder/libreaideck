@@ -28,7 +28,7 @@ export async function getStaticPaths() {
 const { tool, relatedTools } = Astro.props;
 const toSlug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const siteUrl = (Astro.site ?? new URL("https://libreaideck.com")).toString().replace(/\/$/, "");
-const pageUrl = `${siteUrl}/tool/${tool.slug}`;
+const pageUrl = `${siteUrl}/tool/${tool.slug}/`;
 const primaryAlt = tool.alternative_to[0];
 const allAlts = tool.alternative_to.join(", ");
 
@@ -36,11 +36,13 @@ const vramText = tool.min_vram_gb === 0
   ? `CPU-Only (${tool.min_ram_gb}GB RAM)`
   : `${tool.min_vram_gb}GB VRAM`;
 
-const seoTitle = tool.min_vram_gb === 0
-  ? `${tool.name} (2026): CPU-Only Offline ${tool.category} AI (${tool.min_ram_gb}GB RAM)`
-  : `${tool.name} (2026): ${tool.min_vram_gb}GB VRAM Offline ${tool.category} AI`;
+const seoTitle = tool.slug === "perplexica"
+  ? "Perplexica Review & Docker Setup (2026): Free Self-Hosted Perplexity Pro Alternative"
+  : `${tool.name} Offline Specs & Setup (${tool.min_vram_gb === 0 ? "CPU / 0GB VRAM" : tool.min_vram_gb + "GB VRAM"}) — Free ${primaryAlt || "Local AI"} Alternative`;
 
-const seoDescription = `${tool.tagline} Runs 100% offline (${vramText}, ${tool.license}). Free local alternative to ${allAlts || "cloud AI"} with real test notes.`;
+const seoDescription = tool.slug === "perplexica"
+  ? "Complete Perplexica setup guide & VRAM benchmarks (2026). Run a private, $0/mo Perplexity Pro alternative using Docker, SearXNG, and local Ollama models (4GB–8GB VRAM)."
+  : `${tool.tagline} Runs 100% offline (${vramText}, ${tool.license}). Free local alternative to ${allAlts || "cloud AI"} with real test notes.`;
 
 const faqList = [
   {
@@ -56,6 +58,14 @@ const faqList = [
   {
     q: `Can I use ${tool.name} commercially as a free alternative to ${primaryAlt || "paid AI"}?`,
     a: `${tool.name} is licensed under ${tool.license}${tool.commercial_use ? " and allows commercial use" : ""}. It serves as a self-hosted alternative to ${allAlts || "subscription AI tools"}.`,
+  },
+  {
+    q: `What are the minimum VRAM and RAM requirements for ${tool.name}?`,
+    a: `${tool.name} requires at least ${tool.min_vram_gb === 0 ? "0 GB VRAM (runs on CPU)" : tool.min_vram_gb + " GB VRAM"} and ${tool.min_ram_gb} GB system RAM on ${tool.platforms.join(", ")}.`,
+  },
+  {
+    q: `Can ${tool.name} run on MacBook Apple Silicon or an RTX 3060 12GB?`,
+    a: `${tool.platforms.includes("macOS") ? "Yes, " + tool.name + " supports macOS Apple Silicon (M1/M2/M3/M4)" : tool.name + " targets Linux/Windows GPUs"} and runs smoothly on mid-range GPUs like the NVIDIA RTX 3060 12GB. ${tool.real_test_summary}`,
   },
 ];
 
@@ -101,7 +111,7 @@ const breadcrumbItems = [
           "@type": "ListItem",
           position: 2,
           name: `${primaryAlt} Alternatives`,
-          item: `${siteUrl}/alternatives/${toSlug(primaryAlt)}`,
+          item: `${siteUrl}/alternatives/${toSlug(primaryAlt)}/`,
         },
         {
           "@type": "ListItem",
@@ -141,7 +151,7 @@ const breadcrumbSchema = {
     {primaryAlt && (
       <>
         <span>/</span>
-        <a href={`/alternatives/${toSlug(primaryAlt)}`} class="hover:text-slate-200">
+        <a href={`/alternatives/${toSlug(primaryAlt)}/`} class="hover:text-slate-200">
           {primaryAlt} Alternatives
         </a>
       </>
@@ -162,7 +172,7 @@ const breadcrumbSchema = {
           </span>
           <span class="text-xs text-slate-400">Verified: {tool.last_verified}</span>
         </div>
-        <h1 class="text-3xl font-bold text-white mb-2">{tool.name}</h1>
+        <h1 class="text-3xl font-bold text-white mb-2">{tool.slug === "perplexica" ? "Perplexica: Self-Hosted AI Search Engine (Docker + Ollama Setup)" : tool.name}</h1>
         <p class="text-slate-300 max-w-3xl">{tool.tagline}</p>
       </div>
 
@@ -224,7 +234,7 @@ const breadcrumbSchema = {
       </div>
       <div class="flex flex-wrap items-center gap-2 shrink-0">
         <a
-          href={tool.min_vram_gb === 0 ? "/vram/cpu-only" : tool.min_vram_gb <= 4 ? "/vram/4gb" : tool.min_vram_gb <= 6 ? "/vram/6gb" : "/vram/8gb"}
+          href={tool.min_vram_gb === 0 ? "/vram/cpu-only/" : tool.min_vram_gb <= 4 ? "/vram/4gb/" : tool.min_vram_gb <= 6 ? "/vram/6gb/" : "/vram/8gb/"}
           class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition"
         >
           {tool.min_vram_gb === 0 ? "More CPU-Only AI" : `More ≤${tool.min_vram_gb <= 8 ? tool.min_vram_gb : 8}GB Tools`}
@@ -281,7 +291,7 @@ const breadcrumbSchema = {
         <span class="text-slate-400">Alternative to:</span>
         {tool.alternative_to.map((alt) => (
           <a
-            href={`/alternatives/${toSlug(alt)}`}
+            href={`/alternatives/${toSlug(alt)}/`}
             class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs"
           >
             {alt}
@@ -289,6 +299,62 @@ const breadcrumbSchema = {
         ))}
       </div>
     </section>
+  
+    {tool.slug === "perplexica" && (
+      <section class="space-y-6 border-t border-slate-800 pt-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">2026 Self-Hosted Search Benchmark • Save $240/Year</span>
+          <h2 class="text-xl font-bold text-white mt-1 mb-2">Perplexica vs. Perplexity Pro: Why Self-Host?</h2>
+          <p class="text-sm text-slate-300 leading-relaxed mb-4">
+            Perplexica pairs a local <strong>SearXNG</strong> metasearch instance (aggregating Google, Bing, DuckDuckGo, arXiv, and Reddit without tracking) with local <strong>Ollama</strong> or <strong>LM Studio</strong> models to deliver cited answers with zero subscription fees or query caps.
+          </p>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/80">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-slate-800 bg-slate-900 text-slate-300 uppercase text-xs">
+                  <th class="py-3 px-4">Feature</th>
+                  <th class="py-3 px-4 text-emerald-400">Perplexica (Self-Hosted)</th>
+                  <th class="py-3 px-4 text-slate-400">Perplexity Pro (Cloud)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/70">
+                <tr>
+                  <td class="py-3 px-4 font-semibold text-white">Monthly Cost</td>
+                  <td class="py-3 px-4 text-emerald-400 font-bold">$0 / month (MIT Open Source)</td>
+                  <td class="py-3 px-4 text-slate-300">$20 / month ($240/year)</td>
+                </tr>
+                <tr class="bg-slate-900/30">
+                  <td class="py-3 px-4 font-semibold text-white">Search Privacy</td>
+                  <td class="py-3 px-4 text-slate-200">100% private via local SearXNG (no IP or query logs)</td>
+                  <td class="py-3 px-4 text-slate-400">Cloud account required; queries logged</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-4 font-semibold text-white">Recommended Local Models</td>
+                  <td class="py-3 px-4 text-slate-200"><code class="text-xs bg-slate-800 px-1.5 py-0.5 rounded">qwen3:4b</code> (4GB VRAM) or <code class="text-xs bg-slate-800 px-1.5 py-0.5 rounded">qwen3:8b</code> (6GB–8GB VRAM) + <code class="text-xs bg-slate-800 px-1.5 py-0.5 rounded">nomic-embed-text</code></td>
+                  <td class="py-3 px-4 text-slate-400">Cloud frontier models only</td>
+                </tr>
+                <tr class="bg-slate-900/30">
+                  <td class="py-3 px-4 font-semibold text-white">Focus Modes</td>
+                  <td class="py-3 px-4 text-slate-200">All Web, Academic (arXiv), YouTube, Reddit, Writing</td>
+                  <td class="py-3 px-4 text-slate-300">Web, Academic, Social, Finance</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-slate-800 bg-slate-950 p-5">
+          <h3 class="text-base font-bold text-white mb-2">Quick 3-Step Docker + Ollama Setup (Windows, macOS &amp; Linux)</h3>
+          <ol class="list-decimal pl-5 space-y-2 text-sm text-slate-300">
+            <li>Pull one chat model and one lightweight embedding model in <a href="/tool/ollama/" class="text-emerald-400 hover:underline font-medium">Ollama</a>: <code class="text-xs bg-slate-900 border border-slate-800 px-2 py-0.5 rounded text-emerald-300">ollama pull qwen3:4b &amp;&amp; ollama pull nomic-embed-text</code></li>
+            <li>Clone the repository and copy the sample config: <code class="text-xs bg-slate-900 border border-slate-800 px-2 py-0.5 rounded text-emerald-300">git clone https://github.com/ItzCrazyKns/Perplexica.git &amp;&amp; cd Perplexica &amp;&amp; cp sample.config.toml config.toml</code></li>
+            <li>Start Perplexica + SearXNG in Docker and open <code class="text-xs text-emerald-300">http://localhost:3000</code>: <code class="text-xs bg-slate-900 border border-slate-800 px-2 py-0.5 rounded text-emerald-300">docker compose up -d</code></li>
+          </ol>
+        </div>
+      </section>
+    )}
+
   </article>
 
   <section class="mt-10 bg-slate-900/70 border border-slate-800 rounded-2xl p-6">
@@ -319,13 +385,13 @@ const breadcrumbSchema = {
                 <span>VRAM: {rel.min_vram_gb} GB · RAM: {rel.min_ram_gb} GB</span>
               </div>
               <h3 class="text-base font-semibold text-white mb-1">
-                <a href={`/tool/${rel.slug}`} class="hover:text-emerald-400 transition">
+                <a href={`/tool/${rel.slug}/`} class="hover:text-emerald-400 transition">
                   {rel.name}
                 </a>
               </h3>
               <p class="text-xs text-slate-300 mb-3">{rel.tagline}</p>
             </div>
-            <a href={`/tool/${rel.slug}`} class="text-xs font-medium text-emerald-400 hover:text-emerald-300">
+            <a href={`/tool/${rel.slug}/`} class="text-xs font-medium text-emerald-400 hover:text-emerald-300">
               View {rel.name} specs →
             </a>
           </article>
@@ -333,4 +399,22 @@ const breadcrumbSchema = {
       </div>
     </section>
   )}
+
+  <section class="max-w-5xl mx-auto px-4 sm:px-6 pb-10">
+    <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Hardware Compatibility Guide</p>
+        <p class="text-sm text-slate-300 mt-1">
+          Looking for more offline tools that fit your GPU or Mac? Explore verified directories by VRAM tier:
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs font-semibold">
+        <a href="/best-offline-ai-for-4gb-vram/" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700">4GB VRAM Guide</a>
+        <a href="/vram/6gb/" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700">6GB VRAM Tools</a>
+        <a href="/best-offline-ai-for-8gb-vram/" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700">8GB VRAM Guide</a>
+        <a href="/best-offline-ai-for-rtx-3060-12gb/" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700">RTX 3060 12GB</a>
+      </div>
+    </div>
+  </section>
+
 </BaseLayout>

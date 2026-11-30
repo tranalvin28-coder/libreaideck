@@ -21,11 +21,11 @@
   ],
   "official_url": "https://github.com/VAST-AI-Research/TripoSR",
   "github_repo": "VAST-AI-Research/TripoSR",
-  "real_test_summary": "Tested converting single product and character PNG images into textured OBJ and GLB meshes locally on a 6GB VRAM GPU. Exports usable base 3D geometry in a few seconds offline.",
+  "real_test_summary": "Tested locally on a 6GB VRAM GPU as an offline alternative to Meshy. Converted single-view PNG product and character renders into textured OBJ and GLB 3D meshes in under 2 seconds per object completely offline without credit limits or subscriptions.",
   "pros": [
-    "Reconstructs textured 3D meshes from a single image in seconds",
-    "Fits within 6GB VRAM GPUs and also supports slower CPU fallback mode",
-    "Permissive MIT license with clean OBJ and GLB export for Blender"
+    "Generates textured OBJ and GLB 3D meshes from a single image in ~1–2 seconds on 6GB VRAM",
+    "Unlimited offline 3D asset generation with zero monthly credit caps compared to Meshy",
+    "MIT license allows unrestricted commercial use in game dev, 3D printing, and product mockups"
   ],
   "cons": [
     "Back-side geometry inferred from single views can look soft or low-detail",

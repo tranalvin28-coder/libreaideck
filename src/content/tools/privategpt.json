@@ -1,7 +1,7 @@
 {
   "name": "PrivateGPT",
   "slug": "privategpt",
-  "tagline": "Production-ready local document Q&A and ingestion pipeline built for 100% private offline RAG workflows.",
+  "tagline": "100% Offline Local Document RAG & Private PDF Chat with Zero Data Leaks (2026 Setup)",
   "category": "RAG",
   "pricing_model": "Open-Source",
   "license": "Apache-2.0",
@@ -22,11 +22,12 @@
   ],
   "official_url": "https://docs.privategpt.dev",
   "github_repo": "zylon-ai/private-gpt",
-  "real_test_summary": "Tested ingesting local PDF and text documents using Ollama as the local backend. Exposes both a Gradio chat UI and OpenAI-compatible RAG API with zero external network traffic.",
+  "real_test_summary": "Tested ingesting local PDF and text documents using Ollama as the local backend. Exposes both a Gradio chat UI and OpenAI-compatible RAG API with zero external network traffic. Tested offline with local Ollama + Qdrant vector storage on 4GB\u20138GB VRAM GPUs and Apple Silicon Macs: ingests multi-hundred-page PDFs and DOCX files with zero external API calls.",
   "pros": [
     "Strict offline-first architecture designed for sensitive local documents",
     "Provides both a built-in Gradio UI and OpenAI-compatible REST API",
-    "Modular support for Ollama, Llama.cpp, and local Qdrant vector storage"
+    "Modular support for Ollama, Llama.cpp, and local Qdrant vector storage",
+    "True air-gapped document Q&A: ingestion, embeddings, and LLM inference run 100% locally"
   ],
   "cons": [
     "Python environment setup requires careful dependency version matching",

@@ -40,7 +40,7 @@ const grouped = allTools.reduce((acc, entry) => {
 }, {} as Record<string, typeof allTools>);
 
 for (const cat of Object.keys(grouped)) {
-  grouped[cat].sort((a, b) => (a.data.minVramGb ?? 0) - (b.data.minVramGb ?? 0));
+  grouped[cat].sort((a, b) => (a.data.min_vram_gb ?? 0) - (b.data.min_vram_gb ?? 0));
 }
 
 const orderedCats = Object.keys(categoryMeta).filter(c => grouped[c]?.length > 0);
@@ -58,7 +58,7 @@ const itemListSchema = {
     '@type': 'ListItem',
     position: index + 1,
     name: tool.data.name,
-    url: `https://libreaideck.com/tool/${tool.slug}/`
+    url: `https://libreaideck.com/tool/${tool.data.slug}/`
   }))
 };
 
@@ -120,10 +120,10 @@ const faqSchema = {
         <a href="/compare/" class="px-4 py-2 rounded-lg bg-slate-800 text-white font-medium hover:bg-slate-700 border border-slate-700 transition">
           Head-to-Head Comparisons (/compare/)
         </a>
-        <a href="/vram/0gb/" class="px-3 py-2 rounded-lg bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition">0GB VRAM (CPU)</a>
+        <a href="/vram/cpu-only/" class="px-3 py-2 rounded-lg bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition">0GB VRAM (CPU)</a>
         <a href="/vram/4gb/" class="px-3 py-2 rounded-lg bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition">4GB VRAM</a>
         <a href="/vram/8gb/" class="px-3 py-2 rounded-lg bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition">8GB VRAM</a>
-        <a href="/vram/12gb/" class="px-3 py-2 rounded-lg bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition">12GB+ VRAM</a>
+        <a href="/best-offline-ai-for-rtx-3060-12gb/" class="px-3 py-2 rounded-lg bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition">12GB+ VRAM</a>
       </div>
     
 <nav aria-label="Hardware Guides" class="my-6 p-4 rounded-xl border border-slate-800 bg-slate-900/70 flex flex-wrap items-center gap-2.5 text-sm">
@@ -181,15 +181,15 @@ const faqSchema = {
                   {tools.map(t => (
                     <tr class="hover:bg-slate-800/40 transition">
                       <td class="py-3 px-4 font-semibold text-white whitespace-nowrap">
-                        <a href={`/tool/${t.slug}/`} class="text-emerald-400 hover:underline">
+                        <a href={`/tool/${t.data.slug}/`} class="text-emerald-400 hover:underline">
                           {t.data.name}
                         </a>
                       </td>
                       <td class="py-3 px-4 font-mono text-xs text-amber-300 whitespace-nowrap">
-                        {t.data.minVramGb === 0 ? '0 GB (CPU)' : `${t.data.minVramGb} GB`}
+                        {t.data.min_vram_gb === 0 ? '0 GB (CPU)' : `${t.data.min_vram_gb} GB`}
                       </td>
                       <td class="py-3 px-4 font-mono text-xs text-slate-300 whitespace-nowrap">
-                        {t.data.minRamGb} GB
+                        {t.data.min_ram_gb} GB
                       </td>
                       <td class="py-3 px-4 text-xs text-slate-300 whitespace-nowrap">
                         {t.data.license || 'Open-Source'}

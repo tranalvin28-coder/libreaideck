@@ -35,7 +35,7 @@ const schema = {
     <p class="text-slate-400 mb-8">Replace monthly AI subscriptions with local, private, open-source software verified by VRAM and hardware requirements.</p>
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
       {alternatives.map((alt) => (
-        <a href={`/alternatives/${alt.slug}`} class="rounded-xl border border-slate-800 bg-slate-900/70 hover:border-emerald-500/50 p-4 transition flex items-center justify-between">
+        <a href={`/alternatives/${alt.slug}/`} class="rounded-xl border border-slate-800 bg-slate-900/70 hover:border-emerald-500/50 p-4 transition flex items-center justify-between">
           <span class="font-semibold text-white">{alt.name} Alternatives</span>
           <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">{alt.count} {alt.count === 1 ? "tool" : "tools"}</span>
         </a>

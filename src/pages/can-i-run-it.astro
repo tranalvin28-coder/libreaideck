@@ -154,10 +154,10 @@ const toolsData = [{"name":"Activepieces","slug":"activepieces","tagline":"MIT-l
       : `<span class="px-2 py-0.5 text-xs font-semibold rounded ${isCompatible ? 'bg-sky-500/15 text-sky-300' : 'bg-amber-500/15 text-amber-300'}">${tool.min_vram_gb}GB VRAM</span>`;
 
     const actionHtml = isCompatible
-      ? `<a href="/tool/${tool.slug}" class="inline-block mt-3 text-sm font-semibold text-emerald-400 hover:text-emerald-300">View Install &amp; Benchmark →</a>`
+      ? `<a href="/tool/${tool.slug}/" class="inline-block mt-3 text-sm font-semibold text-emerald-400 hover:text-emerald-300">View Install &amp; Benchmark →</a>`
       : `<div class="mt-3 flex items-center gap-3 text-xs font-semibold">
            <a href="https://runpod.io?ref=xhjwok0s" target="_blank" rel="sponsored noopener noreferrer" class="text-indigo-400 hover:text-indigo-300">Run on RunPod →</a>
-           <a href="/tool/${tool.slug}" class="text-slate-400 hover:text-slate-200">Specs</a>
+           <a href="/tool/${tool.slug}/" class="text-slate-400 hover:text-slate-200">Specs</a>
          </div>`;
 
     return `
@@ -171,7 +171,7 @@ const toolsData = [{"name":"Activepieces","slug":"activepieces","tagline":"MIT-l
             </div>
           </div>
           <h3 class="text-base font-bold text-white">
-            <a href="/tool/${tool.slug}" class="hover:underline">${tool.name}</a>
+            <a href="/tool/${tool.slug}/" class="hover:underline">${tool.name}</a>
           </h3>
           <p class="text-xs text-slate-400 mt-1 line-clamp-2">${tool.tagline}</p>
         </div>

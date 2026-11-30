@@ -15,6 +15,7 @@ const {
 
 const siteOrigin = (Astro.site ?? new URL('https://libreaideck.com')).toString().replace(/\/$/, '');
 const canonicalURL = new URL(Astro.url.pathname, siteOrigin).toString();
+const normalizedCanonical = canonicalURL.endsWith("/") ? canonicalURL : `${canonicalURL}/`;
 const ogImageURL = `${siteOrigin}/og-image.svg`;
 ---
 
@@ -33,14 +34,14 @@ const ogImageURL = `${siteOrigin}/og-image.svg`;
     <meta name="google-site-verification" content="JPLSqONrld2-oFmc7LMo2gUkmNwuyz6TsnBY-8wSid0" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalURL} />
+    <link rel="canonical" href={normalizedCanonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
     <meta property="og:site_name" content="LibreAIDeck" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={ogType} />
-    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:url" content={normalizedCanonical} />
     <meta property="og:image" content={ogImageURL} />
 
     <meta name="twitter:card" content="summary_large_image" />
@@ -63,8 +64,8 @@ const ogImageURL = `${siteOrigin}/og-image.svg`;
         <nav aria-label="Primary Navigation" class="flex items-center gap-3.5 sm:gap-4 text-xs sm:text-sm text-slate-300 overflow-x-auto pb-1 md:pb-0">
           <a href="/" class="hover:text-white transition whitespace-nowrap shrink-0">Directory</a>
           <a href="/best-offline-ai-tools/" class="hover:text-white transition whitespace-nowrap shrink-0">All Tools (62)</a>
-          <a href="/vram/cpu-only" class="hover:text-white transition whitespace-nowrap shrink-0">CPU-Only</a>
-          <a href="/vram/8gb" class="hover:text-white transition whitespace-nowrap shrink-0">≤8GB VRAM</a>
+          <a href="/vram/cpu-only/" class="hover:text-white transition whitespace-nowrap shrink-0">CPU-Only</a>
+          <a href="/vram/8gb/" class="hover:text-white transition whitespace-nowrap shrink-0">≤8GB VRAM</a>
           <a href="/alternatives/" class="text-emerald-400 hover:text-emerald-300 font-medium transition whitespace-nowrap shrink-0">Alternatives</a>
           <a href="/compare/" class="hover:text-white transition whitespace-nowrap shrink-0">Compare</a>
           <a href="/can-i-run-it/" class="hidden md:inline-block font-medium text-emerald-400 hover:text-emerald-300 transition whitespace-nowrap shrink-0">Can I Run It?</a>

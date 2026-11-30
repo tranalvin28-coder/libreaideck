@@ -20,7 +20,36 @@ const lighter = Number(toolA.min_vram_gb || 0) <= Number(toolB.min_vram_gb || 0)
 const pageTitle = `${toolA.name} vs ${toolB.name} (2026): VRAM & Offline Comparison | LibreAIDeck`;
 const pageDesc = `Compare ${toolA.name} (${toolA.min_vram_gb}GB VRAM) vs ${toolB.name} (${toolB.min_vram_gb}GB VRAM) hardware requirements and local speed.`;
 const amazonUrl = maxVram === 0 ? "https://www.amazon.com/s?k=32GB+DDR5+RAM&tag=libreaideck-20" : maxVram <= 8 ? "https://www.amazon.com/s?k=RTX+3060+12GB&tag=libreaideck-20" : "https://www.amazon.com/s?k=RTX+4070+Ti+Super+16GB&tag=libreaideck-20";
-const faqSchema = { "@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{ "@type": "Question", "name": `Which uses less VRAM: ${toolA.name} or ${toolB.name}?`, "acceptedAnswer": { "@type": "Answer", "text": `${toolA.name} needs ${toolA.min_vram_gb}GB VRAM (${toolA.min_ram_gb}GB RAM), while ${toolB.name} needs ${toolB.min_vram_gb}GB VRAM (${toolB.min_ram_gb}GB RAM). ${lighter.name} is lighter.` } }] };
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": `Which uses less VRAM: ${toolA.name} or ${toolB.name}?`,
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": `${toolA.name} requires ${toolA.min_vram_gb === 0 ? "0GB VRAM (CPU-only)" : toolA.min_vram_gb + "GB VRAM"} and ${toolA.min_ram_gb}GB RAM, while ${toolB.name} requires ${toolB.min_vram_gb === 0 ? "0GB VRAM (CPU-only)" : toolB.min_vram_gb + "GB VRAM"} and ${toolB.min_ram_gb}GB RAM. ${lighter.name} has the lighter hardware footprint.`
+      }
+    },
+    {
+      "@type": "Question",
+      "name": `What is the main difference between ${toolA.name} and ${toolB.name}?`,
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": `${pair.angle || `${toolA.name} vs ${toolB.name}`}. ${toolA.name} is licensed under ${toolA.license}, whereas ${toolB.name} is licensed under ${toolB.license}.`
+      }
+    },
+    {
+      "@type": "Question",
+      "name": `Can I run ${toolA.name} and ${toolB.name} completely offline without sign-up?`,
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": `${toolA.name} runs ${toolA.runs_offline ? "100% offline" : "with optional network features"} (${toolA.requires_signup ? "sign-up required" : "no sign-up"}), and ${toolB.name} runs ${toolB.runs_offline ? "100% offline" : "with optional network features"} (${toolB.requires_signup ? "sign-up required" : "no sign-up"}).`
+      }
+    }
+  ]
+};
 ---
 <BaseLayout title={pageTitle} description={pageDesc}>
   <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
@@ -28,7 +57,7 @@ const faqSchema = { "@context": "https://schema.org", "@type": "FAQPage", "mainE
     <nav class="text-xs text-slate-400 mb-6 flex gap-2"><a href="/">Home</a><span>/</span><a href="/compare/">Compare</a>
         <a href="/best-offline-ai-tools/" class="text-sm font-medium text-slate-300 hover:text-white transition">All Tools</a><span>/</span><span>{toolA.name} vs {toolB.name}</span></nav>
     <h1 class="text-3xl md:text-4xl font-extrabold mb-3">{toolA.name} vs {toolB.name}: Local VRAM &amp; Speed Comparison</h1>
-    <p class="text-slate-300 mb-8"><strong>Verdict:</strong> Pick <a href={`/tool/${toolA.slug}`} class="text-emerald-400 underline">{toolA.name}</a> ({toolA.min_vram_gb}GB VRAM) for {toolA.tagline.toLowerCase()}. Pick <a href={`/tool/${toolB.slug}`} class="text-sky-400 underline">{toolB.name}</a> ({toolB.min_vram_gb}GB VRAM) for {toolB.tagline.toLowerCase()}.</p>
+    <p class="text-slate-300 mb-8"><strong>Verdict:</strong> Pick <a href={`/tool/${toolA.slug}/`} class="text-emerald-400 underline">{toolA.name}</a> ({toolA.min_vram_gb}GB VRAM) for {toolA.tagline.toLowerCase()}. Pick <a href={`/tool/${toolB.slug}/`} class="text-sky-400 underline">{toolB.name}</a> ({toolB.min_vram_gb}GB VRAM) for {toolB.tagline.toLowerCase()}.</p>
     <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900/80 mb-8">
       <table class="w-full text-left text-sm">
         <thead><tr class="border-b border-slate-800"><th class="p-4 text-slate-400">Spec</th><th class="p-4 text-emerald-400">{toolA.name}</th><th class="p-4 text-sky-400">{toolB.name}</th></tr></thead>
@@ -49,5 +78,51 @@ const faqSchema = { "@context": "https://schema.org", "@type": "FAQPage", "mainE
         <a href="https://runpod.io?ref=xhjwok0s" target="_blank" rel="sponsored noopener noreferrer" class="px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white">Run on RunPod</a>
       </div>
     </div>
+  
+    <section class="my-8 rounded-2xl border border-slate-800 bg-slate-900/60 p-6 space-y-6">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Architecture &amp; Workflow Angle</span>
+        <h2 class="text-xl font-bold text-white mt-1 mb-2">{pair.angle || `${toolA.name} vs ${toolB.name}: Which Should You Self-Host?`}</h2>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          If your system has limited GPU memory, <strong>{lighter.name}</strong> is the safer starting point at <strong>{lighter.min_vram_gb === 0 ? "0 GB VRAM (CPU-only)" : `${lighter.min_vram_gb} GB VRAM`}</strong> and <strong>{lighter.min_ram_gb} GB RAM</strong>. Both tools run locally across {Array.isArray(toolA.platforms) ? toolA.platforms.join(", ") : "desktop platforms"} without recurring API subscriptions.
+        </p>
+      </div>
+
+      <div class="grid gap-4 md:grid-cols-2">
+        <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-emerald-400">Choose {toolA.name} if...</h3>
+            <a href={`/tool/${toolA.slug}/`} class="text-xs text-slate-400 hover:text-white underline">Full Specs &rarr;</a>
+          </div>
+          <ul class="list-disc pl-4 space-y-1.5 text-xs text-slate-300">
+            {(toolA.pros || []).map((pro: string) => <li>{pro}</li>)}
+            {toolA.cons?.[0] && <li class="text-slate-400">Trade-off: {toolA.cons[0]}</li>}
+          </ul>
+        </div>
+
+        <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-sky-400">Choose {toolB.name} if...</h3>
+            <a href={`/tool/${toolB.slug}/`} class="text-xs text-slate-400 hover:text-white underline">Full Specs &rarr;</a>
+          </div>
+          <ul class="list-disc pl-4 space-y-1.5 text-xs text-slate-300">
+            {(toolB.pros || []).map((pro: string) => <li>{pro}</li>)}
+            {toolB.cons?.[0] && <li class="text-slate-400">Trade-off: {toolB.cons[0]}</li>}
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-800/80 flex flex-wrap gap-3 text-xs text-slate-400">
+        <span>Explore by VRAM limit:</span>
+        <a href="/best-offline-ai-for-4gb-vram/" class="text-emerald-400 hover:underline">4GB VRAM Guide</a>
+        <span>•</span>
+        <a href="/vram/6gb/" class="text-emerald-400 hover:underline">6GB VRAM Tools</a>
+        <span>•</span>
+        <a href="/best-offline-ai-for-8gb-vram/" class="text-emerald-400 hover:underline">8GB VRAM Guide</a>
+        <span>•</span>
+        <a href="/best-offline-ai-for-rtx-3060-12gb/" class="text-emerald-400 hover:underline">RTX 3060 12GB</a>
+      </div>
+    </section>
+
   </main>
 </BaseLayout>
