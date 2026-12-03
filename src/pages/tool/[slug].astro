@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { fit, TITLE_MAX, DESC_MAX } from "../../utils/seo";
+import comparePairsAll from "../compare/_pairs.json";
 
 export async function getStaticPaths() {
   const tools = await getCollection("tools");
@@ -27,6 +28,9 @@ export async function getStaticPaths() {
 }
 
 const { tool, relatedTools } = Astro.props;
+// Head-to-head pages that include this tool (internal links help these pages get crawled)
+const comparePairs = (comparePairsAll as Array<{ slug: string; slugA: string; slugB: string; nameA: string; nameB: string }>)
+  .filter((p) => p.slugA === tool.slug || p.slugB === tool.slug);
 const toSlug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const siteUrl = (Astro.site ?? new URL("https://libreaideck.com")).toString().replace(/\/$/, "");
 const pageUrl = `${siteUrl}/tool/${tool.slug}/`;
@@ -374,6 +378,21 @@ const breadcrumbSchema = {
     )}
 
   </article>
+
+  {comparePairs.length > 0 && (
+    <section class="mt-10 bg-slate-900/70 border border-slate-800 rounded-2xl p-6">
+      <h2 class="text-lg font-semibold text-white mb-3">Compare {tool.name} Side by Side</h2>
+      <ul class="flex flex-wrap gap-2.5 text-sm">
+        {comparePairs.map((p) => (
+          <li>
+            <a href={`/compare/${p.slug}/`} class="inline-block px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-950/70 text-slate-200 hover:border-emerald-500/60 hover:text-white transition">
+              {p.nameA} vs {p.nameB}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 
   <section class="mt-10 bg-slate-900/70 border border-slate-800 rounded-2xl p-6">
     <h2 class="text-lg font-semibold text-white mb-4">

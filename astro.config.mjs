@@ -3,11 +3,22 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 
+// lastmod = build date, so Google knows pages changed when we deploy
+const buildDate = new Date().toISOString().slice(0, 10);
+
 // https://astro.build/config
 export default defineConfig({
+  trailingSlash: "always",
   site: 'https://libreaideck.com',
   vite: {
     plugins: [tailwindcss()],
   },
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({
+      serialize(item) {
+        item.lastmod = buildDate;
+        return item;
+      },
+    }),
+  ],
 });
