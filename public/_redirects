@@ -1,0 +1,23 @@
+# Permanent 301 trailing-slash normalization for LibreAIDeck
+/alternatives/:slug /alternatives/:slug/ 301
+/tool/:slug /tool/:slug/ 301
+/vram/:tier /vram/:tier/ 301
+/compare/:slug /compare/:slug/ 301
+/alternatives /alternatives/ 301
+/compare /compare/ 301
+/can-i-run-it /can-i-run-it/ 301
+/best-offline-ai-for-4gb-vram /best-offline-ai-for-4gb-vram/ 301
+/best-offline-ai-for-8gb-vram /best-offline-ai-for-8gb-vram/ 301
+/best-offline-ai-for-mac /best-offline-ai-for-mac/ 301
+/best-offline-ai-for-rtx-3060-12gb /best-offline-ai-for-rtx-3060-12gb/ 301
+
+# Legacy 0GB VRAM alias -> CPU-Only tier
+/vram/0gb/ /vram/cpu-only/ 301
+/vram/0gb /vram/cpu-only/ 301
+
+# Reversed duplicate comparisons -> canonical order
+/compare/gpt-sovits-vs-f5-tts/ /compare/f5-tts-vs-gpt-sovits/ 301
+/compare/lobechat-vs-librechat/ /compare/librechat-vs-lobechat/ 301
+
+# Sitemap lives at /sitemap-index.xml
+/sitemap.xml /sitemap-index.xml 301

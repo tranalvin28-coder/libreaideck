@@ -10,8 +10,8 @@ const compatibleTools = allTools
 const exclusive12GbTools = compatibleTools.filter((t) => (t.data.min_vram_gb ?? 0) > 8);
 const under8GbTools = compatibleTools.filter((t) => (t.data.min_vram_gb ?? 0) <= 8);
 
-const title = 'Best Offline AI Tools for RTX 3060 12GB (2026 Hardware Benchmarks)';
-const description = `Complete directory of ${compatibleTools.length} offline, open-source AI tools verified for the NVIDIA RTX 3060 12GB—covering 12GB-exclusive models, SDXL/FLUX image pipelines, and quantized LLMs.`;
+const title = 'Best Offline AI Tools for RTX 3060 12GB (2026 Benchmarks)';
+const description = `${compatibleTools.length} offline, open-source AI tools verified on the RTX 3060 12GB: 12GB-only models, SDXL/FLUX image pipelines and quantized LLMs.`;
 
 const itemListSchema = {
   '@context': 'https://schema.org',
@@ -158,6 +158,18 @@ const faqSchema = {
           <p class="text-sm text-slate-300 line-clamp-2">{tool.data.summary}</p>
         </a>
       ))}
+    </div>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="text-xl font-bold text-white mb-4">RTX 3060 12GB for Local AI: FAQ</h2>
+    <div class="grid md:grid-cols-3 gap-4">
+        {faqSchema.mainEntity.map((q) => (
+          <div class="p-5 rounded-xl bg-slate-900/70 border border-slate-800">
+            <h3 class="font-semibold text-white mb-2">{q.name}</h3>
+            <p class="text-sm text-slate-400">{q.acceptedAnswer.text}</p>
+          </div>
+        ))}
     </div>
   </section>
 

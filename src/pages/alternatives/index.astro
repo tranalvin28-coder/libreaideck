@@ -1,14 +1,18 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { getCollection } from "astro:content";
-const allTools = typeof tools !== "undefined" ? (Array.isArray(tools) ? tools : Object.values(tools)) : [];
+const allTools = (await getCollection("tools")).map((e) => e.data);
 
-const altMap = new Map();
+const altMap = new Map<string, { name: string; slug: string; count: number; tools: string[]; minVram: number }>();
 for (const tool of allTools) {
-  for (const alt of tool.paid_alternatives || []) {
-    const slug = alt.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-    if (!altMap.has(slug)) altMap.set(slug, { name: alt, slug, count: 0 });
-    altMap.get(slug).count++;
+  for (const alt of tool.alternative_to || []) {
+    const slug = String(alt).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    if (!slug) continue;
+    if (!altMap.has(slug)) altMap.set(slug, { name: String(alt), slug, count: 0, tools: [], minVram: 99 });
+    const e = altMap.get(slug)!;
+    e.count++;
+    e.tools.push(tool.name);
+    e.minVram = Math.min(e.minVram, tool.min_vram_gb);
   }
 }
 const alternatives = Array.from(altMap.values()).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
@@ -22,7 +26,7 @@ const schema = {
 };
 ---
 <BaseLayout
-  title="Best Free & Open-Source AI Alternatives (2026) — LibreAIDeck"
+  title="Free & Open-Source Alternatives to Paid AI Tools (2026)"
   description="Browse free, offline, and open-source alternatives to Midjourney, ChatGPT, ElevenLabs, Sora, and 20+ paid AI subscriptions."
   canonical="https://libreaideck.com/alternatives/"
 >
@@ -32,12 +36,16 @@ const schema = {
       <a href="/" class="hover:text-white">Home</a> <span class="mx-1">/</span> <span class="text-slate-200">Alternatives</span>
     </nav>
     <h1 class="text-3xl font-bold text-white mb-3">Open-Source Alternatives to Paid AI Tools (2026)</h1>
-    <p class="text-slate-400 mb-8">Replace monthly AI subscriptions with local, private, open-source software verified by VRAM and hardware requirements.</p>
+    <p class="text-slate-400 mb-4">Replace monthly AI subscriptions with local, private, open-source software verified by VRAM and hardware requirements.</p>
+    <p class="text-slate-400 mb-8">Each page below lists the open-source tools that can stand in for one paid AI product, sorted from the lowest GPU requirement up. Every tool runs on your own computer: no account, no monthly credits, and your prompts and files never leave your machine. Pick the paid tool you use today, then check the VRAM and RAM column against your hardware, or use <a href="/can-i-run-it/" class="text-emerald-400 underline">Can I Run It?</a> to filter by your exact GPU.</p>
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
       {alternatives.map((alt) => (
         <a href={`/alternatives/${alt.slug}/`} class="rounded-xl border border-slate-800 bg-slate-900/70 hover:border-emerald-500/50 p-4 transition flex items-center justify-between">
-          <span class="font-semibold text-white">{alt.name} Alternatives</span>
-          <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">{alt.count} {alt.count === 1 ? "tool" : "tools"}</span>
+          <span>
+            <span class="block font-semibold text-white">{alt.name} {alt.count === 1 ? "Alternative" : "Alternatives"}</span>
+            <span class="block text-xs text-slate-400 mt-1">{alt.tools.slice(0, 3).join(", ")} · {alt.minVram === 0 ? "runs on CPU" : `from ${alt.minVram}GB VRAM`}</span>
+          </span>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0 ml-3">{alt.count} {alt.count === 1 ? "tool" : "tools"}</span>
         </a>
       ))}
     </div>

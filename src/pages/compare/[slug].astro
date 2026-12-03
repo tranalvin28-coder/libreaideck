@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import pairs from "./_pairs.json";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { fit, TITLE_MAX, DESC_MAX } from "../../utils/seo";
 
 export function getStaticPaths() {
   const all = fs.readdirSync("src/content/tools").filter(f => f.endsWith(".json")).map(f => {
@@ -17,8 +18,19 @@ export function getStaticPaths() {
 const { pair, toolA, toolB } = Astro.props;
 const maxVram = Math.max(Number(toolA.min_vram_gb || 0), Number(toolB.min_vram_gb || 0));
 const lighter = Number(toolA.min_vram_gb || 0) <= Number(toolB.min_vram_gb || 0) ? toolA : toolB;
-const pageTitle = `${toolA.name} vs ${toolB.name} (2026): VRAM & Offline Comparison | LibreAIDeck`;
-const pageDesc = `Compare ${toolA.name} (${toolA.min_vram_gb}GB VRAM) vs ${toolB.name} (${toolB.min_vram_gb}GB VRAM) hardware requirements and local speed.`;
+const pageTitle = fit([
+  `${toolA.name} vs ${toolB.name} (2026): VRAM & Offline Comparison`,
+  `${toolA.name} vs ${toolB.name}: VRAM & Offline Comparison`,
+  `${toolA.name} vs ${toolB.name} (2026): Which to Run Offline?`,
+  `${toolA.name} vs ${toolB.name} (2026)`,
+  `${toolA.name} vs ${toolB.name}`,
+], TITLE_MAX);
+const vr = (t: any) => (Number(t.min_vram_gb || 0) === 0 ? "CPU only" : `${t.min_vram_gb}GB VRAM`);
+const pageDesc = fit([
+  `${toolA.name} (${vr(toolA)}) vs ${toolB.name} (${vr(toolB)}): VRAM, RAM, license and local speed compared, with a verdict on which to run offline.`,
+  `${toolA.name} (${vr(toolA)}) vs ${toolB.name} (${vr(toolB)}): VRAM, RAM, license and local speed compared.`,
+  `${toolA.name} vs ${toolB.name}: VRAM, RAM, license and local speed compared.`,
+], DESC_MAX);
 const amazonUrl = maxVram === 0 ? "https://www.amazon.com/s?k=32GB+DDR5+RAM&tag=libreaideck-20" : maxVram <= 8 ? "https://www.amazon.com/s?k=RTX+3060+12GB&tag=libreaideck-20" : "https://www.amazon.com/s?k=RTX+4070+Ti+Super+16GB&tag=libreaideck-20";
 const faqSchema = {
   "@context": "https://schema.org",
@@ -124,5 +136,14 @@ const faqSchema = {
       </div>
     </section>
 
+    <section class="my-8 rounded-2xl border border-slate-800 bg-slate-900/60 p-6 space-y-4">
+      <h2 class="text-xl font-bold text-white">{toolA.name} vs {toolB.name}: FAQ</h2>
+      {faqSchema.mainEntity.map((q) => (
+        <div>
+          <h3 class="font-semibold text-white">{q.name}</h3>
+          <p class="text-sm text-slate-300 mt-1 leading-relaxed">{q.acceptedAnswer.text}</p>
+        </div>
+      ))}
+    </section>
   </main>
 </BaseLayout>

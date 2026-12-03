@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { fit, TITLE_MAX, DESC_MAX } from "../../utils/seo";
 
 function toSlug(input: unknown): string {
   return String(input ?? "")
@@ -61,24 +62,45 @@ const vramHook = lowestVram === 0 ? "CPU-Only & GPU" : `From ${lowestVram}GB VRA
 const topNames = matchingTools.slice(0, 3).map((t) => t.data.name).join(", ");
 
 const currentPaidSlug = Astro.params.paid_tool ?? toSlug(paidToolName);
-const seoTitle = currentPaidSlug === "relevance-ai"
-  ? "Best Free & Self-Hosted Relevance AI Alternatives (2026): n8n & Activepieces vs. Cloud Credits"
-  : currentPaidSlug === "meshy"
-  ? "Best Free Meshy AI Alternatives (2026): Offline 3D Generators Without Credits (TripoSR, InstantMesh & Hunyuan3D-2)"
-  : currentPaidSlug === "multion"
-  ? "Best Free MultiOn Alternatives (2026): Open-Source & Local Browser AI Agents"
-  : currentPaidSlug === "openai-operator"
-  ? "Best Free OpenAI Operator Alternatives (2026): Self-Hosted Browser Agents (No $200/mo Pro Plan)"
-  : currentPaidSlug === "github-copilot"
-  ? "Best Free GitHub Copilot Alternatives (2026): Offline VS Code Autocomplete & Agents (Continue, Cline & Tabby)"
-  : currentPaidSlug === "kling-ai"
-  ? "Best Free Kling AI Alternatives (2026): Open-Source Offline AI Video Generators (Wan, LTX-Video & CogVideoX)"
-  : `${count} Best Free & Offline Alternatives to ${paidToolName} (No Sign-Up, 2026)`;
-const pageDescription = currentPaidSlug === "relevance-ai"
-  ? "Replace expensive Relevance AI monthly credits with free, self-hosted AI agent builders (n8n & Activepieces). Run unlimited local workflows with Ollama on CPU or 4GB+ VRAM."
-  : currentPaidSlug === "meshy"
-  ? "Compare the best free, open-source Meshy AI alternatives that run 100% offline with zero monthly credits: TripoSR (6GB VRAM), InstantMesh, and Hunyuan3D-2. Export OBJ/GLB locally."
-  : `Compare ${count} open-source and offline alternatives to ${paidToolName} (${vramHook}), including ${topNames}. Full VRAM, RAM, and license specs.`;
+const P = paidToolName;
+const firstName = count > 0 ? matchingTools[0].data.name : "";
+const top2 = matchingTools.slice(0, 2).map((t) => t.data.name).join(" and ");
+const customTitles: Record<string, string> = {
+  "relevance-ai": "Free Relevance AI Alternatives: n8n & Activepieces (2026)",
+  "meshy": "Free Meshy AI Alternatives: Offline 3D Generators (2026)",
+  "github-copilot": "Free GitHub Copilot Alternatives That Run Offline (2026)",
+  "kling-ai": "Free Kling AI Alternatives: Offline AI Video Generators",
+};
+const customDescs: Record<string, string> = {
+  "relevance-ai": "Replace Relevance AI credits with free, self-hosted agent builders (n8n, Activepieces). Run unlimited local workflows with Ollama on CPU or 4GB+ VRAM.",
+  "meshy": "Free, open-source Meshy AI alternatives that run 100% offline with no credits: TripoSR (6GB VRAM), InstantMesh and Hunyuan3D-2. Export OBJ/GLB locally.",
+};
+const seoTitle = fit(
+  [
+    customTitles[currentPaidSlug] ?? "",
+    ...(count === 1
+      ? [`${firstName}: Free Offline ${P} Alternative (2026)`, `Free Offline ${P} Alternative: ${firstName}`, `Free Offline ${P} Alternative (2026)`, `${P} Alternative: Free & Offline`]
+      : [`${count} Best Free Offline ${P} Alternatives (2026)`, `Best Free Offline ${P} Alternatives (2026)`, `Free Offline ${P} Alternatives (2026)`, `${P} Alternatives: Free & Offline`]),
+  ],
+  TITLE_MAX
+);
+const singleVram = lowestVram === 0 ? "works on a CPU without a GPU" : `needs only ${lowestVram}GB VRAM`;
+const pageDescription = fit(
+  [
+    customDescs[currentPaidSlug] ?? "",
+    ...(count === 1
+      ? [
+          `${firstName} is a free, open-source ${P} alternative that runs offline and ${singleVram}. Full VRAM, RAM and license specs.`,
+          `${firstName} is a free, open-source ${P} alternative that runs offline and ${singleVram}.`,
+        ]
+      : [
+          `Compare ${count} open-source, offline ${P} alternatives (${vramHook}), including ${topNames}. Full VRAM, RAM and license specs.`,
+          `Compare ${count} open-source, offline ${P} alternatives (${vramHook}), including ${top2}.`,
+          `Compare ${count} open-source, offline ${P} alternatives (${vramHook}) with VRAM, RAM and license specs.`,
+        ]),
+  ],
+  DESC_MAX
+);
 
 const alternativesSchema = {
   "@context": "https://schema.org",
@@ -126,10 +148,10 @@ const breadcrumbSchema = {
 
   <section class="mb-8">
     <p class="text-sm text-emerald-400 font-medium mb-2">
-      {count} Verified Local &amp; Open-Source Options · {vramHook}
+      {count} Verified Local &amp; Open-Source {count === 1 ? "Option" : "Options"} · {vramHook}
     </p>
     <h1 class="text-3xl font-bold tracking-tight mb-2">
-      Best Free &amp; Local Alternatives to {paidToolName} (2026)
+      {count === 1 ? `Best Free & Local Alternative to ${paidToolName} (2026)` : `Best Free & Local Alternatives to ${paidToolName} (2026)`}
     </h1>
     <p class="text-slate-300 max-w-3xl">
       Compare self-hosted and offline tools that replace {paidToolName} without subscriptions, sorted from lowest to highest VRAM requirements.

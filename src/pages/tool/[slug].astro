@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { fit, TITLE_MAX, DESC_MAX } from "../../utils/seo";
 
 export async function getStaticPaths() {
   const tools = await getCollection("tools");
@@ -36,13 +37,30 @@ const vramText = tool.min_vram_gb === 0
   ? `CPU-Only (${tool.min_ram_gb}GB RAM)`
   : `${tool.min_vram_gb}GB VRAM`;
 
+const vramShort = tool.min_vram_gb === 0 ? "CPU Only" : `${tool.min_vram_gb}GB VRAM`;
 const seoTitle = tool.slug === "perplexica"
-  ? "Perplexica Review & Docker Setup (2026): Free Self-Hosted Perplexity Pro Alternative"
-  : `${tool.name} Offline Specs & Setup (${tool.min_vram_gb === 0 ? "CPU / 0GB VRAM" : tool.min_vram_gb + "GB VRAM"}) — Free ${primaryAlt || "Local AI"} Alternative`;
+  ? fit([
+      "Perplexica: Free Self-Hosted Perplexity Pro Alternative",
+      "Perplexica Setup: Free Self-Hosted Perplexity Alternative",
+    ], TITLE_MAX)
+  : fit([
+      primaryAlt ? `${tool.name} Offline Setup (${vramShort}): Free ${primaryAlt} Alternative` : "",
+      primaryAlt ? `${tool.name}: Free Offline ${primaryAlt} Alternative (${vramShort})` : "",
+      primaryAlt ? `${tool.name}: Free Offline ${primaryAlt} Alternative` : "",
+      `${tool.name} Offline Specs & Setup (${vramShort})`,
+      `${tool.name} Offline Setup (${vramShort})`,
+      `${tool.name} Offline Specs & Setup`,
+    ], TITLE_MAX);
 
 const seoDescription = tool.slug === "perplexica"
-  ? "Complete Perplexica setup guide & VRAM benchmarks (2026). Run a private, $0/mo Perplexity Pro alternative using Docker, SearXNG, and local Ollama models (4GB–8GB VRAM)."
-  : `${tool.tagline} Runs 100% offline (${vramText}, ${tool.license}). Free local alternative to ${allAlts || "cloud AI"} with real test notes.`;
+  ? "Perplexica setup guide and VRAM benchmarks (2026). Run a private, $0/mo Perplexity Pro alternative with Docker, SearXNG and local Ollama models."
+  : fit([
+      `${tool.tagline} Runs 100% offline (${vramText}, ${tool.license}). Free local alternative to ${allAlts || "cloud AI"}.`,
+      primaryAlt ? `${tool.tagline} Runs offline on ${vramText} (${tool.license}). Free ${primaryAlt} alternative.` : "",
+      `${tool.tagline} Runs offline on ${vramText} (${tool.license}).`,
+      `${tool.tagline} Runs offline on ${vramText}.`,
+      tool.tagline,
+    ], DESC_MAX);
 
 const faqList = [
   {

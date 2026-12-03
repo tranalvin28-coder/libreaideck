@@ -81,15 +81,6 @@
     "angle": "Autonomous Coding Agent vs Inline Autocomplete"
   },
   {
-    "slug": "lobechat-vs-librechat",
-    "slugA": "lobechat",
-    "slugB": "librechat",
-    "nameA": "LobeChat",
-    "nameB": "LibreChat",
-    "category": "LLM",
-    "angle": "Self-Hosted ChatGPT Frontend Comparison"
-  },
-  {
     "slug": "anythingllm-vs-privategpt",
     "slugA": "anythingllm",
     "slugB": "privategpt",
@@ -214,14 +205,5 @@
     "nameB": "InvokeAI",
     "category": "Image",
     "angle": "Zero-Config Midjourney-Style SDXL UI vs Unified Canvas Studio"
-  },
-  {
-    "slug": "gpt-sovits-vs-f5-tts",
-    "slugA": "gpt-sovits",
-    "slugB": "f5-tts",
-    "nameA": "GPT-SoVITS",
-    "nameB": "F5-TTS",
-    "category": "Audio",
-    "angle": "5-Second Few-Shot Voice Cloning Studio vs Fast Zero-Shot Flow-Matching TTS"
   }
 ]

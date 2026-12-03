@@ -95,8 +95,8 @@ const faqSchema = {
 ---
 
 <BaseLayout
-  title={`Best Offline AI Tools (2026): ${totalCount} Open-Source Apps by VRAM & RAM | LibreAIDeck`}
-  description={`Compare all ${totalCount} offline, open-source AI tools across LLM, Image, Audio, Video, Code, and Agents—sorted by exact GPU VRAM, RAM, and commercial license.`}
+  title={`Best Offline AI Tools (2026): ${totalCount} Open-Source Apps by VRAM`}
+  description={`Compare ${totalCount} offline, open-source AI tools for LLM, image, audio, video, code and agents, sorted by GPU VRAM, RAM and license.`}
 >
   <script type="application/ld+json" set:html={JSON.stringify(itemListSchema)} />
   <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
@@ -225,6 +225,12 @@ const faqSchema = {
           <h3 class="font-semibold text-white mb-2">What if my laptop lacks enough VRAM?</h3>
           <p class="text-sm text-slate-400">Use our <a href="/can-i-run-it/" class="text-emerald-400 hover:underline">Can I Run It?</a> hardware filter to find lightweight alternatives or rent on-demand cloud GPUs per minute.</p>
         </div>
+        {faqSchema.mainEntity.map((q) => (
+          <div class="p-5 rounded-xl bg-slate-900/70 border border-slate-800">
+            <h3 class="font-semibold text-white mb-2">{q.name}</h3>
+            <p class="text-sm text-slate-400">{q.acceptedAnswer.text}</p>
+          </div>
+        ))}
       </div>
     </section>
   </main>
