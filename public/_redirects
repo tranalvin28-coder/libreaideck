@@ -21,3 +21,17 @@
 
 # Sitemap lives at /sitemap-index.xml
 /sitemap.xml /sitemap-index.xml 301
+
+# Old URL structure (seen as 404 in Search Console) -> current pages
+/tools/:slug/ /tool/:slug/ 301
+/tools/:slug /tool/:slug/ 301
+/tools/ /best-offline-ai-tools/ 301
+/tools /best-offline-ai-tools/ 301
+/alternative-to/:slug/ /alternatives/:slug/ 301
+/alternative-to/:slug /alternatives/:slug/ 301
+/alternative-to/ /alternatives/ 301
+/alternative-to /alternatives/ 301
+/vram/12gb/ /best-offline-ai-for-rtx-3060-12gb/ 301
+/vram/12gb /best-offline-ai-for-rtx-3060-12gb/ 301
+/tool/open-webui/ /alternatives/chatgpt/ 301
+/tool/open-webui /alternatives/chatgpt/ 301
