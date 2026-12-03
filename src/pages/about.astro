@@ -1,0 +1,23 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+<BaseLayout title="About LibreAIDeck | Offline & Open-Source AI Directory" description="LibreAIDeck helps you find open-source AI tools that run offline on your own hardware, with VRAM and RAM requirements for every tool.">
+  <article class="max-w-3xl mx-auto prose-invert space-y-5 leading-relaxed text-slate-300">
+    <h1 class="text-3xl md:text-4xl font-extrabold text-white">About LibreAIDeck</h1>
+    <p>LibreAIDeck is a free, independent directory of open-source AI tools you can run on your own computer: local chatbots, image and video generators, speech and transcription, coding agents and document tools.</p>
+    <h2 class="text-xl font-bold text-white pt-4">Why it exists</h2>
+    <p>Most "best AI tools" lists ignore the question that matters for running AI locally: will it fit on my hardware? LibreAIDeck lists the VRAM and RAM each tool needs, whether it runs on CPU only or on a Mac, its license, and paid services it can replace, so you can pick tools that work offline and keep your data private.</p>
+    <h2 class="text-xl font-bold text-white pt-4">What you'll find</h2>
+    <ul class="list-disc pl-6 space-y-2">
+      <li><a href="/can-i-run-it/" class="text-emerald-400 underline">Can I Run It?</a>: choose your GPU or Mac memory and see which tools fit.</li>
+      <li>Hardware guides such as <a href="/best-offline-ai-for-8gb-vram/" class="text-emerald-400 underline">the best offline AI for 8GB VRAM</a> and <a href="/best-offline-ai-for-mac/" class="text-emerald-400 underline">for Mac</a>.</li>
+      <li><a href="/alternatives/" class="text-emerald-400 underline">Open-source alternatives</a> to paid AI services, and <a href="/compare/" class="text-emerald-400 underline">side-by-side comparisons</a>.</li>
+    </ul>
+    <h2 class="text-xl font-bold text-white pt-4">How listings are chosen</h2>
+    <p>Tools are open source or free to run locally. Requirements come from each project's documentation and community reports and are approximate: real usage depends on model size, quantization and settings. Always check a project's own README before installing.</p>
+    <h2 class="text-xl font-bold text-white pt-4">How the site is funded</h2>
+    <p>LibreAIDeck is free to use and is supported by ads and Amazon affiliate links. Neither affects which tools are listed or how they are described. Details are in the <a href="/privacy-policy/" class="text-emerald-400 underline">privacy policy</a>.</p>
+    <h2 class="text-xl font-bold text-white pt-4">Contact</h2>
+    <p>Spotted a wrong requirement or a tool we should add? <a href="/contact/" class="text-emerald-400 underline">Get in touch</a>.</p>
+  </article>
+</BaseLayout>
