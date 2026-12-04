@@ -1,0 +1,274 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const tools = await getCollection("tools");
+const categories = [...new Set(tools.map((t) => t.data.category))].sort();
+const paidTools = [...new Set(tools.flatMap((t) => t.data.alternative_to ?? []))].sort();
+const toSlug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const siteUrl = (Astro.site ?? new URL("https://libreaideck.com")).toString().replace(/\/$/, "");
+
+const checkerTools = tools.map((t) => {
+  const d = t.data;
+  const minVram = Number(d.min_vram_gb ?? d.vram_min_gb ?? d.min_vram ?? 0);
+  const recVram = Number(d.recommended_vram_gb ?? d.vram_rec_gb ?? d.recommended_vram ?? minVram ?? 4);
+  const minRam = Number(d.min_ram_gb ?? d.ram_min_gb ?? d.min_ram ?? 8);
+  const platforms = Array.isArray(d.platforms ?? d.os) ? (d.platforms ?? d.os).map((p) => p.toLowerCase()) : [];
+  const macSupport = platforms.length === 0 ? true : platforms.some((p) => p.includes("mac") || p.includes("apple"));
+  return {
+    slug: (t.slug ?? d.slug ?? String(t.id ?? "").replace(/\.(md|mdx|json)$/, "")),
+    name: d.name || d.title || t.slug,
+    category: d.category || "LLM",
+    minVram,
+    recVram,
+    minRam,
+    macSupport,
+    replaces: Array.isArray(d.alternative_to) ? d.alternative_to.join(", ") : "",
+    tagline: d.tagline || d.description || d.summary || ""
+  };
+});
+
+const defaultCompatible = checkerTools
+  .filter((t) => 32 >= t.minRam && 12 >= t.minVram)
+  .sort((a, b) => ((12 >= b.recVram ? 1 : 0) - (12 >= a.recVram ? 1 : 0)) || (b.minVram - a.minVram));
+const defaultTop6 = defaultCompatible.slice(0, 6);
+
+const schemaData = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "LibreAIDeck Offline AI Hardware Checker",
+  "url": siteUrl + "/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Windows, macOS, Linux",
+  "description": "Check which open-source offline AI models and tools fit your GPU VRAM or Mac Unified Memory before downloading."
+};
+---
+
+<BaseLayout
+  title="LibreAIDeck — Check Which Offline AI Tools Fit Your GPU & RAM"
+  description="Stop hitting CUDA Out of Memory errors. Select your GPU VRAM or Mac Unified Memory to see which open-source LLMs, image, and video AI tools run locally."
+>
+  <script type="application/ld+json" set:html={JSON.stringify(schemaData)} />
+
+  <section class="w-full max-w-6xl mx-auto px-4 pt-6 pb-10 sm:pt-10 sm:pb-12">
+    <div class="max-w-3xl mb-6">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium mb-3">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>Updated for {tools.length} Verified Offline AI Tools</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+        Will that offline AI tool crash your GPU? <span class="text-emerald-400">Check in 3 seconds.</span>
+      </h1>
+      <p class="mt-2 text-sm sm:text-base text-slate-300">
+        Select your hardware and task below to see what runs locally without cloud fees, telemetry, or Out-of-Memory errors.
+      </p>
+    </div>
+
+    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+        <div class="md:col-span-5">
+          <label for="hw-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+            1. Your GPU VRAM / Mac Memory
+          </label>
+          <select id="hw-select" class="w-full bg-slate-950 border border-slate-700 text-white text-sm rounded-xl px-3.5 py-3 focus:outline-none focus:border-emerald-500">
+            <option value="0,8,no">No Dedicated GPU (CPU-Only / 8GB-16GB RAM)</option>
+            <option value="4,16,no">4GB VRAM GPU (GTX 1650 / RTX 3050 Laptop)</option>
+            <option value="8,16,no">8GB VRAM GPU (RTX 3060 Ti / 3070 / 4060)</option>
+            <option value="12,32,no" selected>12GB VRAM GPU (RTX 3060 12GB / 4070)</option>
+            <option value="16,32,no">16GB VRAM GPU (RTX 4060 Ti 16GB / 4080)</option>
+            <option value="24,64,no">24GB VRAM GPU (RTX 3090 / RTX 4090)</option>
+            <option value="6,8,mac">MacBook Air/Pro 8GB Unified Memory (M1-M4)</option>
+            <option value="12,16,mac">MacBook / Mac Mini 16GB Unified Memory (M1-M4)</option>
+            <option value="24,32,mac">MacBook Pro / Studio 32GB+ Unified Memory</option>
+          </select>
+        </div>
+
+        <div class="md:col-span-4">
+          <label for="task-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+            2. What Do You Want to Run?
+          </label>
+          <select id="task-select" class="w-full bg-slate-950 border border-slate-700 text-white text-sm rounded-xl px-3.5 py-3 focus:outline-none focus:border-emerald-500">
+            <option value="All">All Offline AI Categories</option>
+            {categories.map((cat) => (
+              <option value={cat}>{cat}</option>
+            ))}
+          </select>
+        </div>
+
+        <div class="md:col-span-3 flex flex-col justify-between bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-2.5">
+          <span class="text-xs text-slate-400">Compatible Tools</span>
+          <div class="flex items-baseline gap-2">
+            <span id="match-count" class="text-2xl font-bold text-emerald-400">--</span>
+            <span class="text-xs text-slate-400">of {tools.length} tools</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-5 pt-5 border-t border-slate-800/80">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 id="results-heading" class="text-sm font-semibold text-slate-200">Ready to run on 12GB VRAM:</h2>
+          <a href="/can-i-run-it/" class="text-xs font-medium text-emerald-400 hover:text-emerald-300 underline underline-offset-4">
+            Open Full VRAM & Context Calculator
+          </a>
+        </div>
+
+        <div id="instant-results" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {defaultTop6.map((tool) => (
+            <a href={"/tools/" + tool.slug + "/"} class="flex flex-col justify-between p-3.5 rounded-xl bg-slate-950/90 hover:bg-slate-950 border border-slate-800 hover:border-emerald-500/50 transition">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="font-bold text-sm text-white truncate">{tool.name}</span>
+                  <span class={"shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded border " + (12 >= tool.recVram ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" : "bg-sky-500/15 text-sky-300 border-sky-500/30")}>
+                    {12 >= tool.recVram ? "Smooth Fit" : "Runs (Tight VRAM)"}
+                  </span>
+                </div>
+                <p class="text-xs text-slate-400 line-clamp-2">{tool.tagline}</p>
+              </div>
+              <div class="mt-3 pt-2 border-t border-slate-800/70 flex items-center justify-between text-[11px] text-slate-400">
+                <span>{tool.category}</span>
+                <span class="font-mono text-slate-300">{tool.minVram === 0 ? "CPU / 0GB VRAM" : tool.minVram + "GB Min VRAM"}</span>
+              </div>
+            </a>
+          ))}
+        </div>
+
+        <div id="upgrade-banner" class="hidden mt-4 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="text-xs text-amber-200">
+            <span class="font-semibold text-amber-300" id="blocked-count-text">Some heavy models require more VRAM.</span>
+            <span> Avoid OOM crashes by running them on cloud GPUs or upgrading your card.</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <a href="https://runpod.io?ref=xhjwok0s" target="_blank" rel="nofollow sponsored noopener" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition">
+              Rent RTX 4090 ($0.34/hr)
+            </a>
+            <a href="https://www.amazon.com/s?k=RTX+3060+12GB+GPU&tag=libreaideck-20" target="_blank" rel="nofollow sponsored noopener" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-xs border border-slate-700 transition">
+              Check 12GB/16GB GPUs
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-5 flex flex-wrap items-center gap-2 text-xs">
+      <span class="text-slate-400 font-medium mr-1">Jump to hardware guide:</span>
+      <a href="/best-offline-ai-for-mac/" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-slate-600 text-slate-200 transition">Apple Silicon Mac</a>
+      <a href="/best-offline-ai-for-4gb-vram/" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-slate-600 text-slate-200 transition">4GB VRAM / CPU</a>
+      <a href="/best-offline-ai-for-8gb-vram/" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-slate-600 text-slate-200 transition">8GB VRAM</a>
+      <a href="/best-offline-ai-for-rtx-3060-12gb/" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-slate-600 text-slate-200 transition">RTX 3060 12GB</a>
+      <a href="/best-offline-ai-tools/" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-slate-600 text-emerald-400 transition">View All {tools.length} Tools</a>
+    </div>
+
+    {paidTools.length > 0 && (
+      <div class="mt-3 flex flex-wrap items-center gap-2 text-xs">
+        <span class="text-slate-400 font-medium mr-1">Replace paid apps:</span>
+        {paidTools.slice(0, 8).map((app) => (
+          <a href={"/alternative-to/" + toSlug(app) + "/"} class="px-2.5 py-1 rounded-md bg-slate-900/70 border border-slate-800/80 hover:border-slate-600 text-slate-300 transition">
+            {app}
+          </a>
+        ))}
+      </div>
+    )}
+  </section>
+
+  <section class="w-full max-w-6xl mx-auto px-4 pb-16">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6 border-b border-slate-800 pb-4">
+      <div>
+        <h2 class="text-xl font-bold text-white">Complete Offline AI Directory ({tools.length} Tools)</h2>
+        <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+          Every entry includes verified minimum VRAM, system RAM requirements, and paid cloud alternatives replaced.
+        </p>
+      </div>
+      <a href="/compare/" class="text-xs font-medium text-slate-300 hover:text-white bg-slate-900 border border-slate-800 px-3 py-2 rounded-lg self-start">
+        Head-to-Head Comparisons
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {checkerTools.map((tool) => (
+        <a href={"/tools/" + tool.slug + "/"} class="group block bg-slate-900/60 hover:bg-slate-900 border border-slate-800/90 hover:border-emerald-500/40 rounded-xl p-4 transition">
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="font-bold text-base text-white group-hover:text-emerald-400 transition">{tool.name}</h3>
+            <span class="shrink-0 text-[11px] font-mono px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-300">
+              {tool.minVram === 0 ? "CPU / 0GB VRAM" : tool.minVram + "GB+ VRAM"}
+            </span>
+          </div>
+          <p class="mt-2 text-xs text-slate-400 line-clamp-2">{tool.tagline}</p>
+          <div class="mt-3 pt-3 border-t border-slate-800/60 flex items-center justify-between text-[11px] text-slate-400">
+            <span class="px-2 py-0.5 rounded bg-slate-800/80 text-slate-300">{tool.category}</span>
+            {tool.replaces && <span class="truncate max-w-[160px] text-slate-500">Replaces: {tool.replaces}</span>}
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <script is:inline define:vars={{ checkerTools }}>
+    (function () {
+      var hwSelect = document.getElementById("hw-select");
+      var taskSelect = document.getElementById("task-select");
+      var matchCountEl = document.getElementById("match-count");
+      var resultsHeading = document.getElementById("results-heading");
+      var resultsContainer = document.getElementById("instant-results");
+      var upgradeBanner = document.getElementById("upgrade-banner");
+      var blockedCountText = document.getElementById("blocked-count-text");
+      if (!hwSelect || !taskSelect || !resultsContainer) return;
+
+      function renderChecker() {
+        var parts = hwSelect.value.split(",");
+        var userVram = Number(parts[0]);
+        var userRam = Number(parts[1]);
+        var isMac = parts[2] === "mac";
+        var selectedTask = taskSelect.value;
+
+        var categoryPool = selectedTask === "All"
+          ? checkerTools
+          : checkerTools.filter(function (t) { return t.category === selectedTask; });
+
+        var compatible = categoryPool.filter(function (t) {
+          if (isMac && !t.macSupport) return false;
+          if (userRam < t.minRam) return false;
+          return userVram >= t.minVram;
+        });
+
+        compatible.sort(function (a, b) {
+          var aSmooth = userVram >= a.recVram ? 1 : 0;
+          var bSmooth = userVram >= b.recVram ? 1 : 0;
+          return (bSmooth - aSmooth) || (b.minVram - a.minVram);
+        });
+
+        var blockedCount = categoryPool.length - compatible.length;
+        matchCountEl.textContent = String(compatible.length);
+        var hwLabel = hwSelect.options[hwSelect.selectedIndex].text.split("(")[0].trim();
+        resultsHeading.textContent = "Ready to run on " + hwLabel + " (" + compatible.length + " matches):";
+
+        if (compatible.length === 0) {
+          resultsContainer.innerHTML = '<div class="col-span-full p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300">No tools in <strong>' + selectedTask + '</strong> fit comfortably within this memory limit without heavy swap slowdowns. Try switching to a higher VRAM tier or running on a cloud GPU below.</div>';
+        } else {
+          resultsContainer.innerHTML = compatible.slice(0, 6).map(function (tool) {
+            var isSmooth = userVram >= tool.recVram;
+            var badgeClass = isSmooth ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" : "bg-sky-500/15 text-sky-300 border-sky-500/30";
+            var badgeText = isSmooth ? "Smooth Fit" : "Runs (Tight VRAM)";
+            var vramReq = tool.minVram === 0 ? "CPU / 0GB VRAM" : (tool.minVram + "GB Min VRAM");
+            return '<a href="/tools/' + tool.slug + '/" class="flex flex-col justify-between p-3.5 rounded-xl bg-slate-950/90 hover:bg-slate-950 border border-slate-800 hover:border-emerald-500/50 transition">' +
+              '<div><div class="flex items-center justify-between gap-2 mb-1.5"><span class="font-bold text-sm text-white truncate">' + tool.name + '</span>' +
+              '<span class="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded border ' + badgeClass + '">' + badgeText + '</span></div>' +
+              '<p class="text-xs text-slate-400 line-clamp-2">' + tool.tagline + '</p></div>' +
+              '<div class="mt-3 pt-2 border-t border-slate-800/70 flex items-center justify-between text-[11px] text-slate-400">' +
+              '<span>' + tool.category + '</span><span class="font-mono text-slate-300">' + vramReq + '</span></div></a>';
+          }).join("");
+        }
+
+        if (blockedCount > 0) {
+          upgradeBanner.classList.remove("hidden");
+          blockedCountText.textContent = blockedCount + " tool" + (blockedCount > 1 ? "s" : "") + " in this category exceed your current VRAM/RAM.";
+        } else {
+          upgradeBanner.classList.add("hidden");
+        }
+      }
+
+      hwSelect.addEventListener("change", renderChecker);
+      taskSelect.addEventListener("change", renderChecker);
+      renderChecker();
+    })();
+  </script>
+</BaseLayout>

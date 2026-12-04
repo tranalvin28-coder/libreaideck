@@ -10,7 +10,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "deploy": "astro build && npx wrangler deploy"
+    "deploy": "set -a && [ -f .env ] && source .env && set +a && npx wrangler deploy"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",

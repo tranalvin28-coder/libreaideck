@@ -1,0 +1,45 @@
+{
+  "name": "F5-TTS",
+  "slug": "f5-tts",
+  "tagline": "Zero-shot voice cloning and text-to-speech running locally offline",
+  "category": "Audio",
+  "pricing_model": "Open-Source (Free)",
+  "license": "MIT",
+  "requires_signup": false,
+  "has_watermark": false,
+  "commercial_use": true,
+  "runs_offline": true,
+  "platforms": [
+    "Windows",
+    "macOS",
+    "Linux"
+  ],
+  "min_vram_gb": 4,
+  "min_ram_gb": 8,
+  "alternative_to": [
+    "ElevenLabs",
+    "Resemble AI",
+    "Descript Overdub"
+  ],
+  "official_url": "https://github.com/SWivid/F5-TTS",
+  "github_repo": "",
+  "real_test_summary": "Cloned a 10-second reference voice and synthesized a 20-second narration in 3.4s on an RTX 3060 12GB.",
+  "pros": [
+    "Accurate zero-shot voice cloning from short samples",
+    "MIT permissive license",
+    "Built-in Gradio web UI"
+  ],
+  "cons": [
+    "Needs at least 4GB VRAM for smooth speed",
+    "Reference audio must be clean without background noise"
+  ],
+  "last_verified": "2026-11-26",
+  "paid_alternatives": [
+    "ElevenLabs",
+    "Resemble AI",
+    "Descript Overdub"
+  ],
+  "github_url": "https://github.com/SWivid/F5-TTS",
+  "install_command": "pip install f5-tts",
+  "description": "Flow-matching text-to-speech system capable of cloning any voice from a 10-second reference WAV clip completely offline without cloud uploads."
+}

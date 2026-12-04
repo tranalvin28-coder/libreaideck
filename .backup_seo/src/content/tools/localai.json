@@ -1,0 +1,35 @@
+{
+  "name": "LocalAI",
+  "slug": "localai",
+  "tagline": "Self-hosted drop-in OpenAI API replacement for running local LLMs, embeddings, audio, and images offline.",
+  "category": "LLM",
+  "pricing_model": "Open-Source",
+  "license": "MIT",
+  "requires_signup": false,
+  "has_watermark": false,
+  "commercial_use": true,
+  "runs_offline": true,
+  "platforms": [
+    "Windows",
+    "macOS",
+    "Linux"
+  ],
+  "min_vram_gb": 4,
+  "min_ram_gb": 8,
+  "alternative_to": [
+    "OpenAI API"
+  ],
+  "official_url": "https://localai.io",
+  "github_repo": "mudler/LocalAI",
+  "real_test_summary": "Tested running a single local server exposing chat completions, embeddings, and speech endpoints offline. Simplifies pointing existing OpenAI SDK apps to local models.",
+  "pros": [
+    "Single local server supporting chat, embeddings, TTS, and STT endpoints",
+    "Compatible with existing OpenAI SDKs without code rewrites",
+    "MIT open-source license with container and binary distributions"
+  ],
+  "cons": [
+    "Configuring multiple model backends can require trial and error",
+    "Dedicated single-purpose runners may edge it out on raw speed"
+  ],
+  "last_verified": "2026-11-26"
+}

@@ -95,15 +95,27 @@ const schema = {
 
 const is6GB = (Astro.params.tier ?? "").toLowerCase() === "6gb";
 const isCpuOnly = (Astro.params.tier ?? "").toLowerCase() === "cpu-only";
+const is8GB = (Astro.params.tier ?? "").toLowerCase() === "8gb";
+const faq8 = [
+  { q: "What size LLM can I run on 8GB of VRAM?", a: "An 8B model such as Llama 3.1 8B or Qwen3 8B at Q4_K_M uses roughly 5 to 6 GB, which leaves room for a longer context. 12B to 14B models need Q3 quantization or partial CPU offload to fit, and run noticeably slower when layers spill into system RAM." },
+  { q: "Can 8GB VRAM run SDXL and FLUX?", a: "SDXL runs comfortably on 8GB in ComfyUI, Forge or Fooocus. FLUX.1 needs a quantized checkpoint (GGUF Q4 or NF4) to stay inside 8GB; the full FP16 model does not fit without heavy offloading." },
+  { q: "Is 8GB enough for local AI video?", a: "Only for the smaller models. Wan2.1 1.3B and LTX-Video can generate short clips on 8GB with offloading enabled, but expect minutes per clip. Larger video models need 12GB or more." },
+  { q: "Which 8GB GPUs are best for local AI?", a: "NVIDIA cards such as the RTX 3060 Ti, RTX 3070, RTX 4060 and RTX 4060 Ti 8GB have the widest support, because most local AI tools are built around CUDA. AMD and Intel cards work with fewer tools." }
+];
+const faq8Schema = { "@context": "https://schema.org", "@type": "FAQPage", "mainEntity": faq8.map((f) => ({ "@type": "Question", "name": f.q, "acceptedAnswer": { "@type": "Answer", "text": f.a } })) };
 const finalVramTitle = is6GB
   ? "Best Local AI for 6GB VRAM (2026): LLMs, SDXL, 3D & Whisper"
   : isCpuOnly
   ? "Best Local AI for 0GB VRAM & 8GB RAM (2026): Run on CPU"
+  : is8GB
+  ? "Best Local AI for 8GB VRAM (2026): LLMs, SDXL, FLUX & Video"
   : null;
 const finalVramDesc = is6GB
   ? "Best local AI tools for 6GB VRAM GPUs (RTX 3060 Laptop, RTX 2060, GTX 1660 Super): run 7B–9B LLMs, SDXL, TripoSR 3D and Whisper offline."
   : isCpuOnly
   ? "Run Ollama and offline AI tools with 0GB VRAM on 8–16GB RAM. Compare CPU-ready LLMs (Qwen 3 4B, Llama 3.2 3B), Whisper.cpp and local automation."
+  : is8GB
+  ? "Best offline AI tools for 8GB VRAM GPUs (RTX 4060, 3060 Ti, 3070): what fits for 8B–14B LLMs, SDXL, quantized FLUX, Whisper and local video."
   : null;
 ---
 
@@ -140,7 +152,7 @@ const finalVramDesc = is6GB
     </div>
 
     <p class="text-sm text-emerald-400 font-medium mb-2">{count} Compatible Offline AI Tools</p>
-    <h1 class="text-3xl font-bold tracking-tight mb-2">{is6GB ? "Best Local AI for 6GB VRAM GPUs (2026)" : ({headline})}</h1>
+    <h1 class="text-3xl font-bold tracking-tight mb-2">{is6GB ? "Best Local AI for 6GB VRAM GPUs (2026)" : headline}</h1>
     <p class="text-slate-300 max-w-3xl">{sub}</p>
   </section>
 
@@ -238,6 +250,21 @@ const finalVramDesc = is6GB
     </section>
   )}
 
+  {tier === "8gb" && (
+    <section class="mb-8 rounded-2xl border border-emerald-800/50 bg-slate-900/70 p-6">
+      <h2 class="text-xl font-bold text-white mb-2">What Fits in 8GB of VRAM</h2>
+      <p class="text-sm text-slate-300 leading-relaxed mb-4">
+        After display overhead, an 8GB card leaves roughly 7 to 7.5 GB for models. That is enough for 8B language models with a long context, SDXL at full quality and quantized FLUX, but not for 14B models at Q4 or the larger video models without offloading. Approximate fits:
+      </p>
+      <ul class="text-sm text-slate-300 space-y-1.5 list-disc pl-5 mb-2">
+        <li><strong class="text-white">Chat and coding:</strong> 7B–9B models at Q4_K_M or Q5_K_M in <a href="/tool/ollama/" class="underline">Ollama</a>, <a href="/tool/lm-studio/" class="underline">LM Studio</a> or <a href="/tool/llama-cpp/" class="underline">llama.cpp</a>; 12B–14B only at Q3 or with CPU offload.</li>
+        <li><strong class="text-white">Images:</strong> SDXL in <a href="/tool/comfyui/" class="underline">ComfyUI</a>, <a href="/tool/stable-diffusion-webui-forge/" class="underline">Forge</a> or <a href="/tool/fooocus/" class="underline">Fooocus</a>; <a href="/tool/flux-1-schnell/" class="underline">FLUX.1 Schnell</a> with a GGUF Q4 or NF4 checkpoint.</li>
+        <li><strong class="text-white">Audio:</strong> <a href="/tool/faster-whisper/" class="underline">Faster-Whisper</a> large-v3, <a href="/tool/kokoro-tts/" class="underline">Kokoro TTS</a> and <a href="/tool/f5-tts/" class="underline">F5-TTS</a> all fit with room to spare.</li>
+        <li><strong class="text-white">3D and video:</strong> <a href="/tool/triposr/" class="underline">TripoSR</a> and <a href="/tool/instantmesh/" class="underline">InstantMesh</a> fit; <a href="/tool/wan2-1/" class="underline">Wan2.1 1.3B</a> and <a href="/tool/ltx-video/" class="underline">LTX-Video</a> work for short clips with offloading.</li>
+      </ul>
+    </section>
+  )}
+
   {tier === "4gb" && (
     <div class="mb-8 rounded-xl border border-cyan-800/50 bg-cyan-950/20 p-4 flex flex-wrap items-center justify-between gap-3 text-sm">
       <span class="text-slate-200">Want real-world tokens/sec benchmarks, OS VRAM overhead math, and CUDA OOM fixes for 4GB GPUs?</span>
@@ -316,4 +343,16 @@ const finalVramDesc = is6GB
     </section>
   )}
 
+  {is8GB && (
+    <section class="mt-10 rounded-2xl border border-slate-800 bg-slate-900/60 p-6">
+      <h2 class="text-xl font-bold text-white mb-4">8GB VRAM Local AI FAQ</h2>
+      {faq8.map((f) => (
+        <div class="mb-4">
+          <h3 class="font-semibold text-white">{f.q}</h3>
+          <p class="text-sm text-slate-300 mt-1 leading-relaxed">{f.a}</p>
+        </div>
+      ))}
+      <script type="application/ld+json" set:html={JSON.stringify(faq8Schema)} />
+    </section>
+  )}
 </BaseLayout>
