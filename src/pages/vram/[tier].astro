@@ -14,13 +14,6 @@ export async function getStaticPaths() {
       sub: "No dedicated graphics card required. Run these open-source LLMs, speech-to-text, TTS, and OCR models using system RAM alone.",
     },
     {
-      tier: "4gb",
-      maxVram: 4,
-      label: "Up to 4 GB VRAM",
-      headline: "Best Local & Open-Source AI Tools for 4 GB VRAM GPUs",
-      sub: "Lightweight local AI software verified to run smoothly on entry-level 4 GB VRAM laptops and older graphics cards.",
-    },
-    {
       tier: "6gb",
       maxVram: 6,
       label: "Up to 6 GB VRAM",
@@ -139,7 +132,7 @@ const finalVramDesc = is6GB
         { slug: "8gb", text: "Up to 8 GB VRAM" },
       ].map((tab) => (
         <a
-          href={`/vram/${tab.slug}/`}
+          href={tab.slug === "4gb" ? "/best-offline-ai-for-4gb-vram/" : `/vram/${tab.slug}/`}
           class={`px-3 py-1.5 rounded-lg text-xs font-medium border transition ${
             tab.slug === tier
               ? "bg-emerald-500 text-slate-950 border-emerald-400 font-semibold"

@@ -7,7 +7,6 @@
 /compare /compare/ 301
 /can-i-run-it /can-i-run-it/ 301
 /best-offline-ai-for-4gb-vram /best-offline-ai-for-4gb-vram/ 301
-/best-offline-ai-for-8gb-vram /best-offline-ai-for-8gb-vram/ 301
 /best-offline-ai-for-mac /best-offline-ai-for-mac/ 301
 /best-offline-ai-for-rtx-3060-12gb /best-offline-ai-for-rtx-3060-12gb/ 301
 
@@ -35,3 +34,9 @@
 /vram/12gb /best-offline-ai-for-rtx-3060-12gb/ 301
 /tool/open-webui/ /alternatives/chatgpt/ 301
 /tool/open-webui /alternatives/chatgpt/ 301
+
+# Duplicate VRAM pages merged (one page per GPU tier)
+/vram/4gb/ /best-offline-ai-for-4gb-vram/ 301
+/vram/4gb /best-offline-ai-for-4gb-vram/ 301
+/best-offline-ai-for-8gb-vram/ /vram/8gb/ 301
+/best-offline-ai-for-8gb-vram /vram/8gb/ 301

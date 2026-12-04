@@ -15,6 +15,7 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
+      filter: (page) => !page.includes("/best-offline-ai-for-8gb-vram/") && !page.endsWith("/vram/4gb/"),
       serialize(item) {
         item.lastmod = buildDate;
         return item;

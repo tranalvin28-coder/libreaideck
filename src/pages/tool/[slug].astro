@@ -256,7 +256,7 @@ const breadcrumbSchema = {
       </div>
       <div class="flex flex-wrap items-center gap-2 shrink-0">
         <a
-          href={tool.min_vram_gb === 0 ? "/vram/cpu-only/" : tool.min_vram_gb <= 4 ? "/vram/4gb/" : tool.min_vram_gb <= 6 ? "/vram/6gb/" : "/vram/8gb/"}
+          href={tool.min_vram_gb === 0 ? "/vram/cpu-only/" : tool.min_vram_gb <= 4 ? "/best-offline-ai-for-4gb-vram/" : tool.min_vram_gb <= 6 ? "/vram/6gb/" : "/vram/8gb/"}
           class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition"
         >
           {tool.min_vram_gb === 0 ? "More CPU-Only AI" : `More ≤${tool.min_vram_gb <= 8 ? tool.min_vram_gb : 8}GB Tools`}
@@ -448,7 +448,7 @@ const breadcrumbSchema = {
       <div class="flex flex-wrap gap-2 text-xs font-semibold">
         <a href="/best-offline-ai-for-4gb-vram/" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700">4GB VRAM Guide</a>
         <a href="/vram/6gb/" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700">6GB VRAM Tools</a>
-        <a href="/best-offline-ai-for-8gb-vram/" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700">8GB VRAM Guide</a>
+        <a href="/vram/8gb/" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700">8GB VRAM Guide</a>
         <a href="/best-offline-ai-for-rtx-3060-12gb/" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700">RTX 3060 12GB</a>
       </div>
     </div>
