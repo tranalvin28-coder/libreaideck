@@ -1,4 +1,5 @@
 ---
+import GpuUpgrade from "../../components/GpuUpgrade.astro";
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { fit, TITLE_MAX, DESC_MAX } from "../../utils/seo";
@@ -336,6 +337,8 @@ const finalVramDesc = is6GB
       </div>
     </section>
   )}
+
+  <GpuUpgrade currentVram={maxVram} />
 
   {is8GB && (
     <section class="mt-10 rounded-2xl border border-slate-800 bg-slate-900/60 p-6">

@@ -1,0 +1,34 @@
+---
+// Amazon affiliate block: GPU (or RAM) upgrades for people hitting VRAM limits.
+// Uses Amazon search links (no hard-coded prices, which Amazon's rules do not allow).
+interface Props { currentVram: number }
+const { currentVram } = Astro.props;
+const TAG = "libreaideck-20";
+const link = (q: string) => `https://www.amazon.com/s?k=${encodeURIComponent(q)}&tag=${TAG}`;
+const picks = [
+  { vram: 12, name: "RTX 3060 12GB", why: "The cheapest way to 12GB: 13B–14B LLMs at Q4, SDXL and quantized FLUX without offloading.", q: "RTX 3060 12GB graphics card" },
+  { vram: 16, name: "RTX 5060 Ti 16GB", why: "16GB on a current-generation card: comfortable for FLUX, Wan2.1 1.3B video and 14B LLMs.", q: "RTX 5060 Ti 16GB graphics card" },
+  { vram: 16, name: "RTX 4060 Ti 16GB", why: "Same 16GB of VRAM on the previous generation, often discounted.", q: "RTX 4060 Ti 16GB graphics card" },
+  { vram: 24, name: "RTX 3090 24GB", why: "24GB for 30B-class LLMs and larger video models; widely available renewed.", q: "RTX 3090 24GB graphics card" },
+].filter((p) => p.vram > currentVram);
+---
+<section class="my-8 rounded-2xl border border-amber-700/40 bg-slate-900/70 p-6">
+  <h2 class="text-xl font-bold text-white mb-1">{currentVram === 0 ? "Thinking About Adding a GPU?" : `Outgrowing ${currentVram}GB of VRAM?`}</h2>
+  <p class="text-sm text-slate-300 mb-4">VRAM is what decides which models fit, so it matters more than raw GPU speed for local AI. These NVIDIA cards have the widest tool support:</p>
+  <div class="grid gap-3 sm:grid-cols-2">
+    {picks.map((p) => (
+      <a href={link(p.q)} rel="sponsored nofollow noopener" target="_blank" class="block rounded-xl border border-slate-800 bg-slate-950/60 p-4 hover:border-amber-500/60 transition">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-white">{p.name}</span>
+          <span class="text-xs text-amber-300">{p.vram} GB VRAM</span>
+        </div>
+        <p class="text-xs text-slate-400 mt-1">{p.why}</p>
+        <span class="text-xs text-amber-300 mt-2 inline-block">Check price on Amazon &rarr;</span>
+      </a>
+    ))}
+  </div>
+  {currentVram === 0 && (
+    <p class="text-sm text-slate-300 mt-4">Staying CPU-only? More system RAM lets you run bigger models: a <a class="underline text-amber-300" href={link("32GB DDR5 RAM kit")} rel="sponsored nofollow noopener" target="_blank">32GB RAM kit</a> is the simplest upgrade.</p>
+  )}
+  <p class="text-xs text-slate-500 mt-4">As an Amazon Associate, LibreAIDeck earns from qualifying purchases. This does not change which tools or hardware we list.</p>
+</section>

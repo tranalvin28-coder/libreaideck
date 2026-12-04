@@ -1,4 +1,5 @@
 ---
+import GpuUpgrade from "../components/GpuUpgrade.astro";
 import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
@@ -234,5 +235,6 @@ const faqSchema = {
     </ul>
   </section>
 
-  </main>
+    <GpuUpgrade currentVram={4} />
+</main>
 </BaseLayout>
