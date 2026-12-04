@@ -1,5 +1,6 @@
 ---
 import { typicalWorkflow } from "../../utils/workflow";
+import { INSTALL, GPU_TIERS } from "../../data/install";
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { fit, TITLE_MAX, DESC_MAX } from "../../utils/seo";
@@ -290,6 +291,52 @@ const breadcrumbSchema = {
       <p class="text-slate-300 leading-relaxed"><strong class="text-white">Typical workflow:</strong> {typicalWorkflow(tool.real_test_summary)}</p>
       <p class="text-xs text-slate-500 mt-2">Based on the project's documentation and community reports, not our own lab benchmarks. Speed depends on your GPU, drivers, quantization and settings.</p>
     </section>
+
+    {(() => {
+      const guide = INSTALL[tool.slug];
+      const fits = (v: number) => tool.min_vram_gb === 0 || v >= tool.min_vram_gb;
+      return (
+        <>
+          <section class="bg-slate-950/70 border border-slate-800 rounded-xl p-5">
+            <h2 class="text-lg font-semibold text-white mb-3">Which GPUs Can Run {tool.name}?</h2>
+            <p class="text-sm text-slate-300 mb-3">
+              {tool.min_vram_gb === 0
+                ? `${tool.name} runs on the CPU, so no dedicated GPU is required; a GPU only makes it faster. Plan for at least ${tool.min_ram_gb} GB of system RAM.`
+                : `${tool.name} needs at least ${tool.min_vram_gb} GB of VRAM and ${tool.min_ram_gb} GB of system RAM.${tool.platforms.includes("macOS") ? ` On Apple Silicon Macs it uses unified memory, so a Mac with ${Math.max(16, tool.min_ram_gb)} GB or more is the comfortable minimum.` : " It does not officially support macOS."}`}
+            </p>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead><tr class="text-left text-slate-400 border-b border-slate-800"><th class="py-2 pr-3 font-medium">VRAM</th><th class="py-2 pr-3 font-medium">Example GPUs</th><th class="py-2 font-medium">Runs {tool.name}?</th></tr></thead>
+                <tbody>
+                  {GPU_TIERS.map((t) => (
+                    <tr class="border-b border-slate-800/60">
+                      <td class="py-2 pr-3 text-slate-200">{t.vram} GB</td>
+                      <td class="py-2 pr-3 text-slate-400">{t.gpus}</td>
+                      <td class={`py-2 ${fits(t.vram) ? "text-emerald-400" : "text-rose-400"}`}>{fits(t.vram) ? (t.vram === tool.min_vram_gb ? "Yes (minimum)" : "Yes") : "Not enough VRAM"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+          {guide && (
+            <section class="bg-slate-950/70 border border-slate-800 rounded-xl p-5">
+              <h2 class="text-lg font-semibold text-white mb-3">How to Install {tool.name}</h2>
+              <ol class="space-y-3 list-decimal list-inside text-sm text-slate-300">
+                {guide.steps.map((st) => (
+                  <li>
+                    <span class="font-semibold text-white">{st.label}:</span>{st.text ? ` ${st.text}` : ""}
+                    {st.code && <pre class="mt-2 bg-slate-900 border border-slate-800 rounded-lg p-3 overflow-x-auto text-xs text-emerald-300 whitespace-pre"><code>{st.code}</code></pre>}
+                  </li>
+                ))}
+              </ol>
+              {guide.firstRun && <p class="text-sm text-slate-400 mt-3">{guide.firstRun}</p>}
+              <p class="text-xs text-slate-500 mt-3">Steps follow the official instructions at the time of writing. Projects change often, so check the <a class="underline hover:text-slate-300" href={tool.github_repo ? `https://github.com/${tool.github_repo}` : tool.official_url} rel="noopener">official README</a> for the latest version.</p>
+            </section>
+          )}
+        </>
+      );
+    })()}
 
     <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
       <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-5">
