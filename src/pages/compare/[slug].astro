@@ -1,4 +1,5 @@
 ---
+import { typicalWorkflow } from "../../utils/workflow";
 import fs from "node:fs";
 import pairs from "./_pairs.json";
 import BaseLayout from "../../layouts/BaseLayout.astro";
@@ -77,7 +78,7 @@ const faqSchema = {
           <tr><td class="p-4 text-slate-400">Min VRAM</td><td class="p-4 font-bold">{toolA.min_vram_gb === 0 ? "0 GB (CPU)" : `${toolA.min_vram_gb} GB`}</td><td class="p-4 font-bold">{toolB.min_vram_gb === 0 ? "0 GB (CPU)" : `${toolB.min_vram_gb} GB`}</td></tr>
           <tr><td class="p-4 text-slate-400">Min RAM</td><td class="p-4">{toolA.min_ram_gb} GB</td><td class="p-4">{toolB.min_ram_gb} GB</td></tr>
           <tr><td class="p-4 text-slate-400">License</td><td class="p-4">{toolA.license}</td><td class="p-4">{toolB.license}</td></tr>
-          <tr><td class="p-4 text-slate-400">Benchmark</td><td class="p-4 text-xs text-slate-300">{toolA.real_test_summary}</td><td class="p-4 text-xs text-slate-300">{toolB.real_test_summary}</td></tr>
+          <tr><td class="p-4 text-slate-400">Typical workflow</td><td class="p-4 text-xs text-slate-300">{typicalWorkflow(toolA.real_test_summary)}</td><td class="p-4 text-xs text-slate-300">{typicalWorkflow(toolB.real_test_summary)}</td></tr>
           <tr><td class="p-4 text-slate-400">Install</td><td class="p-4"><code class="text-xs text-emerald-300">{toolA.install_command}</code></td><td class="p-4"><code class="text-xs text-sky-300">{toolB.install_command}</code></td></tr>
         </tbody>
       </table>

@@ -53,7 +53,7 @@ const seoTitle = fit([
   `Offline AI Tools for ${tierLabel}`,
 ], TITLE_MAX);
 const seoDescription = fit([
-  `Browse ${count} free, offline AI tools that run with ${label.replace(/ gb /gi, "GB ").replace(/vram/gi, "VRAM")}. Filter by category, RAM and open-source license, with real test specs.`,
+  `Browse ${count} free, offline AI tools that run with ${label.replace(/ gb /gi, "GB ").replace(/vram/gi, "VRAM")}. Filter by category, RAM and open-source license, with hardware requirements for each tool.`,
   `Browse ${count} free, offline AI tools that run with ${label.replace(/ gb /gi, "GB ").replace(/vram/gi, "VRAM")}.`,
 ], DESC_MAX);
 
@@ -162,7 +162,7 @@ const finalVramDesc = is6GB
     </p>
     <div class="pt-1 flex flex-wrap gap-3 text-xs">
       <a href="/can-i-run-it/" class="text-emerald-400 hover:text-emerald-300 font-medium">Filter by exact GPU &amp; Mac RAM →</a>
-      <a href="/tool/comfyui/" class="text-slate-300 hover:text-white underline">ComfyUI VRAM Benchmarks</a>
+      <a href="/tool/comfyui/" class="text-slate-300 hover:text-white underline">ComfyUI VRAM Requirements</a>
       <a href="/tool/ollama/" class="text-slate-300 hover:text-white underline">Ollama Local Speeds</a>
       <a href="/tool/triposr/" class="text-slate-300 hover:text-white underline">TripoSR 6GB 3D Guide</a>
     </div>
@@ -171,10 +171,10 @@ const finalVramDesc = is6GB
   {tier === "6gb" && (
     <section class="mb-8 rounded-2xl border border-emerald-800/50 bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/25 p-6">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">2026 Real-World Hardware Benchmarks • ~5.2 GB Usable VRAM</span>
-        <span class="text-xs text-slate-400">Tested on RTX 3060 Laptop 6GB, RTX 2060 &amp; GTX 1660 Super</span>
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">2026 Typical Performance • ~5.2 GB Usable VRAM</span>
+        <span class="text-xs text-slate-400">Typical results for RTX 3060 Laptop 6GB, RTX 2060 &amp; GTX 1660 Super</span>
       </div>
-      <h2 class="text-xl font-bold text-white mb-2">6GB VRAM Speed Benchmarks: 7B–9B LLMs, Image, 3D &amp; Audio</h2>
+      <h2 class="text-xl font-bold text-white mb-2">What Runs on 6GB VRAM: 7B–9B LLMs, Image, 3D &amp; Audio</h2>
       <p class="text-sm text-slate-300 leading-relaxed mb-5">
         After Windows display overhead (~0.7–0.8 GB), a <strong>6GB VRAM GPU</strong> leaves roughly <strong>5.1–5.3 GB of dedicated memory</strong>—fitting full <strong>7B–8B Q4_K_M models</strong> (~4.2–4.7 GB) or <strong>9B Q3_K_S models</strong> entirely in VRAM at 30+ tokens/sec without slow system RAM spillover:
       </p>
@@ -187,7 +187,7 @@ const finalVramDesc = is6GB
               <th class="py-3 px-4">Model &amp; Local Engine</th>
               <th class="py-3 px-4">Quant / Mode</th>
               <th class="py-3 px-4">Peak VRAM</th>
-              <th class="py-3 px-4">Measured Speed (RTX 3060 6GB)</th>
+              <th class="py-3 px-4">Typical Speed (RTX 3060 6GB)</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-800/70">
@@ -238,7 +238,8 @@ const finalVramDesc = is6GB
       </div>
 
       <p class="text-xs text-slate-400 mt-3">
-        <strong>GTX 1660 Super / 1660 Ti (Turing) tip:</strong> Launch SD WebUI Forge or ComfyUI with <code class="text-emerald-300">--no-half-vae</code> to prevent black outputs caused by FP16 VAE overflow on Turing GPUs.
+        <strong>About these numbers:</strong> speeds are typical ranges drawn from project documentation and community reports (r/LocalLLaMA, GitHub issues), not our own lab tests; your results depend on drivers, quantization and settings.</p>
+      <p class="text-xs text-slate-400 mt-2"><strong>GTX 1660 Super / 1660 Ti (Turing) tip:</strong> Launch SD WebUI Forge or ComfyUI with <code class="text-emerald-300">--no-half-vae</code> to prevent black outputs caused by FP16 VAE overflow on Turing GPUs.
       </p>
     </section>
   )}
