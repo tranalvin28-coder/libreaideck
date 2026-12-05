@@ -43,29 +43,34 @@ const vramText = tool.min_vram_gb === 0
   ? `CPU-Only (${tool.min_ram_gb}GB RAM)`
   : `${tool.min_vram_gb}GB VRAM`;
 
+const reqText = tool.min_vram_gb === 0
+  ? `no GPU, just ${tool.min_ram_gb}GB RAM`
+  : `${tool.min_vram_gb}GB VRAM + ${tool.min_ram_gb}GB RAM`;
+const tagSentence = tool.tagline.trim().replace(/[.\s]*$/, ".");
 const vramShort = tool.min_vram_gb === 0 ? "CPU Only" : `${tool.min_vram_gb}GB VRAM`;
 const seoTitle = tool.slug === "perplexica"
   ? fit([
       "Perplexica: Free Self-Hosted Perplexity Pro Alternative",
       "Perplexica Setup: Free Self-Hosted Perplexity Alternative",
     ], TITLE_MAX)
-  : fit([
-      primaryAlt ? `${tool.name} Offline Setup (${vramShort}): Free ${primaryAlt} Alternative` : "",
-      primaryAlt ? `${tool.name}: Free Offline ${primaryAlt} Alternative (${vramShort})` : "",
-      primaryAlt ? `${tool.name}: Free Offline ${primaryAlt} Alternative` : "",
-      `${tool.name} Offline Specs & Setup (${vramShort})`,
-      `${tool.name} Offline Setup (${vramShort})`,
-      `${tool.name} Offline Specs & Setup`,
+  : fit(tool.min_vram_gb === 0 ? [
+      `${tool.name} System Requirements & Offline Setup (2026)`,
+      `${tool.name} Requirements & Offline Setup (2026)`,
+      `${tool.name} Requirements & Offline Setup`,
+      `${tool.name} Requirements (CPU Only)`,
+    ] : [
+      `${tool.name} VRAM Requirements & Offline Setup (2026)`,
+      `${tool.name} VRAM Requirements & Offline Setup`,
+      `${tool.name} VRAM Requirements & Setup`,
+      `${tool.name} Requirements (${vramShort})`,
     ], TITLE_MAX);
 
 const seoDescription = tool.slug === "perplexica"
   ? "Perplexica setup guide and VRAM benchmarks (2026). Run a private, $0/mo Perplexity Pro alternative with Docker, SearXNG and local Ollama models."
   : fit([
-      `${tool.tagline} Runs 100% offline (${vramText}, ${tool.license}). Free local alternative to ${allAlts || "cloud AI"}.`,
-      primaryAlt ? `${tool.tagline} Runs offline on ${vramText} (${tool.license}). Free ${primaryAlt} alternative.` : "",
-      `${tool.tagline} Runs offline on ${vramText} (${tool.license}).`,
-      `${tool.tagline} Runs offline on ${vramText}.`,
-      tool.tagline,
+      primaryAlt ? `${tool.name} needs ${reqText} and runs fully offline. ${tagSentence} Free ${primaryAlt} alternative.` : "",
+      `${tool.name} needs ${reqText} and runs fully offline. ${tagSentence}`,
+      `${tool.name} needs ${reqText} and runs fully offline (${tool.license}).${primaryAlt ? ` Free ${primaryAlt} alternative.` : ""}`,
     ], DESC_MAX);
 
 const faqList = [
@@ -84,8 +89,10 @@ const faqList = [
     a: `${tool.name} is licensed under ${tool.license}${tool.commercial_use ? " and allows commercial use" : ""}. It serves as a self-hosted alternative to ${allAlts || "subscription AI tools"}.`,
   },
   {
-    q: `What are the minimum VRAM and RAM requirements for ${tool.name}?`,
-    a: `${tool.name} requires at least ${tool.min_vram_gb === 0 ? "0 GB VRAM (runs on CPU)" : tool.min_vram_gb + " GB VRAM"} and ${tool.min_ram_gb} GB system RAM on ${tool.platforms.join(", ")}.`,
+    q: `Can ${tool.name} run on CPU only, without a GPU?`,
+    a: tool.min_vram_gb === 0
+      ? `Yes. ${tool.name} runs on CPU alone with about ${tool.min_ram_gb} GB of system RAM, so no dedicated GPU is needed (a GPU only makes it faster where supported).`
+      : `${tool.name} is built for GPU inference: the practical minimum is about ${tool.min_vram_gb} GB VRAM${tool.platforms.includes("macOS") ? " (or Apple Silicon unified memory)" : ""}. CPU-only runs, where the project supports them at all, are far slower and not a realistic daily setup.`,
   },
   {
     q: `Can ${tool.name} run on MacBook Apple Silicon or an RTX 3060 12GB?`,
