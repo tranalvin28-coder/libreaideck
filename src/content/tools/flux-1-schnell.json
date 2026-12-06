@@ -32,5 +32,7 @@
     "Full FP16 weights require 24GB+ VRAM without quantization",
     "Less responsive to negative prompts than traditional SDXL pipelines"
   ],
-  "last_verified": "2026-11-26"
+  "last_verified": "2026-11-26",
+  "recommended_vram_gb": 16,
+  "vram_note": "8GB assumes a GGUF Q4 or NF4 build at 1024×1024. FP8 needs about 12GB and full BF16 about 24GB."
 }

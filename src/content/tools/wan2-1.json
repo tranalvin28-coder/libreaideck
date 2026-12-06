@@ -31,5 +31,7 @@
     "14B high-resolution model requires 24GB+ VRAM or heavy quantization",
     "Rendering multi-second clips takes several minutes per generation"
   ],
-  "last_verified": "2026-11-26"
+  "last_verified": "2026-11-26",
+  "recommended_vram_gb": 24,
+  "vram_note": "8GB is for the 1.3B text-to-video model at 480p (about 8.2GB officially). The 14B models need 24GB+ or heavy offloading."
 }

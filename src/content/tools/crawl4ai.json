@@ -31,5 +31,6 @@
     "Requires Playwright/browser binaries installed locally",
     "Rate limits and site blocks still apply when crawling external targets"
   ],
-  "last_verified": "2026-11-26"
+  "last_verified": "2026-11-26",
+  "vram_note": "Automation platform that runs on CPU. Any AI step uses whatever model you connect, local or cloud."
 }

@@ -41,5 +41,6 @@
   ],
   "github_url": "https://github.com/activepieces/activepieces",
   "install_command": "docker run -d -p 8080:80 activepieces/activepieces:latest",
-  "description": "No-code workflow automation tool with native AI agent steps, human-in-the-loop approvals, and local Ollama support runnable self-hosted via Docker."
+  "description": "No-code workflow automation tool with native AI agent steps, human-in-the-loop approvals, and local Ollama support runnable self-hosted via Docker.",
+  "vram_note": "Automation platform that runs on CPU. Any AI step uses whatever model you connect, local or cloud."
 }

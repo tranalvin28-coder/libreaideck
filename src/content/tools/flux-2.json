@@ -1,0 +1,38 @@
+{
+  "name": "FLUX.2",
+  "slug": "flux-2",
+  "tagline": "Black Forest Labs' second-generation image model family for text-to-image and multi-reference image editing.",
+  "category": "Image",
+  "pricing_model": "Open-Weights",
+  "license": "FLUX Non-Commercial License (dev, klein 9B); Apache-2.0 (klein 4B)",
+  "requires_signup": false,
+  "has_watermark": false,
+  "commercial_use": false,
+  "runs_offline": true,
+  "platforms": [
+    "Windows",
+    "Linux"
+  ],
+  "min_vram_gb": 16,
+  "recommended_vram_gb": 24,
+  "min_ram_gb": 32,
+  "vram_note": "FLUX.2 [dev] is a 32B model: about 19GB as GGUF Q4 (fits a 24GB card) and about 32GB in FP8. The smaller FLUX.2 [klein] 4B is the realistic choice for 16GB cards.",
+  "alternative_to": [
+    "Midjourney",
+    "DALL-E"
+  ],
+  "official_url": "https://bfl.ai",
+  "github_repo": "black-forest-labs/flux2",
+  "real_test_summary": "Not benchmarked on our own hardware yet: requirements below come from the project's official documentation and model cards. NVIDIA and Black Forest Labs released FP8 builds at launch that cut VRAM use by about 40%, and ComfyUI ships FLUX.2 templates.",
+  "pros": [
+    "State-of-the-art prompt following and text rendering among open-weight image models",
+    "Multi-reference editing in one model",
+    "FP8 and GGUF builds bring [dev] down to 24GB cards",
+    "FLUX.2 [klein] 4B is Apache-2.0 for commercial use"
+  ],
+  "cons": [
+    "FLUX.2 [dev] weights are non-commercial only",
+    "Much heavier than FLUX.1: 8–12GB cards should stay on FLUX.1 or SDXL"
+  ],
+  "last_verified": "2026-12-06"
+}

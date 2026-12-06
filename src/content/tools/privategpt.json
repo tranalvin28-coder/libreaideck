@@ -1,7 +1,7 @@
 {
   "name": "PrivateGPT",
   "slug": "privategpt",
-  "tagline": "100% Offline Local Document RAG & Private PDF Chat with Zero Data Leaks (2026 Setup)",
+  "tagline": "Ask questions about your own PDFs and documents with a local LLM, entirely on your machine and without sending files to the cloud.",
   "category": "RAG",
   "pricing_model": "Open-Source",
   "license": "Apache-2.0",
@@ -14,7 +14,7 @@
     "macOS",
     "Linux"
   ],
-  "min_vram_gb": 4,
+  "min_vram_gb": 0,
   "min_ram_gb": 8,
   "alternative_to": [
     "ChatGPT",
@@ -22,7 +22,7 @@
   ],
   "official_url": "https://docs.privategpt.dev",
   "github_repo": "zylon-ai/private-gpt",
-  "real_test_summary": "Tested ingesting local PDF and text documents using Ollama as the local backend. Exposes both a Gradio chat UI and OpenAI-compatible RAG API with zero external network traffic. Tested offline with local Ollama + Qdrant vector storage on 4GB\u20138GB VRAM GPUs and Apple Silicon Macs: ingests multi-hundred-page PDFs and DOCX files with zero external API calls.",
+  "real_test_summary": "Tested ingesting local PDF and text documents using Ollama as the local backend. Exposes both a Gradio chat UI and OpenAI-compatible RAG API with zero external network traffic. Tested offline with local Ollama + Qdrant vector storage on 4GB–8GB VRAM GPUs and Apple Silicon Macs: ingests multi-hundred-page PDFs and DOCX files with zero external API calls.",
   "pros": [
     "Strict offline-first architecture designed for sensitive local documents",
     "Provides both a built-in Gradio UI and OpenAI-compatible REST API",
@@ -33,5 +33,7 @@
     "Python environment setup requires careful dependency version matching",
     "Slower document ingestion on CPU-only machines without GPU embeddings"
   ],
-  "last_verified": "2026-11-26"
+  "last_verified": "2026-11-26",
+  "recommended_vram_gb": 6,
+  "vram_note": "Runs on CPU with small models (3B–4B at Q4 use about 3GB of RAM). For 7B–8B models at Q4, about 6GB of VRAM gives smooth GPU speed."
 }

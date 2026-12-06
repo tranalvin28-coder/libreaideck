@@ -17,6 +17,8 @@ const tools = defineCollection({
     platforms: z.array(z.string()),
     min_vram_gb: z.number(),
     min_ram_gb: z.number(),
+    recommended_vram_gb: z.number().optional(),
+    vram_note: z.string().optional(),
     alternative_to: z.array(z.string()),
     official_url: z.string().url(),
     github_repo: z.string().optional(),

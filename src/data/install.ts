@@ -2,6 +2,18 @@
 // projects change often, so every block links back to the official instructions.
 export type InstallGuide = { steps: { label: string; code?: string; text?: string }[]; firstRun?: string };
 export const INSTALL: Record<string, InstallGuide> = {
+  "open-webui": { steps: [
+    { label: "Docker (with Ollama already running)", code: "docker run -d -p 3000:8080 --add-host=host.docker.internal:host-gateway -v open-webui:/app/backend/data --name open-webui ghcr.io/open-webui/open-webui:main" },
+    { label: "Python alternative", code: "pip install open-webui\nopen-webui serve" },
+  ], firstRun: "Open http://localhost:3000 (Docker) or http://localhost:8080 (pip), create the first admin account, then pick an Ollama model." },
+  vllm: { steps: [
+    { label: "Linux with an NVIDIA GPU", code: "pip install vllm" },
+    { label: "Start an OpenAI-compatible server", code: "vllm serve Qwen/Qwen2.5-7B-Instruct-AWQ" },
+  ], firstRun: "The server listens on http://localhost:8000/v1, so OpenAI SDK clients work by changing the base URL." },
+  "text-generation-webui": { steps: [
+    { label: "Portable build (easiest)", text: "Download the portable zip for your OS from the GitHub Releases page, extract it and run the start script." },
+    { label: "Full install", code: "git clone https://github.com/oobabooga/text-generation-webui\ncd text-generation-webui\n./start_linux.sh   # or start_windows.bat / start_macos.sh" },
+  ], firstRun: "Open http://127.0.0.1:7860, put a GGUF file in user_data/models and load it from the Model tab." },
   ollama: { steps: [
     { label: "macOS / Windows", text: "Download the installer from ollama.com/download and run it." },
     { label: "Linux", code: "curl -fsSL https://ollama.com/install.sh | sh" },

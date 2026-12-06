@@ -1,0 +1,198 @@
+---
+// Hardware guides generated from the tool data: 16GB GPUs, RTX 4090 24GB and 16GB Apple Silicon Macs.
+// The 4GB, 8GB, RTX 3060 12GB and general Mac guides are hand-written pages next to this file.
+import GpuUpgrade from "../components/GpuUpgrade.astro";
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+type Guide = {
+  hw: string;
+  badge: string;
+  h1: string;
+  title: string;
+  budget: number; // usable VRAM for models, in GB
+  macOnly?: boolean;
+  intro: string;
+  llm: string;
+  image: string;
+  video: string;
+  faq: { q: string; a: string }[];
+  upgradeVram: number;
+  related: { href: string; label: string }[];
+};
+
+
+export async function getStaticPaths() {
+  // getStaticPaths runs in isolation, so the guide data has to live inside it.
+  const GUIDES: Guide[] = [
+    {
+      hw: "16gb-vram",
+      badge: "16GB GPUs: RTX 4060 Ti 16GB, RTX 5060 Ti 16GB, RTX 4080, RX 7800 XT",
+      h1: "Best Offline AI Tools for 16GB VRAM GPUs",
+      title: "Best Offline AI Tools for 16GB VRAM (RTX 4060 Ti, 5060 Ti)",
+      budget: 16,
+      intro: "16GB is the point where local AI stops being a compromise. 14B language models fit at good quality, FLUX.1 runs in FP8 without offloading, and the smaller video and 3D models finish in minutes instead of failing with out-of-memory errors.",
+      llm: "14B models at Q6_K (about 12GB), or 22B–24B models at Q4_K_M with a shorter context. 32B models need offloading to system RAM and get slow.",
+      image: "SDXL and FLUX.1 [dev] in FP8 (about 12GB) run fully on the GPU. FLUX.2 [klein] 4B is the newest option that fits; FLUX.2 [dev] does not.",
+      video: "Wan2.1 1.3B and LTX-Video run comfortably; Wan2.2 TI2V-5B runs with offloading. Hunyuan3D-2.1 can generate shapes, but texturing still needs offloading.",
+      faq: [
+        { q: "Is 16GB of VRAM enough for local AI in 2026?", a: "For one person, yes: 14B language models at high quality, FLUX.1 in FP8 and small video models all fit. It falls short for 32B–70B language models, FLUX.2 [dev] and the 14B video models, which want 24GB or more." },
+        { q: "RTX 4060 Ti 16GB or RTX 5060 Ti 16GB for local AI?", a: "Both have 16GB, so the same models fit. The 5060 Ti is faster and supports FP4 on newer software; the 4060 Ti is often cheaper. VRAM decides what runs, speed decides how long it takes." },
+        { q: "Can a 16GB GPU run a 32B model?", a: "Only with part of the model offloaded to system RAM, which cuts speed to a few tokens per second. A 24GB card runs 32B models at Q4 entirely on the GPU." },
+      ],
+      upgradeVram: 16,
+      related: [{ href: "/best-offline-ai-for-rtx-3060-12gb/", label: "RTX 3060 12GB guide" }, { href: "/best-offline-ai-for-rtx-4090-24gb/", label: "RTX 4090 24GB guide" }],
+    },
+    {
+      hw: "rtx-4090-24gb",
+      badge: "24GB GPUs: RTX 4090, RTX 3090, RTX 5090 (32GB)",
+      h1: "Best Offline AI Tools for RTX 4090 and 24GB VRAM",
+      title: "Best Offline AI Tools for RTX 4090 24GB (2026 Guide)",
+      budget: 24,
+      intro: "A 24GB card runs nearly every open model in this directory on a single GPU. It is the reference card many projects name in their own READMEs, so official instructions usually work without extra memory tricks.",
+      llm: "32B models at Q4_K_M (about 19GB) fully on the GPU, or 14B models at Q8. 70B models still need offloading or two GPUs.",
+      image: "FLUX.1 [dev] in full precision, and FLUX.2 [dev] as GGUF Q4 (about 19GB). SDXL with several LoRAs and ControlNets at once.",
+      video: "Wan2.2 TI2V-5B at 720p is officially rated for a 24GB RTX 4090. Hunyuan3D-2.1 texturing (about 21GB) fits; shape plus texture in one run (about 29GB) does not.",
+      faq: [
+        { q: "What can an RTX 4090 run locally that a 16GB card cannot?", a: "32B language models fully on the GPU, FLUX.2 [dev] as GGUF Q4, Wan2.2 TI2V-5B at 720p following the official instructions, and Hunyuan3D-2.1 texture generation." },
+        { q: "Is a used RTX 3090 as good as an RTX 4090 for local AI?", a: "It has the same 24GB, so the same models fit. The 4090 is roughly twice as fast for image and video generation and more power-efficient, while the 3090 costs much less used." },
+        { q: "Can an RTX 4090 run a 70B model?", a: "Only with heavy quantization (around 2–3 bits) or by offloading layers to system RAM. For 70B at Q4 you need about 40GB, so two 24GB cards or a 48GB workstation card." },
+      ],
+      upgradeVram: 24,
+      related: [{ href: "/best-offline-ai-for-16gb-vram/", label: "16GB VRAM guide" }, { href: "/best-offline-ai-for-mac-16gb/", label: "Mac 16GB guide" }],
+    },
+    {
+      hw: "mac-16gb",
+      badge: "Apple Silicon with 16GB unified memory: M1–M4 MacBook Air, MacBook Pro, Mac mini",
+      h1: "Best Offline AI Tools for a 16GB Mac (Apple Silicon)",
+      title: "Best Offline AI Tools for 16GB Mac M1–M4 (2026 Guide)",
+      budget: 11,
+      macOnly: true,
+      intro: "A 16GB Mac shares its memory between macOS, your apps and the model. In practice about 10–12GB is usable for AI, so it behaves like a 12GB GPU for language models. Only tools with macOS support are listed, because many video and 3D projects are CUDA-only.",
+      llm: "8B models at Q8 or 12B–14B models at Q4_K_M (about 8–9GB) through Ollama, LM Studio or llama.cpp with Metal. Close other heavy apps before loading a 14B model.",
+      image: "SDXL and quantized FLUX.1 run through ComfyUI or Draw Things, but several times slower than on an RTX card.",
+      video: "Most video and 3D generators in this directory need NVIDIA CUDA and are not listed here. For those, rent a cloud GPU or use a PC.",
+      faq: [
+        { q: "How much of a 16GB Mac's memory can AI models use?", a: "macOS lets the GPU use roughly 70–75% of unified memory by default, so about 11–12GB. The rest stays with the system and your open apps." },
+        { q: "What is the largest language model a 16GB Mac can run?", a: "A 14B model at Q4_K_M (about 9GB) runs well. 22B–24B models at Q3 can load but leave little room for context, and 32B models do not fit." },
+        { q: "Is a 16GB Mac or an RTX 3060 12GB better for local AI?", a: "For language models they are similar, with the Mac quieter and more power-efficient. For image, video and 3D generation the RTX card is much faster and runs far more tools, because most of them are built for CUDA." },
+      ],
+      upgradeVram: 12,
+      related: [{ href: "/best-offline-ai-for-mac/", label: "All Mac-compatible tools" }, { href: "/best-offline-ai-for-rtx-3060-12gb/", label: "RTX 3060 12GB guide" }],
+    },
+  ];
+  return GUIDES.map((g) => ({ params: { hw: g.hw }, props: { g } }));
+}
+
+const { g } = Astro.props as { g: Guide };
+const all = await getCollection("tools");
+const pool = all.filter((t) => !g.macOnly || t.data.platforms.some((p) => /mac/i.test(p)));
+const rec = (t: (typeof all)[number]) => t.data.recommended_vram_gb ?? t.data.min_vram_gb;
+const smooth = pool.filter((t) => rec(t) <= g.budget).sort((a, b) => rec(b) - rec(a) || a.data.name.localeCompare(b.data.name));
+const tight = pool.filter((t) => t.data.min_vram_gb <= g.budget && rec(t) > g.budget).sort((a, b) => a.data.min_vram_gb - b.data.min_vram_gb);
+const tooBig = pool.filter((t) => t.data.min_vram_gb > g.budget).sort((a, b) => a.data.min_vram_gb - b.data.min_vram_gb);
+const fits = smooth.length + tight.length;
+const description = `${fits} offline AI tools that run on ${g.h1.replace(/^Best Offline AI Tools for /, "")}: which language, image and video models fit, and which need more memory.`;
+const lastVerified = pool.map((t) => t.data.last_verified).sort().at(-1);
+
+const itemList = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name: g.h1,
+  numberOfItems: fits,
+  itemListElement: [...smooth, ...tight].map((t, i) => ({ "@type": "ListItem", position: i + 1, name: t.data.name, url: `https://libreaideck.com/tool/${t.data.slug}/` })),
+};
+const faqLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: g.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+};
+const vramLabel = (t: (typeof all)[number]) =>
+  t.data.min_vram_gb === 0 ? "CPU / 0GB" : `${t.data.min_vram_gb}GB${t.data.recommended_vram_gb ? `–${t.data.recommended_vram_gb}GB` : ""}`;
+---
+
+<BaseLayout title={g.title} description={description} ogType="article">
+  <script type="application/ld+json" set:html={JSON.stringify(itemList)} />
+  <script type="application/ld+json" set:html={JSON.stringify(faqLd)} />
+
+  <section class="mb-8">
+    <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 mb-4">
+      <span>{g.badge}</span><span>•</span><span>Last verified {lastVerified}</span>
+    </div>
+    <h1 class="text-2xl sm:text-4xl font-bold text-white tracking-tight mb-4">{g.h1}</h1>
+    <p class="text-slate-300 text-base sm:text-lg max-w-3xl leading-relaxed">{g.intro}</p>
+  </section>
+
+  <section class="mb-10 p-5 rounded-xl border border-slate-800 bg-slate-900/60">
+    <h2 class="text-lg font-semibold text-white mb-3">What Fits in {g.macOnly ? "16GB of Unified Memory" : `${g.budget}GB of VRAM`}</h2>
+    <dl class="grid gap-4 md:grid-cols-3 text-sm">
+      <div><dt class="font-semibold text-white mb-1">Language models</dt><dd class="text-slate-300">{g.llm}</dd></div>
+      <div><dt class="font-semibold text-white mb-1">Image generation</dt><dd class="text-slate-300">{g.image}</dd></div>
+      <div><dt class="font-semibold text-white mb-1">Video and 3D</dt><dd class="text-slate-300">{g.video}</dd></div>
+    </dl>
+    <p class="mt-4 text-xs text-slate-400">Figures assume the quantization named on each tool page. <a href="/methodology/" class="text-emerald-400 hover:underline">How we measure VRAM</a>.</p>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="text-xl font-bold text-white mb-2">Runs Smoothly ({smooth.length} Tools)</h2>
+    <p class="text-sm text-slate-400 mb-4">The recommended VRAM is within your budget, so these run without heavy offloading.</p>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {smooth.map((t) => (
+        <a href={`/tool/${t.data.slug}/`} class="block p-4 rounded-xl border border-emerald-800/40 bg-slate-900/70 hover:border-emerald-500/60 transition">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <h3 class="font-semibold text-white">{t.data.name}</h3>
+            <span class="text-xs px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-mono">{vramLabel(t)}</span>
+          </div>
+          <p class="text-xs text-slate-400 mb-2">{t.data.category} • {t.data.license}</p>
+          <p class="text-sm text-slate-300 line-clamp-2">{t.data.tagline}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  {tight.length > 0 && (
+    <section class="mb-10">
+      <h2 class="text-xl font-bold text-white mb-2">Runs With Offloading ({tight.length} Tools)</h2>
+      <p class="text-sm text-slate-400 mb-4">These start on your hardware but need quantized builds or CPU offloading, so expect slower runs.</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {tight.map((t) => (
+          <a href={`/tool/${t.data.slug}/`} class="block p-4 rounded-xl border border-sky-800/40 bg-slate-900/60 hover:border-sky-500/60 transition">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <h3 class="font-semibold text-white">{t.data.name}</h3>
+              <span class="text-xs px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 font-mono">{vramLabel(t)}</span>
+            </div>
+            <p class="text-sm text-slate-300 line-clamp-2">{t.data.vram_note ?? t.data.tagline}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {tooBig.length > 0 && (
+    <section class="mb-10">
+      <h2 class="text-xl font-bold text-white mb-2">Needs More Memory ({tooBig.length})</h2>
+      <p class="text-sm text-slate-400 mb-3">Above your budget even with offloading:</p>
+      <p class="text-sm text-slate-300">
+        {tooBig.map((t, i) => (<>{i > 0 && ", "}<a href={`/tool/${t.data.slug}/`} class="underline hover:text-white">{t.data.name}</a> ({t.data.min_vram_gb}GB)</>))}
+      </p>
+    </section>
+  )}
+
+  <section class="mb-10">
+    <h2 class="text-xl font-bold text-white mb-4">FAQ</h2>
+    <div class="grid md:grid-cols-3 gap-4">
+      {g.faq.map((f) => (
+        <div class="p-5 rounded-xl bg-slate-900/70 border border-slate-800">
+          <h3 class="font-semibold text-white mb-2">{f.q}</h3>
+          <p class="text-sm text-slate-400">{f.a}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <p class="mb-6 text-sm text-slate-400">
+    Other hardware: {g.related.map((r, i) => (<>{i > 0 && " · "}<a href={r.href} class="text-emerald-400 hover:underline">{r.label}</a></>))} · <a href="/can-i-run-it/" class="text-emerald-400 hover:underline">Check your exact specs</a>
+  </p>
+
+  {!g.macOnly && g.upgradeVram < 24 && <GpuUpgrade currentVram={g.upgradeVram} />}
+</BaseLayout>

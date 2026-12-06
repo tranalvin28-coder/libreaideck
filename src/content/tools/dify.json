@@ -14,7 +14,7 @@
     "macOS",
     "Linux"
   ],
-  "min_vram_gb": 6,
+  "min_vram_gb": 0,
   "min_ram_gb": 16,
   "alternative_to": [
     "ChatGPT",
@@ -32,5 +32,7 @@
     "Self-hosted stack uses multiple containers and background workers",
     "More complex than lightweight single-file chat clients"
   ],
-  "last_verified": "2026-11-26"
+  "last_verified": "2026-11-26",
+  "recommended_vram_gb": 6,
+  "vram_note": "The app itself runs on CPU. VRAM depends on the local model you connect: an 8B model at Q4 needs about 6GB, and with a cloud API key it needs none."
 }

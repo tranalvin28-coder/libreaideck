@@ -1,0 +1,37 @@
+{
+  "name": "Hunyuan3D-2.1",
+  "slug": "hunyuan3d-2-1",
+  "tagline": "Tencent's image-to-3D system that generates meshes and production-ready PBR textures locally.",
+  "category": "3D",
+  "pricing_model": "Open-Weights",
+  "license": "Tencent Hunyuan Community License",
+  "requires_signup": false,
+  "has_watermark": false,
+  "commercial_use": true,
+  "runs_offline": true,
+  "platforms": [
+    "Windows",
+    "Linux"
+  ],
+  "min_vram_gb": 10,
+  "recommended_vram_gb": 24,
+  "min_ram_gb": 32,
+  "vram_note": "Officially about 10GB for shape generation, 21GB for texture generation and 29GB for both in one run. Low-VRAM mode offloads to system RAM so smaller cards can finish, more slowly.",
+  "alternative_to": [
+    "Meshy",
+    "Tripo"
+  ],
+  "official_url": "https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1",
+  "github_repo": "Tencent-Hunyuan/Hunyuan3D-2.1",
+  "real_test_summary": "Not benchmarked on our own hardware yet: requirements below come from the project's official documentation and model cards. Version 2.1 adds physically based (PBR) materials on top of Hunyuan3D-2's shape and texture pipeline.",
+  "pros": [
+    "PBR textures ready for game engines and renderers",
+    "Separate shape and texture stages, so 12GB cards can at least generate meshes",
+    "Gradio demo and REST API included"
+  ],
+  "cons": [
+    "Texture generation needs about 21GB of VRAM without offloading",
+    "Community license has territory and user-count restrictions; read it before commercial use"
+  ],
+  "last_verified": "2026-12-06"
+}

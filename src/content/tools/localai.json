@@ -14,7 +14,7 @@
     "macOS",
     "Linux"
   ],
-  "min_vram_gb": 4,
+  "min_vram_gb": 0,
   "min_ram_gb": 8,
   "alternative_to": [
     "OpenAI API"
@@ -31,5 +31,7 @@
     "Configuring multiple model backends can require trial and error",
     "Dedicated single-purpose runners may edge it out on raw speed"
   ],
-  "last_verified": "2026-11-26"
+  "last_verified": "2026-11-26",
+  "recommended_vram_gb": 6,
+  "vram_note": "Runs on CPU with small models (3B–4B at Q4 use about 3GB of RAM). For 7B–8B models at Q4, about 6GB of VRAM gives smooth GPU speed."
 }

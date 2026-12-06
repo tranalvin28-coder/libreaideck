@@ -1,0 +1,39 @@
+{
+  "name": "Text Generation WebUI",
+  "slug": "text-generation-webui",
+  "tagline": "Gradio web interface (oobabooga) for running local LLMs with llama.cpp, ExLlamaV2 and Transformers back ends.",
+  "category": "LLM",
+  "pricing_model": "Open-Source",
+  "license": "AGPL-3.0",
+  "requires_signup": false,
+  "has_watermark": false,
+  "commercial_use": true,
+  "runs_offline": true,
+  "platforms": [
+    "Windows",
+    "macOS",
+    "Linux"
+  ],
+  "min_vram_gb": 0,
+  "recommended_vram_gb": 6,
+  "min_ram_gb": 8,
+  "vram_note": "Runs GGUF models on CPU through llama.cpp. For 7B–8B models at Q4, about 6GB of VRAM gives smooth GPU speed; EXL2 models need the whole model in VRAM.",
+  "alternative_to": [
+    "ChatGPT",
+    "Character.AI"
+  ],
+  "official_url": "https://github.com/oobabooga/text-generation-webui",
+  "github_repo": "oobabooga/text-generation-webui",
+  "real_test_summary": "Not benchmarked on our own hardware yet: requirements below come from the project's official documentation and model cards. The portable builds bundle llama.cpp, so GGUF models run without a separate install; the full install adds ExLlamaV2 and Transformers loaders.",
+  "pros": [
+    "One interface for several back ends: llama.cpp, ExLlamaV2 and Transformers",
+    "Chat, notebook and instruct modes plus character cards",
+    "OpenAI-compatible API for connecting other apps",
+    "Portable builds for Windows, macOS and Linux"
+  ],
+  "cons": [
+    "More settings to learn than LM Studio or Ollama",
+    "AGPL-3.0 license has conditions if you offer it as a hosted service"
+  ],
+  "last_verified": "2026-12-06"
+}

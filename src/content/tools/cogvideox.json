@@ -31,5 +31,7 @@
     "Sequential CPU offloading noticeably increases per-clip render times",
     "5B model requires higher VRAM or aggressive quantization to avoid memory limits"
   ],
-  "last_verified": "2026-11-26"
+  "last_verified": "2026-11-26",
+  "recommended_vram_gb": 24,
+  "vram_note": "Assumes CogVideoX-5B with CPU offloading and VAE tiling in diffusers, which is slow. Without those optimizations it needs 20GB+; CogVideoX-2B is lighter."
 }

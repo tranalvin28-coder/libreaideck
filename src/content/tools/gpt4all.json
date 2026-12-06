@@ -41,5 +41,7 @@
   ],
   "github_url": "https://github.com/nomic-ai/gpt4all",
   "install_command": "brew install --cask gpt4all",
-  "description": "Privacy-first desktop application allowing users without dedicated GPUs to download quantized GGUF models and chat with local folders of PDF and Markdown files offline."
+  "description": "Privacy-first desktop application allowing users without dedicated GPUs to download quantized GGUF models and chat with local folders of PDF and Markdown files offline.",
+  "recommended_vram_gb": 6,
+  "vram_note": "Runs on CPU with small models (3B–4B at Q4 use about 3GB of RAM). For 7B–8B models at Q4, about 6GB of VRAM gives smooth GPU speed."
 }

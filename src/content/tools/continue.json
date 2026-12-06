@@ -14,7 +14,7 @@
     "macOS",
     "Linux"
   ],
-  "min_vram_gb": 4,
+  "min_vram_gb": 0,
   "min_ram_gb": 8,
   "alternative_to": [
     "Cursor",
@@ -32,5 +32,7 @@
     "Requires configuring an external local runner like Ollama or LM Studio",
     "Large codebase indexing increases background RAM usage"
   ],
-  "last_verified": "2026-11-26"
+  "last_verified": "2026-11-26",
+  "recommended_vram_gb": 6,
+  "vram_note": "The agent itself runs on CPU. VRAM depends on the model: Qwen2.5-Coder 7B at Q4 needs about 6GB, 14B about 10GB, and a cloud API key needs none."
 }

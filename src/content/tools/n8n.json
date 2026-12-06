@@ -41,5 +41,6 @@
   ],
   "github_url": "https://github.com/n8n-io/n8n",
   "install_command": "npx n8n",
-  "description": "Visual node-based workflow automation engine with native LangChain AI agent nodes, local Ollama integration, and webhook triggers that runs completely self-hosted without per-task fees."
+  "description": "Visual node-based workflow automation engine with native LangChain AI agent nodes, local Ollama integration, and webhook triggers that runs completely self-hosted without per-task fees.",
+  "vram_note": "Automation platform that runs on CPU. Any AI step uses whatever model you connect, local or cloud."
 }

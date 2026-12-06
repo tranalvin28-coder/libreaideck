@@ -1,0 +1,39 @@
+{
+  "name": "Open WebUI",
+  "slug": "open-webui",
+  "tagline": "Self-hosted ChatGPT-style web interface for Ollama and any OpenAI-compatible server, with document chat, users and model switching.",
+  "category": "LLM",
+  "pricing_model": "Open-Source",
+  "license": "Open WebUI License (BSD-3-based)",
+  "requires_signup": false,
+  "has_watermark": false,
+  "commercial_use": true,
+  "runs_offline": true,
+  "platforms": [
+    "Windows",
+    "macOS",
+    "Linux"
+  ],
+  "min_vram_gb": 0,
+  "recommended_vram_gb": 6,
+  "min_ram_gb": 4,
+  "vram_note": "The web app itself runs on CPU. VRAM depends on the model server you connect: an 8B model at Q4 in Ollama needs about 6GB.",
+  "alternative_to": [
+    "ChatGPT",
+    "Claude"
+  ],
+  "official_url": "https://openwebui.com",
+  "github_repo": "open-webui/open-webui",
+  "real_test_summary": "Not benchmarked on our own hardware yet: requirements below come from the project's official documentation and model cards. Open WebUI runs as a Docker container or Python package and connects to Ollama on localhost; once models are pulled, chat, document upload and multi-user accounts work offline.",
+  "pros": [
+    "Familiar ChatGPT-style interface on top of Ollama or any OpenAI-compatible API",
+    "Built-in document upload and retrieval for chatting with your own files",
+    "Multi-user accounts and per-user model permissions for small teams",
+    "Runs fully offline once models are downloaded"
+  ],
+  "cons": [
+    "Needs a separate model server such as Ollama for local models",
+    "Recent versions use a custom license with a branding clause, so check it before white-labelling"
+  ],
+  "last_verified": "2026-12-06"
+}

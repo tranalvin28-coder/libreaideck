@@ -13,7 +13,7 @@
     "Windows",
     "Linux"
   ],
-  "min_vram_gb": 8,
+  "min_vram_gb": 6,
   "min_ram_gb": 16,
   "alternative_to": [
     "Meshy",
@@ -31,5 +31,7 @@
     "Full texture synthesis stage requires higher VRAM than shape-only generation",
     "Custom community license has commercial usage thresholds for large enterprises"
   ],
-  "last_verified": "2026-11-26"
+  "last_verified": "2026-11-26",
+  "recommended_vram_gb": 16,
+  "vram_note": "About 6GB for shape generation only. Shape plus texture needs about 16GB, per the official Hunyuan3D-2 figures."
 }

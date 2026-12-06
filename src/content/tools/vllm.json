@@ -1,0 +1,36 @@
+{
+  "name": "vLLM",
+  "slug": "vllm",
+  "tagline": "High-throughput LLM inference and serving engine with an OpenAI-compatible API, built for GPUs.",
+  "category": "LLM",
+  "pricing_model": "Open-Source",
+  "license": "Apache-2.0",
+  "requires_signup": false,
+  "has_watermark": false,
+  "commercial_use": true,
+  "runs_offline": true,
+  "platforms": [
+    "Linux"
+  ],
+  "min_vram_gb": 8,
+  "recommended_vram_gb": 16,
+  "min_ram_gb": 16,
+  "vram_note": "8GB fits a 7B–8B model in 4-bit AWQ or GPTQ with a short context. FP16 7B–8B models need about 16GB plus room for the KV cache, which grows with context length and concurrent users.",
+  "alternative_to": [
+    "OpenAI API"
+  ],
+  "official_url": "https://docs.vllm.ai",
+  "github_repo": "vllm-project/vllm",
+  "real_test_summary": "Not benchmarked on our own hardware yet: requirements below come from the project's official documentation and model cards. vLLM targets Linux servers with NVIDIA (and some AMD) GPUs and exposes an OpenAI-compatible endpoint, so existing apps can point at it instead of a paid API.",
+  "pros": [
+    "Very high throughput when serving many requests at once (continuous batching, PagedAttention)",
+    "Drop-in OpenAI-compatible API server",
+    "Supports AWQ, GPTQ and FP8 quantized models",
+    "Apache-2.0 license allows commercial use"
+  ],
+  "cons": [
+    "Built for Linux GPU servers; no native Windows or macOS GPU support",
+    "Overkill for a single user chatting on a laptop, where Ollama or LM Studio is simpler"
+  ],
+  "last_verified": "2026-12-06"
+}

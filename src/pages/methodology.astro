@@ -1,0 +1,60 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const tools = await getCollection("tools");
+const lastVerified = tools.map((t) => t.data.last_verified).sort().at(-1);
+const cpuCount = tools.filter((t) => t.data.min_vram_gb === 0).length;
+---
+
+<BaseLayout
+  title="How LibreAIDeck Measures VRAM & RAM Requirements | Methodology"
+  description="How we set minimum and recommended VRAM for each offline AI tool: model sizes, quantization, test hardware, sources and how often entries are re-checked."
+  ogType="article"
+>
+  <article class="max-w-3xl mx-auto space-y-6 text-slate-300 leading-relaxed">
+    <header>
+      <h1 class="text-3xl font-extrabold text-white tracking-tight">How We Measure VRAM and RAM Requirements</h1>
+      <p class="mt-2 text-sm text-slate-400">Last updated {lastVerified} · {tools.length} tools</p>
+    </header>
+
+    <p>Every tool page lists a <strong class="text-white">minimum VRAM</strong>, a <strong class="text-white">minimum system RAM</strong> and, where it matters, a <strong class="text-white">recommended VRAM</strong>. These numbers decide what the <a href="/can-i-run-it/" class="text-emerald-400 hover:underline">Can I Run It?</a> checker shows for your hardware, so this page explains exactly what they mean.</p>
+
+    <h2 class="text-xl font-bold text-white pt-2">What the numbers mean</h2>
+    <ul class="list-disc pl-5 space-y-2">
+      <li><strong class="text-white">Minimum VRAM</strong> is the smallest GPU memory on which the tool completes a typical job, using the memory-saving options its documentation or popular front ends offer (quantized weights, CPU offloading, tiled decoding). Runs at the minimum work, but are often slow.</li>
+      <li><strong class="text-white">Recommended VRAM</strong> is where the same job runs without heavy offloading. In the checker this is the line between &ldquo;Runs (Tight VRAM)&rdquo; and &ldquo;Smooth Fit&rdquo;.</li>
+      <li><strong class="text-white">0 GB / CPU</strong> means the tool itself needs no GPU. {cpuCount} tools are in this group.</li>
+    </ul>
+
+    <h2 class="text-xl font-bold text-white pt-2">Apps versus the models inside them</h2>
+    <p>Many entries are interfaces or orchestrators (Open WebUI, LibreChat, Dify, Flowise, n8n, coding agents such as Aider and Cline). The app itself runs on CPU; the VRAM you need depends on the model you connect. For these we list <strong class="text-white">0 GB minimum</strong> and, where relevant, <strong class="text-white">about 6 GB recommended</strong>, which is what an 8B model at Q4 needs for smooth GPU speed. If you connect a cloud API instead, no GPU is needed at all.</p>
+    <p>Runners such as Ollama, LM Studio, llama.cpp and KoboldCpp also run on CPU with small models, so they are listed the same way.</p>
+
+    <h2 class="text-xl font-bold text-white pt-2">Default assumptions</h2>
+    <ul class="list-disc pl-5 space-y-2">
+      <li><strong class="text-white">Language models:</strong> GGUF at Q4_K_M with a 4k–8k context. Longer contexts and more parallel users need more memory for the KV cache.</li>
+      <li><strong class="text-white">Image models:</strong> one 1024×1024 image with the quantized or FP8 build named on the tool page.</li>
+      <li><strong class="text-white">Video and 3D models:</strong> the smallest official model at its default resolution, with the offloading options from the official instructions.</li>
+      <li>When a tool has several model sizes or versions, the tool page names the one the figures refer to under <em>VRAM assumptions</em>.</li>
+    </ul>
+
+    <h2 class="text-xl font-bold text-white pt-2">Where the figures come from</h2>
+    <ol class="list-decimal pl-5 space-y-2">
+      <li><strong class="text-white">Official documentation first:</strong> the project README, model card or release notes. When a project publishes a VRAM figure, we use it and say so.</li>
+      <li><strong class="text-white">Our own runs:</strong> some entries were run on an Apple M2 with 16 GB unified memory and an NVIDIA RTX 3060 with 12 GB; those pages describe the test in their summary.</li>
+      <li><strong class="text-white">Not yet tested:</strong> entries we have not run ourselves say so plainly in their summary and rely on the official figures.</li>
+    </ol>
+
+    <h2 class="text-xl font-bold text-white pt-2">Apple Silicon</h2>
+    <p>Macs share memory between CPU and GPU. As a rule of thumb, about 70–75% of unified memory is usable for models, so a 16 GB Mac behaves roughly like a 10–12 GB GPU for language models. Many image, video and 3D projects are CUDA-only; tool pages list macOS only when the project supports it.</p>
+
+    <h2 class="text-xl font-bold text-white pt-2">How often entries are checked</h2>
+    <p>Local AI changes monthly. Each tool page shows a <em>Last reviewed</em> date, and when a newer version appears (for example Wan2.2 after Wan2.1, or FLUX.2 after FLUX.1) it gets its own entry so you can compare both.</p>
+
+    <h2 class="text-xl font-bold text-white pt-2">Affiliate links</h2>
+    <p>Some buttons link to GPU listings on Amazon or to cloud GPU rentals on Runpod. We may earn a commission, which never changes the VRAM figures or which tools are listed. Prices on those sites change often, so check them there.</p>
+
+    <p class="pt-2 text-sm">Spotted a wrong number? <a href="/contact/" class="text-emerald-400 hover:underline">Tell us</a> with your GPU, the model and the settings you used.</p>
+  </article>
+</BaseLayout>

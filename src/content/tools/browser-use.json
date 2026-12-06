@@ -41,5 +41,7 @@
   ],
   "github_url": "https://github.com/browser-use/browser-use",
   "install_command": "pip install browser-use && playwright install chromium",
-  "description": "Python library that connects local LLMs via Ollama to Playwright browsers so AI agents can click, scrape, fill forms, and navigate multi-step web workflows locally."
+  "description": "Python library that connects local LLMs via Ollama to Playwright browsers so AI agents can click, scrape, fill forms, and navigate multi-step web workflows locally.",
+  "recommended_vram_gb": 6,
+  "vram_note": "The app itself runs on CPU. VRAM depends on the local model you connect: an 8B model at Q4 needs about 6GB, and with a cloud API key it needs none."
 }

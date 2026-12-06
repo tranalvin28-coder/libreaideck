@@ -14,7 +14,7 @@
     "macOS",
     "Linux"
   ],
-  "min_vram_gb": 8,
+  "min_vram_gb": 0,
   "min_ram_gb": 16,
   "alternative_to": [
     "Cursor",
@@ -32,5 +32,7 @@
     "Command-line workflow has a steeper learning curve than GUI editors",
     "Smaller local models under 14B parameters can struggle with strict diff formats"
   ],
-  "last_verified": "2026-11-26"
+  "last_verified": "2026-11-26",
+  "recommended_vram_gb": 6,
+  "vram_note": "The agent itself runs on CPU. VRAM depends on the model: Qwen2.5-Coder 7B at Q4 needs about 6GB, 14B about 10GB, and a cloud API key needs none."
 }

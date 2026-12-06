@@ -32,5 +32,7 @@
     "Interface looks more utilitarian than modern desktop chat clients",
     "Requires manual GGUF model file downloads from Hugging Face"
   ],
-  "last_verified": "2026-11-26"
+  "last_verified": "2026-11-26",
+  "recommended_vram_gb": 6,
+  "vram_note": "Runs on CPU with small models (3B–4B at Q4 use about 3GB of RAM). For 7B–8B models at Q4, about 6GB of VRAM gives smooth GPU speed."
 }

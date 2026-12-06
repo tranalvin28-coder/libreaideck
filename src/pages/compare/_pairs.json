@@ -205,5 +205,59 @@
     "nameB": "InvokeAI",
     "category": "Image",
     "angle": "Zero-Config Midjourney-Style SDXL UI vs Unified Canvas Studio"
+  },
+  {
+    "slug": "open-webui-vs-librechat",
+    "slugA": "open-webui",
+    "slugB": "librechat",
+    "nameA": "Open WebUI",
+    "nameB": "LibreChat",
+    "category": "LLM",
+    "angle": "Ollama-First Web UI vs Multi-Provider Chat Workspace"
+  },
+  {
+    "slug": "vllm-vs-ollama",
+    "slugA": "vllm",
+    "slugB": "ollama",
+    "nameA": "vLLM",
+    "nameB": "Ollama",
+    "category": "LLM",
+    "angle": "GPU Serving Engine vs Desktop Model Runner"
+  },
+  {
+    "slug": "text-generation-webui-vs-lm-studio",
+    "slugA": "text-generation-webui",
+    "slugB": "lm-studio",
+    "nameA": "Text Generation WebUI",
+    "nameB": "LM Studio",
+    "category": "LLM",
+    "angle": "Multi-Backend Web UI vs Desktop App"
+  },
+  {
+    "slug": "wan2-2-vs-wan2-1",
+    "slugA": "wan2-2",
+    "slugB": "wan2-1",
+    "nameA": "Wan2.2",
+    "nameB": "Wan2.1",
+    "category": "Video",
+    "angle": "New 5B and MoE Models vs the 1.3B/14B Generation"
+  },
+  {
+    "slug": "flux-2-vs-flux-1",
+    "slugA": "flux-2",
+    "slugB": "flux-1",
+    "nameA": "FLUX.2",
+    "nameB": "FLUX.1",
+    "category": "Image",
+    "angle": "32B Second Generation vs 12B First Generation"
+  },
+  {
+    "slug": "hunyuan3d-2-1-vs-hunyuan3d-2",
+    "slugA": "hunyuan3d-2-1",
+    "slugB": "hunyuan3d-2",
+    "nameA": "Hunyuan3D-2.1",
+    "nameB": "Hunyuan3D-2",
+    "category": "3D",
+    "angle": "PBR Materials vs Lighter VRAM Footprint"
   }
 ]

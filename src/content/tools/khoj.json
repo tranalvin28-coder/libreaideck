@@ -41,5 +41,7 @@
   ],
   "github_url": "https://github.com/khoj-ai/khoj",
   "install_command": "pip install khoj && khoj --anonymous-mode",
-  "description": "Open-source personal AI assistant that indexes PDF, Markdown, Word, and Notion notes locally and connects to Ollama models for private RAG answers, scheduled automations, and deep research."
+  "description": "Open-source personal AI assistant that indexes PDF, Markdown, Word, and Notion notes locally and connects to Ollama models for private RAG answers, scheduled automations, and deep research.",
+  "recommended_vram_gb": 6,
+  "vram_note": "The app itself runs on CPU. VRAM depends on the local model you connect: an 8B model at Q4 needs about 6GB, and with a cloud API key it needs none."
 }

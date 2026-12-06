@@ -16,7 +16,7 @@ const {
 const siteOrigin = (Astro.site ?? new URL('https://libreaideck.com')).toString().replace(/\/$/, '');
 const canonicalURL = new URL(Astro.url.pathname, siteOrigin).toString();
 const normalizedCanonical = canonicalURL.endsWith("/") ? canonicalURL : `${canonicalURL}/`;
-const ogImageURL = `${siteOrigin}/og-image.svg`;
+const ogImageURL = `${siteOrigin}/og-image.png`;
 ---
 
 <!doctype html>
@@ -44,6 +44,9 @@ const ogImageURL = `${siteOrigin}/og-image.svg`;
     <meta property="og:type" content={ogType} />
     <meta property="og:url" content={normalizedCanonical} />
     <meta property="og:image" content={ogImageURL} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="LibreAIDeck: offline AI tools that run on your GPU or Mac" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
@@ -63,8 +66,7 @@ const ogImageURL = `${siteOrigin}/og-image.svg`;
           </a>
         </div>
         <nav aria-label="Primary Navigation" class="flex items-center gap-3.5 sm:gap-4 text-xs sm:text-sm text-slate-300 overflow-x-auto pb-1 md:pb-0">
-          <a href="/" class="hover:text-white transition whitespace-nowrap shrink-0">Directory</a>
-          <a href="/best-offline-ai-tools/" class="hover:text-white transition whitespace-nowrap shrink-0">All Tools (62)</a>
+          <a href="/best-offline-ai-tools/" class="hover:text-white transition whitespace-nowrap shrink-0">All Tools</a>
           <a href="/vram/cpu-only/" class="hover:text-white transition whitespace-nowrap shrink-0">CPU-Only</a>
           <a href="/vram/8gb/" class="hover:text-white transition whitespace-nowrap shrink-0">≤8GB VRAM</a>
           <a href="/alternatives/" class="text-emerald-400 hover:text-emerald-300 font-medium transition whitespace-nowrap shrink-0">Alternatives</a>
@@ -82,6 +84,7 @@ const ogImageURL = `${siteOrigin}/og-image.svg`;
       <div class="max-w-6xl mx-auto px-4">
         <nav aria-label="Footer" class="mb-3 flex justify-center gap-4 text-slate-400">
           <a href="/about/" class="hover:text-white">About</a>
+          <a href="/methodology/" class="hover:text-white">Methodology</a>
           <a href="/privacy-policy/" class="hover:text-white">Privacy Policy</a>
           <a href="/contact/" class="hover:text-white">Contact</a>
         </nav>

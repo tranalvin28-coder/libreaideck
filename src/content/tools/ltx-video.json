@@ -31,5 +31,7 @@
     "Fine details can soften during fast camera motion compared to larger models",
     "Prompt adherence benefits from detailed descriptive scene phrasing"
   ],
-  "last_verified": "2026-11-26"
+  "last_verified": "2026-11-26",
+  "recommended_vram_gb": 12,
+  "vram_note": "About 8GB for the 2B model at 768×512 with offloading. 12GB+ is recommended for higher resolutions and longer clips."
 }

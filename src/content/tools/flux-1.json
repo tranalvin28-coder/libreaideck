@@ -41,5 +41,7 @@
   ],
   "github_url": "https://github.com/black-forest-labs/flux",
   "install_command": "pip install diffusers transformers accelerate",
-  "description": "12-billion-parameter rectified flow transformer image generator with Apache-2.0 Schnell and FP8 quantized checkpoints delivering crisp typography and photorealism offline."
+  "description": "12-billion-parameter rectified flow transformer image generator with Apache-2.0 Schnell and FP8 quantized checkpoints delivering crisp typography and photorealism offline.",
+  "recommended_vram_gb": 16,
+  "vram_note": "8GB assumes a GGUF Q4 or NF4 build of FLUX.1-dev in ComfyUI or Forge at 1024×1024. FP8 needs about 12GB and full BF16 about 24GB."
 }
