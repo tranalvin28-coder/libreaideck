@@ -42,7 +42,7 @@
   "github_url": "https://github.com/RVC-Boss/GPT-SoVITS",
   "install_command": "git clone https://github.com/RVC-Boss/GPT-SoVITS.git && python webui.py",
   "description": "Zero-shot and few-shot voice conversion and TTS framework capable of cloning natural timbre and prosody from a 5-second audio sample locally.",
-  "vram_note": "GPT-SoVITS starts at 4GB VRAM and 8GB system RAM; use quantization where supported to stay within memory limits.",
+  "vram_note": "GPT-SoVITS starts at 4GB VRAM and 8GB system RAM.",
   "setup_checklist": [
     "Confirm 4GB+ VRAM (or Apple Silicon unified memory) and 8GB+ RAM to avoid model layer offloading bottlenecks.",
     "Test GPT-SoVITS on a short sample file first to verify local latency, batch size, and output format (Markdown, JSON, SRT, or WAV).",

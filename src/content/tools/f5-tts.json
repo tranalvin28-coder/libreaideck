@@ -42,7 +42,7 @@
   "github_url": "https://github.com/SWivid/F5-TTS",
   "install_command": "pip install f5-tts",
   "description": "Flow-matching text-to-speech system capable of cloning any voice from a 10-second reference WAV clip completely offline without cloud uploads.",
-  "vram_note": "F5-TTS starts at 4GB VRAM and 8GB system RAM; use quantization where supported to stay within memory limits.",
+  "vram_note": "F5-TTS starts at 4GB VRAM and 8GB system RAM.",
   "setup_checklist": [
     "Confirm 4GB+ VRAM (or Apple Silicon unified memory) and 8GB+ RAM to avoid model layer offloading bottlenecks.",
     "Test F5-TTS on a short sample file first to verify local latency, batch size, and output format (Markdown, JSON, SRT, or WAV).",

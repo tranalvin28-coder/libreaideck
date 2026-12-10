@@ -40,7 +40,7 @@
   "github_url": "https://github.com/xinntao/Real-ESRGAN",
   "install_command": "pip install realesrgan",
   "description": "Practical blind image restoration and 4x anime/photo upscaling model with portable NCNN-Vulkan binaries that run offline without Python or CUDA.",
-  "vram_note": "Real-ESRGAN starts at 4GB VRAM and 8GB system RAM; use quantization where supported to stay within memory limits.",
+  "vram_note": "Real-ESRGAN starts at 4GB VRAM and 8GB system RAM.",
   "setup_checklist": [
     "Confirm 4GB+ VRAM (or Apple Silicon unified memory) and 8GB+ RAM to avoid model layer offloading bottlenecks.",
     "Enable FP8 / NF4 / GGUF quantization or low-VRAM / tiled VAE settings in Real-ESRGAN to generate assets without out-of-memory (OOM) crashes.",
