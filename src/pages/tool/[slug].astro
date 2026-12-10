@@ -12,7 +12,7 @@ export async function getStaticPaths() {
     const tool = entry.data;
     const relatedTools = tools
       .map((other) => other.data)
-      .filter((other) => other.slug !== tool.slug)
+      .filter((other) => other.slug !== tool.slug && (other.category === tool.category || other.alternative_to.some((alt) => tool.alternative_to.includes(alt))))
       .sort((a, b) => {
         const aSameCat = a.category === tool.category ? 2 : 0;
         const bSameCat = b.category === tool.category ? 2 : 0;
@@ -482,9 +482,7 @@ const breadcrumbSchema = {
             <a href="/best-offline-ai-for-rtx-3060-12gb/" class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-slate-200 hover:border-slate-500">
               RTX 3060 12GB
             </a>
-            <a href="/best-offline-ai-for-mac/" class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-slate-200 hover:border-slate-500">
-              Apple Silicon Mac
-            </a>
+            {tool.platforms.includes("macOS") && (<a href="/best-offline-ai-for-mac/" class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-slate-200 hover:border-slate-500">Apple Silicon Mac</a>)}
             <a href="/can-i-run-it/" class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-slate-200 hover:border-slate-500">
               Can I Run It?
             </a>
@@ -523,7 +521,7 @@ const breadcrumbSchema = {
           <p class="text-xs text-slate-300 leading-relaxed">
             {tool.min_vram_gb === 0
               ? `Built to run on CPU with ${tool.min_ram_gb}GB+ RAM (0GB VRAM), making it practical for laptops, MacBooks, and servers without a dedicated GPU.`
-              : `Starts at ${tool.min_vram_gb}GB VRAM and ${tool.min_ram_gb}GB RAM; pairs well with RTX 3060 12GB, 8GB desktop/laptop GPUs, or Apple Silicon unified memory depending on quantization.`}
+              : `Starts at ${tool.min_vram_gb}GB VRAM and ${tool.min_ram_gb}GB RAM; pairs well with RTX 3060 12GB and 8GB desktop/laptop GPUs${tool.platforms.includes("macOS") ? ", as well as Apple Silicon unified memory" : ""}.`}
           </p>
         </div>
         <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-1.5">
@@ -542,7 +540,7 @@ const breadcrumbSchema = {
       <h2 class="text-xl font-bold text-white">{tool.name} Setup Checklist &amp; Performance Tuning (2026)</h2>
       <ul class="list-disc list-inside text-sm text-slate-300 space-y-2 leading-relaxed">
         <li>
-          <strong>Memory Budget:</strong> Allocate at least {tool.min_ram_gb}GB system RAM{tool.min_vram_gb > 0 ? ` and ${tool.min_vram_gb}GB dedicated VRAM (or Apple Silicon unified memory)` : " (runs on CPU without a dedicated GPU)"} so {tool.name} avoids disk swap slowdowns.
+          <strong>Memory Budget:</strong> Allocate at least {tool.min_ram_gb}GB system RAM{tool.min_vram_gb > 0 ? ` and ${tool.min_vram_gb}GB dedicated VRAM${tool.platforms.includes("macOS") ? " (or Apple Silicon unified memory)" : ""}` : " (runs on CPU without a dedicated GPU)"} so {tool.name} avoids disk swap slowdowns.
         </li>
         <li>
           <strong>Offline Verification:</strong> {tool.runs_offline ? `Download model weights once, then disconnect network access to run ${tool.name} 100% air-gapped with zero telemetry or API keys.` : `Self-host ${tool.name} locally and point its model provider to a local Ollama or llama.cpp endpoint for offline inference.`}
