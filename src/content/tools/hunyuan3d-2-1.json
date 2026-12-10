@@ -33,5 +33,11 @@
     "Texture generation needs about 21GB of VRAM without offloading",
     "Community license has territory and user-count restrictions; read it before commercial use"
   ],
-  "last_verified": "2026-12-06"
+  "last_verified": "2026-12-06",
+  "setup_checklist": [
+    "Confirm 10GB+ VRAM (or Apple Silicon unified memory) and 32GB+ RAM to avoid model layer offloading bottlenecks.",
+    "Enable FP8 / NF4 / GGUF quantization or low-VRAM / tiled VAE settings in Hunyuan3D-2.1 to generate assets without out-of-memory (OOM) crashes.",
+    "Test a prompt or task with network access restricted to confirm Hunyuan3D-2.1 runs offline with zero external data leakage.",
+    "Benchmark Hunyuan3D-2.1 against Meshy, Tripo on latency, output quality, and monthly cost savings for your exact workload."
+  ]
 }

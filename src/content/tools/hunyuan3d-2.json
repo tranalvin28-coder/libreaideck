@@ -33,5 +33,11 @@
   ],
   "last_verified": "2026-11-26",
   "recommended_vram_gb": 16,
-  "vram_note": "About 6GB for shape generation only. Shape plus texture needs about 16GB, per the official Hunyuan3D-2 figures."
+  "vram_note": "About 6GB for shape generation only. Shape plus texture needs about 16GB, per the official Hunyuan3D-2 figures.",
+  "setup_checklist": [
+    "Confirm 6GB+ VRAM (or Apple Silicon unified memory) and 16GB+ RAM to avoid model layer offloading bottlenecks.",
+    "Enable FP8 / NF4 / GGUF quantization or low-VRAM / tiled VAE settings in Hunyuan3D-2 to generate assets without out-of-memory (OOM) crashes.",
+    "Test a prompt or task with network access restricted to confirm Hunyuan3D-2 runs offline with zero external data leakage.",
+    "Benchmark Hunyuan3D-2 against Meshy, Tripo AI on latency, output quality, and monthly cost savings for your exact workload."
+  ]
 }

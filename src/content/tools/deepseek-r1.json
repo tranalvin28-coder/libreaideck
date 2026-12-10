@@ -41,5 +41,11 @@
   "install_command": "ollama run deepseek-r1:8b",
   "description": "Chain-of-thought reasoning model released under MIT license with compact distilled Qwen and Llama weights capable of solving math, coding, and logic tasks completely offline.",
   "recommended_vram_gb": 8,
-  "vram_note": "Assumes a distilled 7B or 8B checkpoint at Q4_K_M. The 14B distill needs about 10GB, and the full 671B model needs a multi-GPU server."
+  "vram_note": "Assumes a distilled 7B or 8B checkpoint at Q4_K_M. The 14B distill needs about 10GB, and the full 671B model needs a multi-GPU server.",
+  "setup_checklist": [
+    "Confirm 6GB+ VRAM (or Apple Silicon unified memory) and 8GB+ RAM to avoid model layer offloading bottlenecks.",
+    "Select quantized weights (such as Q4_K_M / Q5_K_M GGUF or 4-bit EXL2/AWQ) that fit inside available memory while keeping context length realistic (4K–16K tokens).",
+    "Test a prompt or task with network access restricted to confirm DeepSeek-R1 runs offline with zero external data leakage.",
+    "Benchmark DeepSeek-R1 against OpenAI o1, Claude on latency, output quality, and monthly cost savings for your exact workload."
+  ]
 }

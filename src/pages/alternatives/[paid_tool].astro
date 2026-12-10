@@ -42,7 +42,7 @@ export async function getStaticPaths() {
           : [];
         return alts.some((alt) => slugify(alt) === paid_tool);
       })
-      .sort((a, b) => a.data.min_vram_gb - b.data.min_vram_gb);
+      .sort((a, b) => a.data.min_vram_gb - b.data.min_vram_gb || a.data.name.localeCompare(b.data.name));
 
     return {
       params: { paid_tool },
@@ -58,32 +58,79 @@ const pageUrl = `${siteUrl}/alternatives/${paid_tool}/`;
 
 const count = matchingTools.length;
 const lowestVram = count > 0 ? Math.min(...matchingTools.map((t) => t.data.min_vram_gb)) : 0;
+const highestVram = count > 0 ? Math.max(...matchingTools.map((t) => t.data.min_vram_gb)) : 0;
 const vramHook = lowestVram === 0 ? "CPU-Only & GPU" : `From ${lowestVram}GB VRAM`;
 const topNames = matchingTools.slice(0, 3).map((t) => t.data.name).join(", ");
+const top2 = matchingTools.slice(0, 2).map((t) => t.data.name).join(" and ");
+const firstName = count > 0 ? matchingTools[0].data.name : "";
+
+const primaryCategory = matchingTools[0]?.data.category ?? "AI";
+const offlineCount = matchingTools.filter((t) => t.data.runs_offline).length;
+const cpuReadyTools = matchingTools.filter((t) => t.data.min_vram_gb === 0).map((t) => t.data);
+const gpuTools = matchingTools.filter((t) => t.data.min_vram_gb > 0).map((t) => t.data);
 
 const currentPaidSlug = Astro.params.paid_tool ?? toSlug(paidToolName);
 const P = paidToolName;
-const firstName = count > 0 ? matchingTools[0].data.name : "";
-const top2 = matchingTools.slice(0, 2).map((t) => t.data.name).join(" and ");
+
 const customTitles: Record<string, string> = {
   "relevance-ai": "Free Relevance AI Alternatives: n8n & Activepieces (2026)",
   "meshy": "Free Meshy AI Alternatives: Offline 3D Generators (2026)",
   "github-copilot": "Free GitHub Copilot Alternatives That Run Offline (2026)",
   "kling-ai": "Free Kling AI Alternatives: Offline AI Video Generators",
+  "claude": "Best Free & Offline Claude Alternatives (2026): Local LLMs",
+  "chatgpt": "Best Free & Offline ChatGPT Alternatives (2026): Local AI",
+  "openai-api": "Free Self-Hosted OpenAI API Alternatives (2026)",
+  "dall-e-3": "Free Offline DALL-E 3 Alternatives: Local Image AI (2026)",
+  "chatpdf": "Free Offline ChatPDF Alternatives: Local Document AI (2026)",
+  "adobe-acrobat-ocr": "Free Offline Adobe Acrobat OCR Alternatives (2026)",
+  "cursor": "Free Offline Cursor AI Alternatives: Local Coding Tools (2026)",
+  "otter-ai": "Free Offline Otter.ai Alternatives: Local Transcription (2026)",
+  "assemblyai": "Free Self-Hosted AssemblyAI Alternatives: Local Speech AI",
+  "resemble-ai": "Free Offline Resemble AI Alternatives: Local Voice & TTS",
+  "magnific-ai": "Free Offline Magnific AI Alternatives: Local Upscalers (2026)",
+  "mem-ai": "Free Offline Mem.ai Alternatives: Local AI Notes & RAG (2026)",
+  "zapier": "Free Self-Hosted Zapier Alternatives with Local AI (2026)",
+  "make": "Free Self-Hosted Make.com Alternatives: n8n & Activepieces",
+  "claude-computer-use": "Free Offline Claude Computer Use Alternatives (2026)",
+  "multion": "Free Open-Source MultiOn Alternatives: Local Browser Agents",
+  "openai-operator": "Free Offline OpenAI Operator Alternatives: Browser Use",
+  "perplexity": "Free Self-Hosted Perplexity Alternatives: Perplexica (2026)",
+  "elevenlabs": "Free Offline ElevenLabs Alternatives: Kokoro, F5-TTS & GPT-SoVITS",
+  "suno": "Free Offline Suno AI Alternatives: ACE-Step, YuE & AudioCraft",
+  "udio": "Free Offline Udio Alternatives: Local AI Music Generators (2026)",
+  "tripo-ai": "Free Offline Tripo AI Alternatives: TripoSR & Hunyuan3D-2",
+  "topaz-photo-ai": "Free Offline Topaz Photo AI Alternatives: Upscayl & Real-ESRGAN",
+  "midjourney": "Free Offline Midjourney Alternatives: FLUX.1, Fooocus & ComfyUI",
 };
+
 const customDescs: Record<string, string> = {
   "relevance-ai": "Replace Relevance AI credits with free, self-hosted agent builders (n8n, Activepieces). Run unlimited local workflows with Ollama on CPU or 4GB+ VRAM.",
   "meshy": "Free, open-source Meshy AI alternatives that run 100% offline with no credits: TripoSR (6GB VRAM), InstantMesh and Hunyuan3D-2. Export OBJ/GLB locally.",
+  "claude": "Run free, open-source Claude alternatives locally with zero monthly fees. Compare Ollama, LM Studio, Jan, and local reasoning setups by VRAM and RAM.",
+  "chatgpt": "Replace ChatGPT subscriptions with local, offline AI assistants. Compare open-weight chat tools, hardware requirements, and privacy trade-offs.",
+  "chatpdf": "Chat with PDFs and documents locally without uploading files to third-party servers. Compare offline document and RAG tools with hardware specs.",
+  "adobe-acrobat-ocr": "Extract text and structure from PDFs and scans offline using open-source OCR and document layout engines like Marker, Docling, Surya, and PaddleOCR.",
 };
+
 const seoTitle = fit(
   [
     customTitles[currentPaidSlug] ?? "",
     ...(count === 1
-      ? [`${firstName}: Free Offline ${P} Alternative (2026)`, `Free Offline ${P} Alternative: ${firstName}`, `Free Offline ${P} Alternative (2026)`, `${P} Alternative: Free & Offline`]
-      : [`${count} Best Free Offline ${P} Alternatives (2026)`, `Best Free Offline ${P} Alternatives (2026)`, `Free Offline ${P} Alternatives (2026)`, `${P} Alternatives: Free & Offline`]),
+      ? [
+          `${firstName}: Free Offline ${P} Alternative (2026)`,
+          `Free Offline ${P} Alternative: ${firstName}`,
+          `${P} Alternative: Free & Offline (2026)`,
+        ]
+      : [
+          `${count} Best Free Offline ${P} Alternatives (2026)`,
+          `Best Free Offline ${P} Alternatives (2026)`,
+          `Free Offline ${P} Alternatives: ${top2}`,
+          `${P} Alternatives: Free & Offline`,
+        ]),
   ],
   TITLE_MAX
 );
+
 const singleVram = lowestVram === 0 ? "works on a CPU without a GPU" : `needs only ${lowestVram}GB VRAM`;
 const pageDescription = fit(
   [
@@ -102,46 +149,82 @@ const pageDescription = fit(
   DESC_MAX
 );
 
+const tradeOffNote =
+  primaryCategory.toLowerCase().includes("llm") || primaryCategory.toLowerCase().includes("chat")
+    ? `${P} runs in the cloud with frontier reasoning models out of the box, whereas local open-weight setups depend on your GPU VRAM or system RAM to hold quantized weights (such as Q4_K_M) and context windows.`
+    : primaryCategory.toLowerCase().includes("image") || primaryCategory.toLowerCase().includes("video") || primaryCategory.toLowerCase().includes("3d")
+      ? `${P} renders on cloud GPUs with zero setup, while local ${primaryCategory} tools trade initial model downloads and VRAM management for unlimited generations, custom checkpoints/LoRAs, and zero credit limits.`
+      : primaryCategory.toLowerCase().includes("ocr") || primaryCategory.toLowerCase().includes("audio") || primaryCategory.toLowerCase().includes("speech")
+        ? `${P} processes files remotely via API or web app, while local tools keep sensitive audio, transcripts, or PDFs on your own machine with predictable local throughput.`
+        : `${P} runs as a hosted service with usage or seat pricing, while self-hosted and local alternatives give you full control over data privacy, automation volume, and underlying models.`;
+
+const faqItems = [
+  {
+    q: `What is the best free and offline alternative to ${P} in 2026?`,
+    a:
+      count > 0
+        ? `${firstName} has the lowest hardware entry point among listed ${P} alternatives (${lowestVram === 0 ? "0 GB VRAM / CPU-capable" : `${lowestVram} GB VRAM`}), while ${topNames || firstName} cover different workflow and hardware needs.`
+        : `Check the directory for local and open-source tools matching your exact VRAM and workflow requirements.`,
+  },
+  {
+    q: `Do local ${P} alternatives require a paid subscription or API key?`,
+    a: `No. Every listed tool on LibreAIDeck is free or open-source with $0 software license cost, and ${offlineCount} of ${count} matching tools support offline local execution without mandatory cloud accounts.`,
+  },
+  {
+    q: `How much VRAM or RAM do I need to replace ${P} locally?`,
+    a: `Requirements across matching tools range from ${lowestVram === 0 ? "CPU-only (0 GB VRAM)" : `${lowestVram} GB VRAM`} up to ${highestVram} GB VRAM depending on model size, batching, and context length.`,
+  },
+];
+
 const alternativesSchema = {
   "@context": "https://schema.org",
-  "@type": "CollectionPage",
-  name: seoTitle,
-  description: pageDescription,
-  url: pageUrl,
-  mainEntity: {
-    "@type": "ItemList",
-    numberOfItems: count,
-    itemListElement: matchingTools.map((entry, index) => {
-      const slug = entry.data.slug ?? entry.slug ?? toSlug(entry.data.name ?? entry.id);
-      return {
-        "@type": "ListItem",
-        position: index + 1,
-        name: entry.data.name,
-        url: `${siteUrl}/tool/${slug}/`,
-      };
-    }),
-  },
-};
-
-const breadcrumbSchema = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  itemListElement: [
-    { "@type": "ListItem", position: 1, name: "Directory", item: `${siteUrl}/` },
-    { "@type": "ListItem", position: 2, name: `${paidToolName} Alternatives`, item: pageUrl },
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      name: seoTitle,
+      description: pageDescription,
+      url: pageUrl,
+      mainEntity: {
+        "@type": "ItemList",
+        numberOfItems: count,
+        itemListElement: matchingTools.map((entry, index) => {
+          const slug = entry.data.slug ?? entry.slug ?? toSlug(entry.data.name ?? entry.id);
+          return {
+            "@type": "ListItem",
+            position: index + 1,
+            name: entry.data.name,
+            url: `${siteUrl}/tool/${slug}/`,
+          };
+        }),
+      },
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: faqItems.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Directory", item: `${siteUrl}/` },
+        { "@type": "ListItem", position: 2, name: "Alternatives", item: `${siteUrl}/alternatives/` },
+        { "@type": "ListItem", position: 3, name: `${paidToolName} Alternatives`, item: pageUrl },
+      ],
+    },
   ],
 };
 ---
 
-<BaseLayout
-  title={seoTitle}
-  description={pageDescription}
->
+<BaseLayout title={seoTitle} description={pageDescription} canonical={pageUrl}>
   <script type="application/ld+json" set:html={JSON.stringify(alternativesSchema)} />
-  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
 
-  <nav aria-label="Breadcrumb" class="mb-6 flex items-center gap-2 text-sm text-slate-400">
+  <nav aria-label="Breadcrumb" class="mb-6 flex flex-wrap items-center gap-2 text-sm text-slate-400">
     <a href="/" class="text-emerald-400 hover:text-emerald-300">Directory</a>
+    <span>/</span>
+    <a href="/alternatives/" class="hover:text-slate-200">Alternatives</a>
     <span>/</span>
     <span class="text-slate-200">{paidToolName} Alternatives</span>
   </nav>
@@ -154,160 +237,179 @@ const breadcrumbSchema = {
       {count === 1 ? `Best Free & Local Alternative to ${paidToolName} (2026)` : `Best Free & Local Alternatives to ${paidToolName} (2026)`}
     </h1>
     <p class="text-slate-300 max-w-3xl">
-      Compare self-hosted and offline tools that replace {paidToolName} without subscriptions, sorted from lowest to highest VRAM requirements.
+      Compare self-hosted and offline tools that replace {paidToolName} without recurring subscriptions or credit meters, sorted from lowest to highest VRAM requirements.
     </p>
   </section>
 
-  {currentPaidSlug === "relevance-ai" && (
-    <section class="mb-10 rounded-2xl border border-emerald-800/50 bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/25 p-6">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">2026 Cost &amp; Privacy Breakdown • Unlimited Local Agent Runs</span>
-        <span class="text-xs text-slate-400">Runs on CPU (0GB VRAM) + Local Ollama</span>
-      </div>
-      <h2 class="text-xl font-bold text-white mb-2">Relevance AI Cloud Credits vs. Self-Hosted AI Agent Builders</h2>
-      <p class="text-sm text-slate-300 leading-relaxed mb-5">
-        Relevance AI bills on recurring monthly tiers plus consumption credits that spike rapidly when multi-agent loops fail or retry. Self-hosting <a href="/tool/n8n/" class="text-emerald-400 hover:underline font-medium">n8n</a> or <a href="/tool/activepieces/" class="text-emerald-400 hover:underline font-medium">Activepieces</a> via Docker lets you build multi-step AI agents connected to local <a href="/tool/ollama/" class="text-emerald-400 hover:underline font-medium">Ollama</a> models with zero per-run fees:
-      </p>
+  <section class="mb-10 rounded-2xl border border-slate-800 bg-slate-900/80 p-6 space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Local vs. Cloud Comparison · {primaryCategory}</span>
+      <span class="text-xs text-slate-400">{offlineCount}/{count} run offline · {vramHook}</span>
+    </div>
 
-      <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/80">
-        <table class="w-full text-left border-collapse text-sm">
-          <thead>
-            <tr class="border-b border-slate-800 bg-slate-900 text-slate-300 uppercase text-xs">
-              <th class="py-3 px-4">Comparison Metric</th>
-              <th class="py-3 px-4 text-emerald-400">n8n / Activepieces (Self-Hosted)</th>
-              <th class="py-3 px-4 text-slate-400">Relevance AI (Cloud SaaS)</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-800/70">
-            <tr>
-              <td class="py-3 px-4 font-semibold text-white">Monthly Software Cost</td>
-              <td class="py-3 px-4 text-emerald-400 font-bold">$0 / month (Self-Hosted Docker)</td>
-              <td class="py-3 px-4 text-slate-300">$19 – $599+ / month + credit overages</td>
-            </tr>
-            <tr class="bg-slate-900/30">
-              <td class="py-3 px-4 font-semibold text-white">Execution &amp; Agent Loop Caps</td>
-              <td class="py-3 px-4 text-slate-200">Unlimited workflow executions &amp; webhooks</td>
-              <td class="py-3 px-4 text-slate-400">Metered by credits &amp; vendor model markup</td>
-            </tr>
-            <tr>
-              <td class="py-3 px-4 font-semibold text-white">Offline &amp; Local LLM Support</td>
-              <td class="py-3 px-4 text-slate-200">Native Ollama, LM Studio &amp; local Qdrant/Postgres</td>
-              <td class="py-3 px-4 text-slate-400">Cloud-only; external API keys required</td>
-            </tr>
-            <tr class="bg-slate-900/30">
-              <td class="py-3 px-4 font-semibold text-white">Hardware Footprint</td>
-              <td class="py-3 px-4 text-slate-200">0 GB VRAM (CPU-only Docker) + 4–8 GB RAM</td>
-              <td class="py-3 px-4 text-slate-400">Browser SaaS (all data sent to vendor servers)</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-  )}
+    <div>
+      <h2 class="text-xl font-bold text-white mb-2">Switching from {paidToolName} to Local &amp; Open-Source Tools</h2>
+      <p class="text-sm text-slate-300 leading-relaxed">{tradeOffNote}</p>
+    </div>
 
-
-  {count >= 1 && (
-    <section class="mb-10 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/50">
-      <table class="w-full text-left text-sm">
-        <thead class="border-b border-slate-800 bg-slate-900 text-xs uppercase text-slate-400">
-          <tr>
-            <th class="px-4 py-3">Tool</th>
-            <th class="px-4 py-3">Min VRAM</th>
-            <th class="px-4 py-3">Min RAM</th>
-            <th class="px-4 py-3">License</th>
-            <th class="px-4 py-3">Offline</th>
+    <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/80">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead>
+          <tr class="border-b border-slate-800 bg-slate-900 text-slate-300 uppercase text-xs">
+            <th class="py-3 px-4">Aspect</th>
+            <th class="py-3 px-4 text-emerald-400">Local / Open-Source ({top2 || firstName})</th>
+            <th class="py-3 px-4 text-slate-400">{paidToolName} (Hosted / Subscription)</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-800/80 text-slate-300">
-          {matchingTools.map((entry) => {
-            const d = entry.data;
-            const slug = d.slug ?? entry.slug ?? toSlug(d.name ?? entry.id);
-            return (
-              <tr class="hover:bg-slate-800/40 transition">
-                <td class="px-4 py-3 font-medium text-white">
-                  <a href={`/tool/${slug}/`} class="hover:text-emerald-400">{d.name}</a>
-                </td>
-                <td class="px-4 py-3">{d.min_vram_gb === 0 ? "0 GB (CPU)" : `${d.min_vram_gb} GB`}</td>
-                <td class="px-4 py-3">{d.min_ram_gb} GB</td>
-                <td class="px-4 py-3">{d.license}</td>
-                <td class="px-4 py-3 text-emerald-400">{d.runs_offline ? "Yes" : "No"}</td>
-              </tr>
-            );
-          })}
+        <tbody class="divide-y divide-slate-800/70">
+          <tr>
+            <td class="py-3 px-4 font-semibold text-white">License &amp; Usage Cost</td>
+            <td class="py-3 px-4 text-emerald-400 font-semibold">$0 license; no per-prompt or credit meter</td>
+            <td class="py-3 px-4 text-slate-300">Subscription, per-seat, or pay-as-you-go API/credits</td>
+          </tr>
+          <tr class="bg-slate-900/30">
+            <td class="py-3 px-4 font-semibold text-white">Data Privacy</td>
+            <td class="py-3 px-4 text-slate-200">Stays on your local machine or self-hosted server</td>
+            <td class="py-3 px-4 text-slate-400">Processed on external vendor infrastructure</td>
+          </tr>
+          <tr>
+            <td class="py-3 px-4 font-semibold text-white">Hardware Dependency</td>
+            <td class="py-3 px-4 text-slate-200">{lowestVram === 0 ? "CPU-capable up to" : "Requires"} {highestVram} GB VRAM max</td>
+            <td class="py-3 px-4 text-slate-400">Any device with browser or API access</td>
+          </tr>
         </tbody>
       </table>
-    </section>
-  )}
+    </div>
 
-  <div class="grid gap-4 md:grid-cols-2">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+      <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-1.5">
+        <p class="font-semibold text-white text-sm">Pick by Hardware Tier</p>
+        <p class="text-slate-300 leading-relaxed">
+          {cpuReadyTools.length > 0
+            ? `CPU-friendly starters here: ${cpuReadyTools.slice(0, 4).map((t) => t.name).join(", ")}.`
+            : `Lowest GPU entry in this list starts at ${lowestVram} GB VRAM (${firstName}).`}
+          {gpuTools.length > 0 ? ` Higher-VRAM options include ${gpuTools.slice(0, 3).map((t) => `${t.name} (${t.min_vram_gb}GB)`).join(", ")}.` : ""}
+        </p>
+        <div class="pt-1 flex flex-wrap gap-3">
+          <a href="/vram/cpu-only/" class="text-emerald-400 hover:underline">0GB CPU-Only</a>
+          <a href="/best-offline-ai-for-4gb-vram/" class="text-emerald-400 hover:underline">4GB VRAM</a>
+          <a href="/vram/6gb/" class="text-emerald-400 hover:underline">6GB VRAM</a>
+          <a href="/vram/8gb/" class="text-emerald-400 hover:underline">8GB VRAM</a>
+          <a href="/best-offline-ai-for-rtx-3060-12gb/" class="text-emerald-400 hover:underline">RTX 3060 12GB</a>
+        </div>
+      </div>
+      <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-1.5">
+        <p class="font-semibold text-white text-sm">When to Keep {paidToolName}</p>
+        <p class="text-slate-300 leading-relaxed">
+          Stick with {paidToolName} if you lack local storage/VRAM for larger models, need zero maintenance across team seats, or rely on proprietary hosted features not replicated in open-weight tools.
+        </p>
+        <div class="pt-1 flex flex-wrap gap-3">
+          <a href="/can-i-run-it/" class="text-emerald-400 hover:underline">Hardware Compatibility Checker →</a>
+          <a href="/methodology/" class="text-slate-300 hover:underline">How we test &amp; score</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-10">
     {matchingTools.map((entry) => {
-      const data = entry.data;
-      const slug = data.slug ?? entry.slug ?? toSlug(data.name ?? entry.id);
+      const t = entry.data;
+      const slug = t.slug ?? entry.slug ?? toSlug(t.name ?? entry.id);
+      const vramBadge = t.min_vram_gb === 0 ? "CPU Only (0GB VRAM)" : `${t.min_vram_gb}GB+ VRAM`;
       return (
-        <article class="rounded-xl border border-slate-800 bg-slate-900/60 p-5 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between text-xs text-slate-400 mb-1.5">
-              <span class="text-emerald-400 font-medium">{data.category}</span>
-              <span>{data.license}</span>
+        <article class="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 flex flex-col justify-between gap-4 hover:border-emerald-500/40 transition">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">
+                {t.category}
+              </span>
+              <span class="text-slate-400 font-mono">{vramBadge} · {t.min_ram_gb}GB RAM</span>
             </div>
-            <h2 class="text-xl font-semibold mb-1">
-              <a href={`/tool/${slug}/`} class="hover:text-emerald-400 transition">{data.name}</a>
+            <h2 class="text-lg font-bold text-white">
+              <a href={`/tool/${slug}/`} class="hover:text-emerald-400 transition">{t.name}</a>
             </h2>
-            <p class="text-sm text-slate-300 mb-4">{data.tagline}</p>
+            <p class="text-sm text-slate-300 leading-relaxed">{t.tagline}</p>
+            {t.real_test_summary && (
+              <p class="text-xs text-slate-400 leading-relaxed border-t border-slate-800/80 pt-2">
+                <strong class="text-slate-300">Local test note:</strong> {t.real_test_summary}
+              </p>
+            )}
           </div>
-
-          <div class="pt-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
-            <span>
-              Min VRAM: <strong class="text-slate-200">{data.min_vram_gb} GB</strong> · RAM:{" "}
-              <strong class="text-slate-200">{data.min_ram_gb} GB</strong>
-            </span>
-            <a href={`/tool/${slug}/`} class="text-sm font-medium text-emerald-400 hover:text-emerald-300">
-              View Spec →
+          <div class="flex items-center justify-between text-xs pt-2 border-t border-slate-800/80">
+            <span class="text-slate-400">{t.license} · {t.runs_offline ? "Offline" : "Self-Hosted"}</span>
+            <a href={`/tool/${slug}/`} class="text-emerald-400 hover:text-emerald-300 font-semibold">
+              Specs &amp; Setup →
             </a>
           </div>
         </article>
       );
     })}
-  </div>
+  </section>
 
-  {matchingTools[0] && (
-    <section class="mt-12 rounded-2xl border border-slate-800 bg-slate-900/60 p-6 space-y-6">
-      <div>
-        <h2 class="text-xl font-bold text-white mb-2">
-          Why Switch from {paidToolName} to {matchingTools[0].data.name}?
-        </h2>
-        <p class="text-sm text-slate-300 leading-relaxed">
-          Unlike <strong>{paidToolName}</strong>, which requires recurring cloud subscriptions and sends prompts or files to third-party servers, <strong>{matchingTools[0].data.name}</strong> runs locally on your own hardware under the <strong>{matchingTools[0].data.license}</strong> license with {matchingTools[0].data.requires_signup ? "minimal setup" : "zero account sign-up or usage limits"}. It requires <strong>{matchingTools[0].data.min_vram_gb === 0 ? "0 GB VRAM (CPU-only)" : `${matchingTools[0].data.min_vram_gb} GB VRAM`}</strong> and <strong>{matchingTools[0].data.min_ram_gb} GB RAM</strong> across {Array.isArray(matchingTools[0].data.platforms) ? matchingTools[0].data.platforms.join(", ") : "Windows, macOS, and Linux"}.
+  
+  <!-- LIBREAIDECK_ALT_SEARCH_INTENT -->
+  <section class="mb-10 rounded-2xl border border-slate-800 bg-slate-900/70 p-6 space-y-4">
+    <h2 class="text-xl font-bold text-white">Common Reasons to Replace {paidToolName} with Local Tools</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+      <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-1.5">
+        <h3 class="font-semibold text-emerald-400">Eliminate Recurring Fees &amp; Caps</h3>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Move away from monthly subscriptions, credit quotas, or rate limits by running {count === 1 ? firstName : topNames} on hardware you already own.
         </p>
       </div>
-
-      <div class="grid gap-4 md:grid-cols-3 text-sm">
-        <div class="p-4 rounded-xl border border-slate-800 bg-slate-950/70">
-          <h3 class="font-semibold text-white mb-1">Is there a free offline alternative to {paidToolName}?</h3>
-          <p class="text-xs text-slate-300 leading-relaxed">
-            Yes. {matchingTools[0].data.name} is a free, open-source ({matchingTools[0].data.license}) replacement for {paidToolName} that runs locally without monthly API bills.
-          </p>
-        </div>
-        <div class="p-4 rounded-xl border border-slate-800 bg-slate-950/70">
-          <h3 class="font-semibold text-white mb-1">What hardware do I need to replace {paidToolName}?</h3>
-          <p class="text-xs text-slate-300 leading-relaxed">
-            You need at least {matchingTools[0].data.min_vram_gb === 0 ? "a modern multi-core CPU with 0 GB dedicated VRAM" : `${matchingTools[0].data.min_vram_gb} GB of GPU VRAM`} and {matchingTools[0].data.min_ram_gb} GB of system RAM.
-          </p>
-        </div>
-        <div class="p-4 rounded-xl border border-slate-800 bg-slate-950/70">
-          <h3 class="font-semibold text-white mb-1">Can I use {matchingTools[0].data.name} commercially?</h3>
-          <p class="text-xs text-slate-300 leading-relaxed">
-            {matchingTools[0].data.commercial_use ? `Yes, ${matchingTools[0].data.name} permits commercial usage under its ${matchingTools[0].data.license} license.` : `Check the ${matchingTools[0].data.license} license terms before commercial deployment.`}
-          </p>
-        </div>
+      <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-1.5">
+        <h3 class="font-semibold text-emerald-400">Keep Sensitive Data Local</h3>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Process internal documents, codebases, voice recordings, or private prompts locally with {offlineCount} of {count} tools supporting offline workflows.
+        </p>
       </div>
-
-      <div class="pt-2 flex flex-wrap gap-3 text-xs font-medium border-t border-slate-800/80">
-        <a href="/alternatives/" class="text-emerald-400 hover:underline">&larr; Browse All {paidToolName ? "Paid AI" : ""} Alternatives</a>
-        <span class="text-slate-600">|</span>
-        <a href="/can-i-run-it/" class="text-slate-300 hover:text-white underline">Check If Your GPU / Mac Can Run These Tools</a>
+      <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-1.5">
+        <h3 class="font-semibold text-emerald-400">Tune Precision vs. Speed</h3>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Adjust model size and quantization (such as Q4_K_M, EXL2, FP8, or NF4) to balance output quality and speed across {vramHook}.
+        </p>
       </div>
-    </section>
-  )}
+    </div>
+  </section>
 
+  
+  <!-- LIBREAIDECK_ALT_MIGRATION_GUIDE -->
+  <section class="mb-10 rounded-2xl border border-slate-800 bg-slate-900/75 p-6 space-y-4">
+    <h2 class="text-xl font-bold text-white">How to Migrate from {paidToolName} to a Local Setup (3-Step Checklist)</h2>
+    <p class="text-sm text-slate-300 leading-relaxed">
+      Whether you are replacing {paidToolName} to eliminate recurring monthly fees, avoid usage caps, or keep proprietary files off external cloud servers, follow this hardware-first workflow:
+    </p>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+      <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-1.5">
+        <span class="text-emerald-400 font-bold uppercase">Step 1 · Match VRAM &amp; RAM</span>
+        <p class="text-slate-300 leading-relaxed">
+          Check your available GPU VRAM or Apple Silicon unified memory against the minimum specs above (starting at {lowestVram === 0 ? "0GB VRAM / CPU-only" : `${lowestVram}GB VRAM`} for {firstName}).
+        </p>
+      </div>
+      <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-1.5">
+        <span class="text-emerald-400 font-bold uppercase">Step 2 · Pick Quantized Weights</span>
+        <p class="text-slate-300 leading-relaxed">
+          Download Q4_K_M / Q5_K_M GGUF weights for local LLMs or FP8 / NF4 quantized checkpoints for image, video, and 3D models so everything fits cleanly in memory.
+        </p>
+      </div>
+      <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-1.5">
+        <span class="text-emerald-400 font-bold uppercase">Step 3 · Verify Offline Mode</span>
+        <p class="text-slate-300 leading-relaxed">
+          Run a test prompt or file locally before canceling {paidToolName}, then disable external API fallbacks for 100% private local execution.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 space-y-4">
+    <h2 class="text-lg font-bold text-white">Frequently Asked Questions: {paidToolName} Alternatives</h2>
+    <div class="space-y-3 text-sm">
+      {faqItems.map((item) => (
+        <div class="rounded-xl border border-slate-800/80 bg-slate-950/50 p-4">
+          <h3 class="font-semibold text-white mb-1">{item.q}</h3>
+          <p class="text-slate-300 leading-relaxed">{item.a}</p>
+        </div>
+      ))}
+    </div>
+  </section>
 </BaseLayout>

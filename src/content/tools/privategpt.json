@@ -35,5 +35,11 @@
   ],
   "last_verified": "2026-11-26",
   "recommended_vram_gb": 6,
-  "vram_note": "Runs on CPU with small models (3B–4B at Q4 use about 3GB of RAM). For 7B–8B models at Q4, about 6GB of VRAM gives smooth GPU speed."
+  "vram_note": "Runs on CPU with small models (3B–4B at Q4 use about 3GB of RAM). For 7B–8B models at Q4, about 6GB of VRAM gives smooth GPU speed.",
+  "setup_checklist": [
+    "Verify at least 8GB system RAM is free (0GB VRAM CPU-only mode) before starting PrivateGPT.",
+    "Point PrivateGPT to your local model endpoint (such as Ollama or llama.cpp) and verify end-to-end execution before retiring ChatGPT, Notion AI.",
+    "Test a prompt or task with network access restricted to confirm PrivateGPT runs offline with zero external data leakage.",
+    "Benchmark PrivateGPT against ChatGPT, Notion AI on latency, output quality, and monthly cost savings for your exact workload."
+  ]
 }

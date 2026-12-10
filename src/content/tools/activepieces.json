@@ -42,5 +42,11 @@
   "github_url": "https://github.com/activepieces/activepieces",
   "install_command": "docker run -d -p 8080:80 activepieces/activepieces:latest",
   "description": "No-code workflow automation tool with native AI agent steps, human-in-the-loop approvals, and local Ollama support runnable self-hosted via Docker.",
-  "vram_note": "Automation platform that runs on CPU. Any AI step uses whatever model you connect, local or cloud."
+  "vram_note": "Automation platform that runs on CPU. Any AI step uses whatever model you connect, local or cloud.",
+  "setup_checklist": [
+    "Verify at least 4GB system RAM is free (0GB VRAM CPU-only mode) before starting Activepieces.",
+    "Point Activepieces to your local model endpoint (such as Ollama or llama.cpp) and verify end-to-end execution before retiring Zapier, Make.",
+    "Test a prompt or task with network access restricted to confirm Activepieces runs offline with zero external data leakage.",
+    "Benchmark Activepieces against Zapier, Make on latency, output quality, and monthly cost savings for your exact workload."
+  ]
 }

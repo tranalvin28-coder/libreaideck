@@ -39,5 +39,12 @@
   ],
   "github_url": "https://github.com/upscayl/upscayl",
   "install_command": "brew install --cask upscayl",
-  "description": "Cross-platform desktop application that enlarges and sharpens low-resolution photos up to 4x completely offline using Vulkan-compatible GPUs and Apple Silicon without cloud uploads."
+  "description": "Cross-platform desktop application that enlarges and sharpens low-resolution photos up to 4x completely offline using Vulkan-compatible GPUs and Apple Silicon without cloud uploads.",
+  "vram_note": "Upscayl starts at 4GB VRAM and 8GB system RAM; use quantization where supported to stay within memory limits.",
+  "setup_checklist": [
+    "Confirm 4GB+ VRAM (or Apple Silicon unified memory) and 8GB+ RAM to avoid model layer offloading bottlenecks.",
+    "Enable FP8 / NF4 / GGUF quantization or low-VRAM / tiled VAE settings in Upscayl to generate assets without out-of-memory (OOM) crashes.",
+    "Test a prompt or task with network access restricted to confirm Upscayl runs offline with zero external data leakage.",
+    "Benchmark Upscayl against Topaz Photo AI, Magnific AI on latency, output quality, and monthly cost savings for your exact workload."
+  ]
 }

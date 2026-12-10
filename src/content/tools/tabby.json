@@ -32,5 +32,12 @@
     "Focused primarily on autocomplete rather than autonomous multi-file agent edits",
     "Requires running a persistent background server process"
   ],
-  "last_verified": "2026-11-26"
+  "last_verified": "2026-11-26",
+  "vram_note": "Tabby starts at 4GB VRAM and 8GB system RAM; use quantization where supported to stay within memory limits.",
+  "setup_checklist": [
+    "Confirm 4GB+ VRAM (or Apple Silicon unified memory) and 8GB+ RAM to avoid model layer offloading bottlenecks.",
+    "Point Tabby to your local model endpoint (such as Ollama or llama.cpp) and verify end-to-end execution before retiring GitHub Copilot, Cursor.",
+    "Test a prompt or task with network access restricted to confirm Tabby runs offline with zero external data leakage.",
+    "Benchmark Tabby against GitHub Copilot, Cursor on latency, output quality, and monthly cost savings for your exact workload."
+  ]
 }

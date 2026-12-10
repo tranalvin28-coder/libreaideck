@@ -43,5 +43,11 @@
   "install_command": "brew install --cask gpt4all",
   "description": "Privacy-first desktop application allowing users without dedicated GPUs to download quantized GGUF models and chat with local folders of PDF and Markdown files offline.",
   "recommended_vram_gb": 6,
-  "vram_note": "Runs on CPU with small models (3B–4B at Q4 use about 3GB of RAM). For 7B–8B models at Q4, about 6GB of VRAM gives smooth GPU speed."
+  "vram_note": "Runs on CPU with small models (3B–4B at Q4 use about 3GB of RAM). For 7B–8B models at Q4, about 6GB of VRAM gives smooth GPU speed.",
+  "setup_checklist": [
+    "Verify at least 8GB system RAM is free (0GB VRAM CPU-only mode) before starting GPT4All.",
+    "Select quantized weights (such as Q4_K_M / Q5_K_M GGUF or 4-bit EXL2/AWQ) that fit inside available memory while keeping context length realistic (4K–16K tokens).",
+    "Test a prompt or task with network access restricted to confirm GPT4All runs offline with zero external data leakage.",
+    "Benchmark GPT4All against ChatGPT, Claude on latency, output quality, and monthly cost savings for your exact workload."
+  ]
 }

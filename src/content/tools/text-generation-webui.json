@@ -35,5 +35,11 @@
     "More settings to learn than LM Studio or Ollama",
     "AGPL-3.0 license has conditions if you offer it as a hosted service"
   ],
-  "last_verified": "2026-12-06"
+  "last_verified": "2026-12-06",
+  "setup_checklist": [
+    "Verify at least 8GB system RAM is free (0GB VRAM CPU-only mode) before starting Text Generation WebUI.",
+    "Select quantized weights (such as Q4_K_M / Q5_K_M GGUF or 4-bit EXL2/AWQ) that fit inside available memory while keeping context length realistic (4K–16K tokens).",
+    "Test a prompt or task with network access restricted to confirm Text Generation WebUI runs offline with zero external data leakage.",
+    "Benchmark Text Generation WebUI against ChatGPT, Character.AI on latency, output quality, and monthly cost savings for your exact workload."
+  ]
 }

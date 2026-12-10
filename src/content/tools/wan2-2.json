@@ -35,5 +35,11 @@
     "Slow on consumer GPUs: minutes per 5-second clip",
     "The 14B MoE models are out of reach for single consumer cards without heavy offloading"
   ],
-  "last_verified": "2026-12-06"
+  "last_verified": "2026-12-06",
+  "setup_checklist": [
+    "Confirm 8GB+ VRAM (or Apple Silicon unified memory) and 32GB+ RAM to avoid model layer offloading bottlenecks.",
+    "Enable FP8 / NF4 / GGUF quantization or low-VRAM / tiled VAE settings in Wan2.2 to generate assets without out-of-memory (OOM) crashes.",
+    "Test a prompt or task with network access restricted to confirm Wan2.2 runs offline with zero external data leakage.",
+    "Benchmark Wan2.2 against Runway, Sora on latency, output quality, and monthly cost savings for your exact workload."
+  ]
 }

@@ -34,5 +34,11 @@
   ],
   "last_verified": "2026-11-26",
   "recommended_vram_gb": 6,
-  "vram_note": "Runs on CPU with small models (3B–4B at Q4 use about 3GB of RAM). For 7B–8B models at Q4, about 6GB of VRAM gives smooth GPU speed."
+  "vram_note": "Runs on CPU with small models (3B–4B at Q4 use about 3GB of RAM). For 7B–8B models at Q4, about 6GB of VRAM gives smooth GPU speed.",
+  "setup_checklist": [
+    "Verify at least 4GB system RAM is free (0GB VRAM CPU-only mode) before starting llama.cpp.",
+    "Select quantized weights (such as Q4_K_M / Q5_K_M GGUF or 4-bit EXL2/AWQ) that fit inside available memory while keeping context length realistic (4K–16K tokens).",
+    "Test a prompt or task with network access restricted to confirm llama.cpp runs offline with zero external data leakage.",
+    "Benchmark llama.cpp against OpenAI API, ChatGPT on latency, output quality, and monthly cost savings for your exact workload."
+  ]
 }

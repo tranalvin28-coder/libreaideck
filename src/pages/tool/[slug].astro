@@ -48,7 +48,23 @@ const reqText = tool.min_vram_gb === 0
   : `${tool.min_vram_gb}GB VRAM + ${tool.min_ram_gb}GB RAM`;
 const tagSentence = tool.tagline.trim().replace(/[.\s]*$/, ".");
 const vramShort = tool.min_vram_gb === 0 ? "CPU Only" : `${tool.min_vram_gb}GB VRAM`;
-const seoTitle = tool.slug === "perplexica"
+const customCtrTitles: Record<string, string> = {
+  "flux-1-schnell": "FLUX.1 Schnell VRAM Requirements & 8GB/12GB Setup (2026)",
+  "hunyuan3d-2": "Hunyuan3D-2 VRAM Requirements & Offline 3D Setup (2026)",
+  "wan2-1": "Wan2.1 VRAM Requirements: Run Local Video on 8GB–12GB GPUs",
+  "sillytavern": "SillyTavern Offline Setup & Local Backend Guide (2026)",
+  "fooocus": "Fooocus Offline Setup & 4GB–8GB VRAM Requirements (2026)",
+  "kokoro-tts": "Kokoro TTS System Requirements & Offline CPU/GPU Setup",
+  "gpt-sovits": "GPT-SoVITS VRAM Requirements & Offline Voice Cloning (2026)",
+  "real-esrgan": "Real-ESRGAN VRAM Requirements & Offline 4x Upscaling (2026)",
+  "instantmesh": "InstantMesh VRAM Requirements & Local Image-to-3D Setup",
+  "ollama": "Does Ollama Work Offline? VRAM, RAM & Setup Guide (2026)",
+  "llama-cpp": "llama.cpp CPU-Only & GPU System Requirements (2026)",
+};
+
+// Custom CTR titles on (owner lifted the title freeze on 2026-12-07).
+const USE_CTR_TITLES = true;
+const seoTitle = USE_CTR_TITLES && customCtrTitles[tool.slug] ? fit([customCtrTitles[tool.slug]], TITLE_MAX) : tool.slug === "perplexica"
   ? fit([
       "Perplexica: Free Self-Hosted Perplexity Pro Alternative",
       "Perplexica Setup: Free Self-Hosted Perplexity Alternative",
@@ -229,6 +245,16 @@ const breadcrumbSchema = {
       </div>
     </header>
 
+    <!-- LIBREAIDECK_GSC_DIRECT_ANSWERS -->
+    <section class="rounded-xl border border-emerald-800/40 bg-emerald-950/15 p-4 text-sm space-y-1.5">
+      <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">Quick Spec Summary · 2026</p>
+      <p class="text-slate-200 leading-relaxed">
+        <strong>How much VRAM does {tool.name} need?</strong> {tool.min_vram_gb === 0 ? `0GB VRAM — runs on CPU with ${tool.min_ram_gb}GB+ system RAM.` : `${tool.min_vram_gb}GB VRAM minimum (${tool.recommended_vram_gb ?? tool.min_vram_gb}GB recommended) + ${tool.min_ram_gb}GB RAM.`}
+        <strong>Does {tool.name} work offline?</strong> {tool.runs_offline ? "Yes, 100% offline once weights are downloaded." : "Self-hosted locally; connects to local Ollama/llama.cpp endpoints."}
+      </p>
+    </section>
+
+
     <section class="grid grid-cols-2 sm:grid-cols-4 gap-4">
       <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
         <div class="text-xs text-slate-400 mb-1">Min VRAM{tool.recommended_vram_gb ? " / Recommended" : ""}</div>
@@ -385,7 +411,7 @@ const breadcrumbSchema = {
     {tool.slug === "perplexica" && (
       <section class="space-y-6 border-t border-slate-800 pt-6">
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">2026 Self-Hosted Search Benchmark • Save $240/Year</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">2026 Self-Hosted Search Setup • Save $240/Year</span>
           <h2 class="text-xl font-bold text-white mt-1 mb-2">Perplexica vs. Perplexity Pro: Why Self-Host?</h2>
           <p class="text-sm text-slate-300 leading-relaxed mb-4">
             Perplexica pairs a local <strong>SearXNG</strong> metasearch instance (aggregating Google, Bing, DuckDuckGo, arXiv, and Reddit without tracking) with local <strong>Ollama</strong> or <strong>LM Studio</strong> models to deliver cited answers with zero subscription fees or query caps.
@@ -437,6 +463,130 @@ const breadcrumbSchema = {
       </section>
     )}
 
+  
+    <section class="space-y-4 pt-6 border-t border-slate-800">
+      <h2 class="text-xl font-bold text-white">Hardware Sizing &amp; Local Deployment Notes for {tool.name}</h2>
+      <p class="text-sm text-slate-300 leading-relaxed">
+        {tool.min_vram_gb === 0
+          ? `${tool.name} executes directly on system CPU and RAM (${tool.min_ram_gb}GB minimum), making it viable on ultrabooks, MacBooks, and headless Linux servers without a discrete GPU.`
+          : `${tool.name} targets GPU acceleration starting at ${tool.min_vram_gb}GB VRAM and ${tool.min_ram_gb}GB system RAM. Keeping weights inside dedicated VRAM avoids PCIe bus bottlenecks during inference.`}
+        {tool.vram_note ? ` ${tool.vram_note}` : ""}
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+        <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-1.5">
+          <p class="font-semibold text-white text-sm">Compatible Hardware Guides</p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <a href={tool.min_vram_gb === 0 ? "/vram/cpu-only/" : tool.min_vram_gb <= 4 ? "/best-offline-ai-for-4gb-vram/" : tool.min_vram_gb <= 6 ? "/vram/6gb/" : "/vram/8gb/"} class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-emerald-400 hover:border-emerald-500">
+              {vramShort} Directory
+            </a>
+            <a href="/best-offline-ai-for-rtx-3060-12gb/" class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-slate-200 hover:border-slate-500">
+              RTX 3060 12GB
+            </a>
+            <a href="/best-offline-ai-for-mac/" class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-slate-200 hover:border-slate-500">
+              Apple Silicon Mac
+            </a>
+            <a href="/can-i-run-it/" class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-slate-200 hover:border-slate-500">
+              Can I Run It?
+            </a>
+          </div>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-1.5">
+          <p class="font-semibold text-white text-sm">Replaces Paid Services</p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            {tool.alternative_to.map((alt: string) => (
+              <a href={`/alternatives/${toSlug(alt)}/`} class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-emerald-400 hover:border-emerald-500">
+                {alt} Alternatives
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  
+    <!-- LIBREAIDECK_HIGH_INTENT_BLOCK -->
+    <section class="space-y-4 pt-6 border-t border-slate-800">
+      <h2 class="text-xl font-bold text-white">High-Intent Use Cases: Running {tool.name} Locally &amp; Offline</h2>
+      <p class="text-sm text-slate-300 leading-relaxed">
+        Developers and creators searching for a <strong>free {tool.name} setup</strong> or <strong>offline {tool.category} workflow</strong> typically evaluate three practical scenarios before installing:
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+        <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-1.5">
+          <h3 class="font-semibold text-emerald-400">1. Zero-Subscription Privacy</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            {tool.runs_offline
+              ? `Run ${tool.name} offline on local hardware with ${tool.requires_signup ? "optional account/API setup" : "no mandatory sign-up or metered cloud credits"}, keeping prompts, files, and outputs local.`
+              : `Self-host ${tool.name} on your own infrastructure to retain control over data flow, model endpoints, and recurring usage costs.`}
+          </p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-1.5">
+          <h3 class="font-semibold text-emerald-400">2. Hardware &amp; Memory Fit</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            {tool.min_vram_gb === 0
+              ? `Built to run on CPU with ${tool.min_ram_gb}GB+ RAM (0GB VRAM), making it practical for laptops, MacBooks, and servers without a dedicated GPU.`
+              : `Starts at ${tool.min_vram_gb}GB VRAM and ${tool.min_ram_gb}GB RAM; pairs well with RTX 3060 12GB, 8GB desktop/laptop GPUs, or Apple Silicon unified memory depending on quantization.`}
+          </p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-1.5">
+          <h3 class="font-semibold text-emerald-400">3. Replacing Paid Tools</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            {primaryAlt
+              ? `Commonly evaluated as a local or open-source alternative to ${allAlts} when teams want predictable local throughput instead of per-seat or per-token billing.`
+              : `Best suited when you want local control, custom model weights, and ${tool.license} licensing without ongoing cloud fees.`}
+          </p>
+        </div>
+      </div>
+    </section>
+  
+    <!-- LIBREAIDECK_TOOL_OPTIMIZATION_GUIDE -->
+    <section class="space-y-3 pt-6 border-t border-slate-800">
+      <h2 class="text-xl font-bold text-white">{tool.name} Setup Checklist &amp; Performance Tuning (2026)</h2>
+      <ul class="list-disc list-inside text-sm text-slate-300 space-y-2 leading-relaxed">
+        <li>
+          <strong>Memory Budget:</strong> Allocate at least {tool.min_ram_gb}GB system RAM{tool.min_vram_gb > 0 ? ` and ${tool.min_vram_gb}GB dedicated VRAM (or Apple Silicon unified memory)` : " (runs on CPU without a dedicated GPU)"} so {tool.name} avoids disk swap slowdowns.
+        </li>
+        <li>
+          <strong>Offline Verification:</strong> {tool.runs_offline ? `Download model weights once, then disconnect network access to run ${tool.name} 100% air-gapped with zero telemetry or API keys.` : `Self-host ${tool.name} locally and point its model provider to a local Ollama or llama.cpp endpoint for offline inference.`}
+        </li>
+        <li>
+          <strong>Best Fit Category:</strong> Ideal for users searching for a free, {tool.license}-licensed {tool.category.toLowerCase()} solution on {tool.platforms.join(", ")}.
+        </li>
+      </ul>
+    </section>
+  
+    <!-- LIBREAIDECK_DEEP_TRADEOFFS_CTR -->
+    <section class="space-y-4 pt-6 border-t border-slate-800">
+      <h2 class="text-xl font-bold text-white">When to Choose {tool.name} vs. When to Skip It</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+        <div class="rounded-xl border border-emerald-900/40 bg-emerald-950/10 p-4 space-y-2">
+          <h3 class="font-semibold text-emerald-400">Best Fit Scenarios</h3>
+          <ul class="list-disc list-inside text-xs text-slate-300 space-y-1.5 leading-relaxed">
+            <li>You want a <strong>$0, {tool.license}-licensed</strong> local alternative to {primaryAlt || "cloud AI subscriptions"} without per-token or credit limits.</li>
+            <li>Your machine meets the <strong>{vramText}</strong> and <strong>{tool.min_ram_gb}GB RAM</strong> baseline for {tool.platforms.join(" / ")}.</li>
+            <li>Data privacy or air-gapped offline execution is mandatory for your prompts, documents, audio, or media files.</li>
+          </ul>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-2">
+          <h3 class="font-semibold text-amber-300">Limitations &amp; When to Skip</h3>
+          <ul class="list-disc list-inside text-xs text-slate-300 space-y-1.5 leading-relaxed">
+            <li>{tool.min_vram_gb > 0 ? `Systems with less than ${tool.min_vram_gb}GB VRAM will experience heavy CPU offloading slowdowns or out-of-memory errors.` : "Large context windows or batch jobs still benefit from 16GB+ system RAM for smooth multi-tasking."}</li>
+            <li>Initial model checkpoint downloads require local SSD storage and basic command-line or UI configuration compared to instant browser SaaS tools.</li>
+            <li>For frontier cloud-only reasoning or massive multi-user teams without local hardware, a hosted service may still be simpler.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  
+    <!-- LIBREAIDECK_SETUP_CHECKLIST_BLOCK -->
+    {Array.isArray(tool.setup_checklist) && tool.setup_checklist.length > 0 && (
+      <section class="space-y-3 pt-6 border-t border-slate-800">
+        <h2 class="text-xl font-bold text-white">Practical Setup &amp; Tuning Steps for {tool.name}</h2>
+        <ol class="list-decimal list-inside text-sm text-slate-300 space-y-2 leading-relaxed bg-slate-950/60 border border-slate-800 rounded-xl p-4">
+          {tool.setup_checklist.map((step: string) => (
+            <li>{step}</li>
+          ))}
+        </ol>
+      </section>
+    )}
   </article>
 
   {comparePairs.length > 0 && (

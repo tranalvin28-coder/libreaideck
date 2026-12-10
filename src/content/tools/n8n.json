@@ -42,5 +42,11 @@
   "github_url": "https://github.com/n8n-io/n8n",
   "install_command": "npx n8n",
   "description": "Visual node-based workflow automation engine with native LangChain AI agent nodes, local Ollama integration, and webhook triggers that runs completely self-hosted without per-task fees.",
-  "vram_note": "Automation platform that runs on CPU. Any AI step uses whatever model you connect, local or cloud."
+  "vram_note": "Automation platform that runs on CPU. Any AI step uses whatever model you connect, local or cloud.",
+  "setup_checklist": [
+    "Verify at least 4GB system RAM is free (0GB VRAM CPU-only mode) before starting n8n.",
+    "Point n8n to your local model endpoint (such as Ollama or llama.cpp) and verify end-to-end execution before retiring Zapier, Make.",
+    "Test a prompt or task with network access restricted to confirm n8n runs offline with zero external data leakage.",
+    "Benchmark n8n against Zapier, Make on latency, output quality, and monthly cost savings for your exact workload."
+  ]
 }

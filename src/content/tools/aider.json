@@ -34,5 +34,11 @@
   ],
   "last_verified": "2026-11-26",
   "recommended_vram_gb": 6,
-  "vram_note": "The agent itself runs on CPU. VRAM depends on the model: Qwen2.5-Coder 7B at Q4 needs about 6GB, 14B about 10GB, and a cloud API key needs none."
+  "vram_note": "The agent itself runs on CPU. VRAM depends on the model: Qwen2.5-Coder 7B at Q4 needs about 6GB, 14B about 10GB, and a cloud API key needs none.",
+  "setup_checklist": [
+    "Verify at least 16GB system RAM is free (0GB VRAM CPU-only mode) before starting Aider.",
+    "Point Aider to your local model endpoint (such as Ollama or llama.cpp) and verify end-to-end execution before retiring Cursor, GitHub Copilot.",
+    "Test a prompt or task with network access restricted to confirm Aider runs offline with zero external data leakage.",
+    "Benchmark Aider against Cursor, GitHub Copilot on latency, output quality, and monthly cost savings for your exact workload."
+  ]
 }

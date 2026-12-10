@@ -31,5 +31,12 @@
     "Less granular custom workflow control than node-based tools like ComfyUI",
     "First-time model downloads are large"
   ],
-  "last_verified": "2026-11-25"
+  "last_verified": "2026-11-25",
+  "vram_note": "Fooocus starts at 4GB VRAM and 8GB system RAM; use quantization where supported to stay within memory limits.",
+  "setup_checklist": [
+    "Confirm 4GB+ VRAM (or Apple Silicon unified memory) and 8GB+ RAM to avoid model layer offloading bottlenecks.",
+    "Enable FP8 / NF4 / GGUF quantization or low-VRAM / tiled VAE settings in Fooocus to generate assets without out-of-memory (OOM) crashes.",
+    "Test a prompt or task with network access restricted to confirm Fooocus runs offline with zero external data leakage.",
+    "Benchmark Fooocus against Midjourney on latency, output quality, and monthly cost savings for your exact workload."
+  ]
 }

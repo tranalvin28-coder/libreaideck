@@ -33,5 +33,11 @@
   ],
   "last_verified": "2026-11-26",
   "recommended_vram_gb": 24,
-  "vram_note": "Assumes CogVideoX-5B with CPU offloading and VAE tiling in diffusers, which is slow. Without those optimizations it needs 20GB+; CogVideoX-2B is lighter."
+  "vram_note": "Assumes CogVideoX-5B with CPU offloading and VAE tiling in diffusers, which is slow. Without those optimizations it needs 20GB+; CogVideoX-2B is lighter.",
+  "setup_checklist": [
+    "Confirm 8GB+ VRAM (or Apple Silicon unified memory) and 16GB+ RAM to avoid model layer offloading bottlenecks.",
+    "Enable FP8 / NF4 / GGUF quantization or low-VRAM / tiled VAE settings in CogVideoX to generate assets without out-of-memory (OOM) crashes.",
+    "Test a prompt or task with network access restricted to confirm CogVideoX runs offline with zero external data leakage.",
+    "Benchmark CogVideoX against Runway, Kling AI on latency, output quality, and monthly cost savings for your exact workload."
+  ]
 }

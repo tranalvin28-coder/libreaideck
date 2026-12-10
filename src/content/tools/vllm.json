@@ -32,5 +32,11 @@
     "Built for Linux GPU servers; no native Windows or macOS GPU support",
     "Overkill for a single user chatting on a laptop, where Ollama or LM Studio is simpler"
   ],
-  "last_verified": "2026-12-06"
+  "last_verified": "2026-12-06",
+  "setup_checklist": [
+    "Confirm 8GB+ VRAM (or Apple Silicon unified memory) and 16GB+ RAM to avoid model layer offloading bottlenecks.",
+    "Select quantized weights (such as Q4_K_M / Q5_K_M GGUF or 4-bit EXL2/AWQ) that fit inside available memory while keeping context length realistic (4K–16K tokens).",
+    "Test a prompt or task with network access restricted to confirm vLLM runs offline with zero external data leakage.",
+    "Benchmark vLLM against OpenAI API on latency, output quality, and monthly cost savings for your exact workload."
+  ]
 }

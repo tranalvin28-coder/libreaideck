@@ -236,5 +236,19 @@ const faqSchema = {
   </section>
 
     <GpuUpgrade currentVram={4} />
-</main>
+
+    <section class="mt-10 rounded-2xl border border-slate-800 bg-slate-900/70 p-6 space-y-4">
+      <h2 class="text-xl font-bold text-white">4GB VRAM Practical Limits &amp; Upgrade Paths</h2>
+      <p class="text-sm text-slate-300 leading-relaxed">
+        With 4GB VRAM, focus on 3B–7B GGUF models at Q4_K_M / IQ4_XS via Ollama or llama.cpp, lightweight speech-to-text (Whisper.cpp / Faster-Whisper), OCR pipelines (Marker, Surya, PaddleOCR), and tiled/low-VRAM image upscaling (Real-ESRGAN, Upscayl).
+      </p>
+      <div class="flex flex-wrap gap-3 text-xs">
+        <a href="/vram/cpu-only/" class="text-emerald-400 hover:underline">0GB CPU-Only Guide</a>
+        <a href="/vram/6gb/" class="text-emerald-400 hover:underline">6GB VRAM Guide</a>
+        <a href="/vram/8gb/" class="text-emerald-400 hover:underline">8GB VRAM Guide</a>
+        <a href="/best-offline-ai-for-rtx-3060-12gb/" class="text-emerald-400 hover:underline">RTX 3060 12GB Guide</a>
+        <a href="/can-i-run-it/" class="text-emerald-400 hover:underline">Hardware Checker →</a>
+      </div>
+    </section>
+  </main>
 </BaseLayout>

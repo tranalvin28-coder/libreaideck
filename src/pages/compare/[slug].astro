@@ -4,6 +4,9 @@ import fs from "node:fs";
 import pairs from "./_pairs.json";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { fit, TITLE_MAX, DESC_MAX } from "../../utils/seo";
+// Long-form guides published on top of two programmatic comparison pages (2026-12-09).
+const ARTICLE_FOR: Record<string, string> = { "aider-vs-cline": "cline-vs-aider", "ollama-vs-lm-studio": "ollama-vs-lm-studio" };
+const ARTICLES = import.meta.glob("../../articles/*.md", { eager: true }) as Record<string, any>;
 
 export function getStaticPaths() {
   const all = fs.readdirSync("src/content/tools").filter(f => f.endsWith(".json")).map(f => {
@@ -63,8 +66,11 @@ const faqSchema = {
     }
   ]
 };
+const articleKey = ARTICLE_FOR[Astro.params.slug as string];
+const article = articleKey ? ARTICLES[`../../articles/${articleKey}.md`] : null;
+const ArticleContent = article?.Content;
 ---
-<BaseLayout title={pageTitle} description={pageDesc}>
+<BaseLayout title={article?.frontmatter.title ?? pageTitle} description={article?.frontmatter.description ?? pageDesc}>
   <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
   <main class="max-w-5xl mx-auto px-4 py-10">
     <nav class="text-xs text-slate-400 mb-6 flex gap-2"><a href="/">Home</a><span>/</span><a href="/compare/">Compare</a>
@@ -83,6 +89,7 @@ const faqSchema = {
         </tbody>
       </table>
     </div>
+    {ArticleContent && (<div class="article-body mb-10"><ArticleContent /></div>)}
     <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 flex flex-wrap items-center justify-between gap-4">
       <div><h3 class="font-bold text-white">Test Your Exact GPU or MacBook</h3><p class="text-sm text-slate-400">Check compatibility or run heavy models in the cloud.</p></div>
       <div class="flex flex-wrap gap-2.5">
@@ -145,6 +152,40 @@ const faqSchema = {
           <p class="text-sm text-slate-300 mt-1 leading-relaxed">{q.acceptedAnswer.text}</p>
         </div>
       ))}
+    </section>
+  
+    <!-- LIBREAIDECK_COMPARE_FULL_SEO -->
+    <section class="mt-10 rounded-2xl border border-slate-800 bg-slate-900/75 p-6 space-y-5">
+      <h2 class="text-xl font-bold text-white">Head-to-Head Hardware, Offline &amp; Workflow Guide</h2>
+      <p class="text-sm text-slate-300 leading-relaxed">
+        Choosing between local open-source AI tools depends on available VRAM/RAM, quantization support (GGUF, EXL2, FP8, NF4), and whether you prioritize raw inference speed, ease of setup, or offline privacy.
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+        <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-1.5">
+          <h3 class="font-semibold text-emerald-400 text-sm">Check Hardware Compatibility First</h3>
+          <p class="text-slate-300 leading-relaxed">
+            Verify your GPU VRAM or Mac unified memory tier before downloading multi-GB model checkpoints.
+          </p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <a href="/vram/cpu-only/" class="text-emerald-400 hover:underline">0GB CPU</a>
+            <a href="/best-offline-ai-for-4gb-vram/" class="text-emerald-400 hover:underline">4GB VRAM</a>
+            <a href="/vram/6gb/" class="text-emerald-400 hover:underline">6GB VRAM</a>
+            <a href="/vram/8gb/" class="text-emerald-400 hover:underline">8GB VRAM</a>
+            <a href="/best-offline-ai-for-rtx-3060-12gb/" class="text-emerald-400 hover:underline">RTX 3060 12GB</a>
+          </div>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-1.5">
+          <h3 class="font-semibold text-emerald-400 text-sm">Explore More Tools &amp; Alternatives</h3>
+          <p class="text-slate-300 leading-relaxed">
+            Browse the full offline directory or replace recurring cloud AI subscriptions with self-hosted options.
+          </p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <a href="/best-offline-ai-tools/" class="text-emerald-400 hover:underline">All Offline AI Tools</a>
+            <a href="/alternatives/" class="text-emerald-400 hover:underline">Paid AI Alternatives</a>
+            <a href="/can-i-run-it/" class="text-emerald-400 hover:underline">Can I Run It?</a>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 </BaseLayout>

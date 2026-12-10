@@ -30,5 +30,12 @@
     "Best performance targets Linux and supported GPU setups",
     "More oriented toward local serving than casual desktop chat"
   ],
-  "last_verified": "2026-11-26"
+  "last_verified": "2026-11-26",
+  "vram_note": "LMDeploy starts at 8GB VRAM and 16GB system RAM; use quantization where supported to stay within memory limits.",
+  "setup_checklist": [
+    "Confirm 8GB+ VRAM (or Apple Silicon unified memory) and 16GB+ RAM to avoid model layer offloading bottlenecks.",
+    "Select quantized weights (such as Q4_K_M / Q5_K_M GGUF or 4-bit EXL2/AWQ) that fit inside available memory while keeping context length realistic (4K–16K tokens).",
+    "Test a prompt or task with network access restricted to confirm LMDeploy runs offline with zero external data leakage.",
+    "Benchmark LMDeploy against OpenAI API on latency, output quality, and monthly cost savings for your exact workload."
+  ]
 }

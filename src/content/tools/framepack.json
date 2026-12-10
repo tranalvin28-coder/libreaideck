@@ -31,5 +31,12 @@
     "Primarily focused on image-to-video animation rather than pure text-to-video",
     "Requires NVIDIA GPU with CUDA support for practical generation speeds"
   ],
-  "last_verified": "2026-11-26"
+  "last_verified": "2026-11-26",
+  "vram_note": "FramePack starts at 6GB VRAM and 16GB system RAM; use quantization where supported to stay within memory limits.",
+  "setup_checklist": [
+    "Confirm 6GB+ VRAM (or Apple Silicon unified memory) and 16GB+ RAM to avoid model layer offloading bottlenecks.",
+    "Enable FP8 / NF4 / GGUF quantization or low-VRAM / tiled VAE settings in FramePack to generate assets without out-of-memory (OOM) crashes.",
+    "Test a prompt or task with network access restricted to confirm FramePack runs offline with zero external data leakage.",
+    "Benchmark FramePack against Runway, Kling AI on latency, output quality, and monthly cost savings for your exact workload."
+  ]
 }

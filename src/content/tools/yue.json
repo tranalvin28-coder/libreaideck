@@ -33,5 +33,11 @@
   ],
   "last_verified": "2026-11-26",
   "recommended_vram_gb": 24,
-  "vram_note": "8GB needs community quantized builds. The official release recommends about 24GB for full-length songs."
+  "vram_note": "8GB needs community quantized builds. The official release recommends about 24GB for full-length songs.",
+  "setup_checklist": [
+    "Confirm 8GB+ VRAM (or Apple Silicon unified memory) and 16GB+ RAM to avoid model layer offloading bottlenecks.",
+    "Test YuE on a short sample file first to verify local latency, batch size, and output format (Markdown, JSON, SRT, or WAV).",
+    "Test a prompt or task with network access restricted to confirm YuE runs offline with zero external data leakage.",
+    "Benchmark YuE against Suno, Udio on latency, output quality, and monthly cost savings for your exact workload."
+  ]
 }

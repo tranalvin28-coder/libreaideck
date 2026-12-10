@@ -31,5 +31,12 @@
     "Does not support zero-shot voice cloning from custom reference audio",
     "Smaller language coverage compared to massive multilingual speech models"
   ],
-  "last_verified": "2026-11-26"
+  "last_verified": "2026-11-26",
+  "vram_note": "Kokoro TTS requires 4GB RAM on CPU",
+  "setup_checklist": [
+    "Verify at least 4GB system RAM is free (0GB VRAM CPU-only mode) before starting Kokoro TTS.",
+    "Test Kokoro TTS on a short sample file first to verify local latency, batch size, and output format (Markdown, JSON, SRT, or WAV).",
+    "Test a prompt or task with network access restricted to confirm Kokoro TTS runs offline with zero external data leakage.",
+    "Benchmark Kokoro TTS against ElevenLabs on latency, output quality, and monthly cost savings for your exact workload."
+  ]
 }

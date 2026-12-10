@@ -1,0 +1,25 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+interface Props { title: string; description: string; path: string; updated?: string; crumbs?: { name: string; url: string }[] }
+const { title, description, path, updated = "2026-12-09", crumbs = [] } = Astro.props;
+const url = `https://libreaideck.com${path}`;
+const ld = {
+  "@context": "https://schema.org", "@type": "Article", headline: title, description,
+  datePublished: updated, dateModified: updated, mainEntityOfPage: url,
+  author: { "@type": "Organization", name: "LibreAIDeck", url: "https://libreaideck.com/" },
+  publisher: { "@type": "Organization", name: "LibreAIDeck", url: "https://libreaideck.com/" },
+};
+const bc = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+  { "@type": "ListItem", position: 1, name: "Home", item: "https://libreaideck.com/" },
+  ...crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 2, name: c.name, item: `https://libreaideck.com${c.url}` })),
+  { "@type": "ListItem", position: crumbs.length + 2, name: title, item: url } ] };
+---
+<BaseLayout title={title} description={description} ogType="article">
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  <script type="application/ld+json" set:html={JSON.stringify(bc)} />
+  <nav class="text-xs text-slate-400 mb-4"><a href="/" class="hover:text-white">Home</a>{crumbs.map((c) => (<> › <a href={c.url} class="hover:text-white">{c.name}</a></>))}</nav>
+  <article class="article-body max-w-3xl">
+    <p class="text-xs text-slate-400 mb-2">Updated <time datetime={updated}>{updated}</time></p>
+    <slot />
+  </article>
+</BaseLayout>

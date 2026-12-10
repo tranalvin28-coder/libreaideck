@@ -34,5 +34,11 @@
   ],
   "last_verified": "2026-11-26",
   "recommended_vram_gb": 6,
-  "vram_note": "The app itself runs on CPU. VRAM depends on the local model you connect: an 8B model at Q4 needs about 6GB, and with a cloud API key it needs none."
+  "vram_note": "The app itself runs on CPU. VRAM depends on the local model you connect: an 8B model at Q4 needs about 6GB, and with a cloud API key it needs none.",
+  "setup_checklist": [
+    "Verify at least 8GB system RAM is free (0GB VRAM CPU-only mode) before starting LibreChat.",
+    "Select quantized weights (such as Q4_K_M / Q5_K_M GGUF or 4-bit EXL2/AWQ) that fit inside available memory while keeping context length realistic (4K–16K tokens).",
+    "Test a prompt or task with network access restricted to confirm LibreChat runs offline with zero external data leakage.",
+    "Benchmark LibreChat against ChatGPT, Claude on latency, output quality, and monthly cost savings for your exact workload."
+  ]
 }

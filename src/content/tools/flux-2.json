@@ -34,5 +34,11 @@
     "FLUX.2 [dev] weights are non-commercial only",
     "Much heavier than FLUX.1: 8–12GB cards should stay on FLUX.1 or SDXL"
   ],
-  "last_verified": "2026-12-06"
+  "last_verified": "2026-12-06",
+  "setup_checklist": [
+    "Confirm 16GB+ VRAM (or Apple Silicon unified memory) and 32GB+ RAM to avoid model layer offloading bottlenecks.",
+    "Enable FP8 / NF4 / GGUF quantization or low-VRAM / tiled VAE settings in FLUX.2 to generate assets without out-of-memory (OOM) crashes.",
+    "Test a prompt or task with network access restricted to confirm FLUX.2 runs offline with zero external data leakage.",
+    "Benchmark FLUX.2 against Midjourney, DALL-E on latency, output quality, and monthly cost savings for your exact workload."
+  ]
 }

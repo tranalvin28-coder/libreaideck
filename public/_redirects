@@ -40,3 +40,7 @@
 /vram/4gb /best-offline-ai-for-4gb-vram/ 301
 /best-offline-ai-for-8gb-vram/ /vram/8gb/ 301
 /best-offline-ai-for-8gb-vram /vram/8gb/ 301
+/alternatives/:slug// /alternatives/:slug/ 301
+/tool/:slug// /tool/:slug/ 301
+/vram/:tier// /vram/:tier/ 301
+/compare/:slug// /compare/:slug/ 301

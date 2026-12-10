@@ -32,5 +32,11 @@
     "Rate limits and site blocks still apply when crawling external targets"
   ],
   "last_verified": "2026-11-26",
-  "vram_note": "Automation platform that runs on CPU. Any AI step uses whatever model you connect, local or cloud."
+  "vram_note": "Automation platform that runs on CPU. Any AI step uses whatever model you connect, local or cloud.",
+  "setup_checklist": [
+    "Verify at least 4GB system RAM is free (0GB VRAM CPU-only mode) before starting Crawl4AI.",
+    "Point Crawl4AI to your local model endpoint (such as Ollama or llama.cpp) and verify end-to-end execution before retiring Perplexity.",
+    "Test a prompt or task with network access restricted to confirm Crawl4AI runs offline with zero external data leakage.",
+    "Benchmark Crawl4AI against Perplexity on latency, output quality, and monthly cost savings for your exact workload."
+  ]
 }

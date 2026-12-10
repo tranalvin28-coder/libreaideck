@@ -39,5 +39,12 @@
   ],
   "github_url": "https://github.com/facebookresearch/audiocraft",
   "install_command": "pip install -U audiocraft",
-  "description": "PyTorch audio generation framework housing MusicGen and AudioGen models to synthesize royalty-free instrumental tracks, melody-conditioned audio, and sound effects locally."
+  "description": "PyTorch audio generation framework housing MusicGen and AudioGen models to synthesize royalty-free instrumental tracks, melody-conditioned audio, and sound effects locally.",
+  "vram_note": "AudioCraft starts at 6GB VRAM and 16GB system RAM; use quantization where supported to stay within memory limits.",
+  "setup_checklist": [
+    "Confirm 6GB+ VRAM (or Apple Silicon unified memory) and 16GB+ RAM to avoid model layer offloading bottlenecks.",
+    "Test AudioCraft on a short sample file first to verify local latency, batch size, and output format (Markdown, JSON, SRT, or WAV).",
+    "Test a prompt or task with network access restricted to confirm AudioCraft runs offline with zero external data leakage.",
+    "Benchmark AudioCraft against Suno, Udio on latency, output quality, and monthly cost savings for your exact workload."
+  ]
 }

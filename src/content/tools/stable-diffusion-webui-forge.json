@@ -31,5 +31,12 @@
     "Some legacy Automatic1111 third-party extensions may have compatibility issues",
     "Initial Python dependency and checkpoint setup takes several gigabytes of storage"
   ],
-  "last_verified": "2026-11-26"
+  "last_verified": "2026-11-26",
+  "vram_note": "Stable Diffusion WebUI Forge starts at 4GB VRAM and 8GB system RAM; use quantization where supported to stay within memory limits.",
+  "setup_checklist": [
+    "Confirm 4GB+ VRAM (or Apple Silicon unified memory) and 8GB+ RAM to avoid model layer offloading bottlenecks.",
+    "Enable FP8 / NF4 / GGUF quantization or low-VRAM / tiled VAE settings in Stable Diffusion WebUI Forge to generate assets without out-of-memory (OOM) crashes.",
+    "Test a prompt or task with network access restricted to confirm Stable Diffusion WebUI Forge runs offline with zero external data leakage.",
+    "Benchmark Stable Diffusion WebUI Forge against Midjourney, DALL-E 3 on latency, output quality, and monthly cost savings for your exact workload."
+  ]
 }

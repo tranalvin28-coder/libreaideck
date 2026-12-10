@@ -33,5 +33,11 @@
   ],
   "last_verified": "2026-11-26",
   "recommended_vram_gb": 12,
-  "vram_note": "About 8GB for the 2B model at 768×512 with offloading. 12GB+ is recommended for higher resolutions and longer clips."
+  "vram_note": "About 8GB for the 2B model at 768×512 with offloading. 12GB+ is recommended for higher resolutions and longer clips.",
+  "setup_checklist": [
+    "Confirm 8GB+ VRAM (or Apple Silicon unified memory) and 16GB+ RAM to avoid model layer offloading bottlenecks.",
+    "Enable FP8 / NF4 / GGUF quantization or low-VRAM / tiled VAE settings in LTX-Video to generate assets without out-of-memory (OOM) crashes.",
+    "Test a prompt or task with network access restricted to confirm LTX-Video runs offline with zero external data leakage.",
+    "Benchmark LTX-Video against Runway, Kling AI on latency, output quality, and monthly cost savings for your exact workload."
+  ]
 }

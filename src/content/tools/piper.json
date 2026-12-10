@@ -31,5 +31,12 @@
     "Voice expressiveness is more utilitarian than heavy cloud expressive voice models",
     "Voice quality varies noticeably between individual voice checkpoints"
   ],
-  "last_verified": "2026-11-25"
+  "last_verified": "2026-11-25",
+  "vram_note": "Piper requires 2GB RAM on CPU",
+  "setup_checklist": [
+    "Verify at least 2GB system RAM is free (0GB VRAM CPU-only mode) before starting Piper.",
+    "Test Piper on a short sample file first to verify local latency, batch size, and output format (Markdown, JSON, SRT, or WAV).",
+    "Test a prompt or task with network access restricted to confirm Piper runs offline with zero external data leakage.",
+    "Benchmark Piper against ElevenLabs on latency, output quality, and monthly cost savings for your exact workload."
+  ]
 }

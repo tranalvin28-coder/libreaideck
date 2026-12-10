@@ -31,5 +31,12 @@
     "First run downloads layout and table models locally",
     "Scanned image-heavy PDFs take longer on CPU-only hardware"
   ],
-  "last_verified": "2026-11-26"
+  "last_verified": "2026-11-26",
+  "vram_note": "Docling requires 8GB RAM on CPU",
+  "setup_checklist": [
+    "Verify at least 8GB system RAM is free (0GB VRAM CPU-only mode) before starting Docling.",
+    "Test Docling on a short sample file first to verify local latency, batch size, and output format (Markdown, JSON, SRT, or WAV).",
+    "Test a prompt or task with network access restricted to confirm Docling runs offline with zero external data leakage.",
+    "Benchmark Docling against Adobe Acrobat OCR on latency, output quality, and monthly cost savings for your exact workload."
+  ]
 }

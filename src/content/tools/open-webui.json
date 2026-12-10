@@ -35,5 +35,11 @@
     "Needs a separate model server such as Ollama for local models",
     "Recent versions use a custom license with a branding clause, so check it before white-labelling"
   ],
-  "last_verified": "2026-12-06"
+  "last_verified": "2026-12-06",
+  "setup_checklist": [
+    "Verify at least 4GB system RAM is free (0GB VRAM CPU-only mode) before starting Open WebUI.",
+    "Select quantized weights (such as Q4_K_M / Q5_K_M GGUF or 4-bit EXL2/AWQ) that fit inside available memory while keeping context length realistic (4K–16K tokens).",
+    "Test a prompt or task with network access restricted to confirm Open WebUI runs offline with zero external data leakage.",
+    "Benchmark Open WebUI against ChatGPT, Claude on latency, output quality, and monthly cost savings for your exact workload."
+  ]
 }

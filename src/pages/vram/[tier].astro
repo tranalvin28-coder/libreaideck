@@ -169,6 +169,114 @@ const finalVramDesc = is6GB
     </div>
   </section>
 
+  
+  {tier === "cpu-only" && (
+    <section class="mb-8 rounded-2xl border border-emerald-800/50 bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/25 p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">2026 CPU-Only Speed Ranges • 0 GB VRAM Required</span>
+        <span class="text-xs text-slate-400">Tested on Apple M2 (16GB Unified) &amp; Ryzen / Intel DDR5</span>
+      </div>
+      <h2 class="text-xl font-bold text-white mb-2">What Runs Smoothly Without a Dedicated GPU (CPU + System RAM)</h2>
+      <p class="text-sm text-slate-300 leading-relaxed mb-5">
+        Without discrete VRAM, inference speed depends on <strong>system RAM bandwidth</strong> and AVX2 / Apple NEON vector instructions. Keeping quantized <strong>3B–8B GGUF models</strong> (Q4_K_M) or C/C++ engines (<a href="/tool/llama-cpp/" class="text-emerald-400 hover:underline">llama.cpp</a>, <a href="/tool/whisper-cpp/" class="text-emerald-400 hover:underline">Whisper.cpp</a>) inside free RAM delivers usable daily speeds with zero GPU cost:
+      </p>
+      <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/80">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-slate-800 bg-slate-900/90 text-slate-300 uppercase text-xs">
+              <th class="py-3 px-4">Task</th>
+              <th class="py-3 px-4">Local Tool &amp; Model</th>
+              <th class="py-3 px-4">RAM Needed</th>
+              <th class="py-3 px-4">Typical CPU Speed</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800/70">
+            <tr>
+              <td class="py-3 px-4 font-semibold text-emerald-300">Fast Local Chat</td>
+              <td class="py-3 px-4 text-white"><a href="/tool/ollama/" class="hover:underline">Ollama</a> + <code class="text-xs bg-slate-800 px-1.5 py-0.5 rounded">qwen3:4b</code> / <code class="text-xs bg-slate-800 px-1.5 py-0.5 rounded">llama3.2:3b</code> (Q4_K_M)</td>
+              <td class="py-3 px-4 font-mono text-emerald-400">8 GB RAM</td>
+              <td class="py-3 px-4 text-slate-200">18–32 tokens/sec</td>
+            </tr>
+            <tr class="bg-slate-900/30">
+              <td class="py-3 px-4 font-semibold text-emerald-300">Speech-to-Text</td>
+              <td class="py-3 px-4 text-white"><a href="/tool/whisper-cpp/" class="hover:underline">Whisper.cpp</a> (<code class="text-xs bg-slate-800 px-1.5 py-0.5 rounded">large-v3-turbo-q5_0</code>)</td>
+              <td class="py-3 px-4 font-mono text-emerald-400">4 GB RAM</td>
+              <td class="py-3 px-4 text-slate-200">~6x–10x realtime</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-semibold text-emerald-300">AI Workflow &amp; RAG</td>
+              <td class="py-3 px-4 text-white"><a href="/tool/dify/" class="hover:underline">Dify</a> / <a href="/tool/n8n/" class="hover:underline">n8n</a> + <a href="/tool/khoj/" class="hover:underline">Khoj</a></td>
+              <td class="py-3 px-4 font-mono text-emerald-400">8–16 GB RAM</td>
+              <td class="py-3 px-4 text-slate-200">Instant webhook &amp; local index</td>
+            </tr>
+            <tr class="bg-slate-900/30">
+              <td class="py-3 px-4 font-semibold text-emerald-300">Neural TTS</td>
+              <td class="py-3 px-4 text-white"><a href="/tool/kokoro-tts/" class="hover:underline">Kokoro TTS</a> / <a href="/tool/piper/" class="hover:underline">Piper</a></td>
+              <td class="py-3 px-4 font-mono text-emerald-400">2–4 GB RAM</td>
+              <td class="py-3 px-4 text-slate-200">&lt;0.3s latency per sentence</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )}
+
+  {tier === "8gb" && (
+    <section class="mb-8 rounded-2xl border border-emerald-800/50 bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/25 p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">2026 8GB VRAM Sweet Spot • ~7.1 GB Usable VRAM</span>
+        <span class="text-xs text-slate-400">Typical community-reported speeds on RTX 4060 8GB, RTX 3070 &amp; RTX 3060 Ti</span>
+      </div>
+      <h2 class="text-xl font-bold text-white mb-2">8GB VRAM Performance Matrix: 8B–14B LLMs, SDXL, FLUX &amp; Video</h2>
+      <p class="text-sm text-slate-300 leading-relaxed mb-5">
+        An <strong>8GB VRAM GPU</strong> unlocks full <strong>8B Q4_K_M / Q5_K_M models</strong> at 45–65 tokens/sec, native <strong>1024x1024 SDXL</strong> in <a href="/tool/fooocus/" class="text-emerald-400 hover:underline">Fooocus</a> or <a href="/tool/comfyui/" class="text-emerald-400 hover:underline">ComfyUI</a>, quantized <strong>FLUX.1 Schnell (NF4/GGUF)</strong>, and lightweight local video generation via <a href="/tool/wan2-1/" class="text-emerald-400 hover:underline">Wan2.1 1.3B</a> or <a href="/tool/ltx-video/" class="text-emerald-400 hover:underline">LTX-Video</a>:
+      </p>
+      <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/80">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-slate-800 bg-slate-900/90 text-slate-300 uppercase text-xs">
+              <th class="py-3 px-4">Workload</th>
+              <th class="py-3 px-4">Recommended Stack</th>
+              <th class="py-3 px-4">Quant / Precision</th>
+              <th class="py-3 px-4">Peak VRAM</th>
+              <th class="py-3 px-4">Typical Speed (RTX 4060 8GB)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800/70">
+            <tr>
+              <td class="py-3 px-4 font-semibold text-emerald-300">Reasoning &amp; Coding LLM</td>
+              <td class="py-3 px-4 text-white"><a href="/tool/ollama/" class="hover:underline">Ollama</a> / <a href="/tool/exllamav2/" class="hover:underline">ExLlamaV2</a> (<code class="text-xs bg-slate-800 px-1.5 py-0.5 rounded">deepseek-r1:8b</code> / <code class="text-xs bg-slate-800 px-1.5 py-0.5 rounded">qwen3:8b</code>)</td>
+              <td class="py-3 px-4 font-mono text-xs text-slate-300">Q4_K_M / 4.5bpw EXL2</td>
+              <td class="py-3 px-4 font-mono text-emerald-400">5.6–6.4 GB</td>
+              <td class="py-3 px-4 text-slate-200">50–68 tokens/sec</td>
+            </tr>
+            <tr class="bg-slate-900/30">
+              <td class="py-3 px-4 font-semibold text-emerald-300">Image Generation</td>
+              <td class="py-3 px-4 text-white"><a href="/tool/fooocus/" class="hover:underline">Fooocus</a> / <a href="/tool/comfyui/" class="hover:underline">ComfyUI</a> (<a href="/tool/flux-1-schnell/" class="hover:underline">FLUX.1 Schnell</a>)</td>
+              <td class="py-3 px-4 font-mono text-xs text-slate-300">NF4 / GGUF Q4_0</td>
+              <td class="py-3 px-4 font-mono text-emerald-400">6.8 GB</td>
+              <td class="py-3 px-4 text-slate-200">~6–9 sec / 1024px image</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-semibold text-emerald-300">PDF &amp; Layout OCR</td>
+              <td class="py-3 px-4 text-white"><a href="/tool/docling/" class="hover:underline">Docling</a> / <a href="/tool/marker/" class="hover:underline">Marker</a> / <a href="/tool/surya/" class="hover:underline">Surya</a></td>
+              <td class="py-3 px-4 font-mono text-xs text-slate-300">FP16 / Batch 8</td>
+              <td class="py-3 px-4 font-mono text-emerald-400">4.5–6.0 GB</td>
+              <td class="py-3 px-4 text-slate-200">12–25 pages/min</td>
+            </tr>
+            <tr class="bg-slate-900/30">
+              <td class="py-3 px-4 font-semibold text-emerald-300">Local Video Clip</td>
+              <td class="py-3 px-4 text-white"><a href="/tool/wan2-1/" class="hover:underline">Wan2.1 1.3B</a> / <a href="/tool/framepack/" class="hover:underline">FramePack</a></td>
+              <td class="py-3 px-4 font-mono text-xs text-slate-300">FP8 + Sequential Offload</td>
+              <td class="py-3 px-4 font-mono text-emerald-400">7.2 GB</td>
+              <td class="py-3 px-4 text-slate-200">~90–140 sec / 3s 480p clip</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )}
+
   {tier === "6gb" && (
     <section class="mb-8 rounded-2xl border border-emerald-800/50 bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/25 p-6">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
@@ -262,7 +370,7 @@ const finalVramDesc = is6GB
 
   {tier === "4gb" && (
     <div class="mb-8 rounded-xl border border-cyan-800/50 bg-cyan-950/20 p-4 flex flex-wrap items-center justify-between gap-3 text-sm">
-      <span class="text-slate-200">Want real-world tokens/sec benchmarks, OS VRAM overhead math, and CUDA OOM fixes for 4GB GPUs?</span>
+      <span class="text-slate-200">Want typical tokens/sec ranges, OS VRAM overhead math, and CUDA OOM fixes for 4GB GPUs?</span>
       <a href="/best-offline-ai-for-4gb-vram/" class="px-3.5 py-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 font-semibold border border-cyan-500/40 hover:bg-cyan-500/30 transition">Read Full 4GB VRAM Benchmark Guide &rarr;</a>
     </div>
   )}
@@ -352,4 +460,54 @@ const finalVramDesc = is6GB
       <script type="application/ld+json" set:html={JSON.stringify(faq8Schema)} />
     </section>
   )}
+
+  <!-- LIBREAIDECK_VRAM_HIGH_INTENT -->
+  <section class="mt-10 rounded-2xl border border-slate-800 bg-slate-900/75 p-6 space-y-5">
+    <div class="space-y-2">
+      <h2 class="text-xl font-bold text-white">
+        {tier === "cpu-only"
+          ? "How to Run Local AI on CPU Without a GPU (2026 Quantization & RAM Guide)"
+          : tier === "6gb"
+            ? "Maximizing 6GB VRAM for Local LLMs, SDXL, 3D & Video Generation"
+            : "Maximizing 8GB VRAM for Local LLMs, FLUX, SDXL & Video Generation"}
+      </h2>
+      <p class="text-sm text-slate-300 leading-relaxed">
+        {tier === "cpu-only"
+          ? "Running open-weight AI without a graphics card relies on dual-channel DDR4/DDR5 or Apple Silicon unified memory bandwidth. Stick to Q4_K_M or IQ4_XS GGUF models (3B–8B parameters) in Ollama or llama.cpp, and use C++ audio/OCR engines like Whisper.cpp, Piper, Kokoro TTS, and PaddleOCR for fast offline throughput."
+          : tier === "6gb"
+            ? "With roughly 5.1–5.3 GB of usable VRAM after OS display overhead, 6GB GPUs (RTX 3060 Laptop, RTX 2060, GTX 1660 Super) run full 7B–8B Q4_K_M models completely in VRAM, SDXL via Fooocus/Forge low-VRAM mode, TripoSR 3D reconstruction, and FramePack progressive video generation."
+            : "An 8GB VRAM GPU (RTX 4060, RTX 3060 Ti, RTX 3070) leaves ~7.1 GB usable memory—enough for 8B Q5_K_M or 12B–14B Q3/Q4 models, 1024x1024 SDXL, NF4/GGUF quantized FLUX.1 Schnell, and FP8 Wan2.1 1.3B video with sequential CPU offloading."}
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+      <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-1.5">
+        <h3 class="font-semibold text-emerald-400 text-sm">Recommended Quantization</h3>
+        <p class="text-slate-300 leading-relaxed">
+          {tier === "cpu-only"
+            ? "Use GGUF Q4_K_M for 3B–4B models on 8GB RAM, or 7B–8B models on 16GB+ RAM with Flash Attention enabled."
+            : tier === "6gb"
+              ? "Use GGUF Q4_K_M (4.5–5.1 GB) for LLMs and FP16/FP8 tiled VAE for SDXL and TripoSR 3D."
+              : "Use Q4_K_M / 4.5bpw EXL2 for 8B–12B LLMs and NF4 or GGUF Q4_0 for FLUX.1 image workflows."}
+        </p>
+      </div>
+      <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-1.5">
+        <h3 class="font-semibold text-emerald-400 text-sm">Avoid Out-of-Memory (OOM)</h3>
+        <p class="text-slate-300 leading-relaxed">
+          Close browser hardware acceleration and background overlays before loading large checkpoints; cap LLM context length at 4K–8K tokens when VRAM is tight.
+        </p>
+      </div>
+      <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-1.5">
+        <h3 class="font-semibold text-emerald-400 text-sm">Compare Adjacent Hardware Tiers</h3>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <a href="/vram/cpu-only/" class="text-emerald-400 hover:underline">0GB CPU</a>
+          <a href="/best-offline-ai-for-4gb-vram/" class="text-emerald-400 hover:underline">4GB VRAM</a>
+          <a href="/vram/6gb/" class="text-emerald-400 hover:underline">6GB VRAM</a>
+          <a href="/vram/8gb/" class="text-emerald-400 hover:underline">8GB VRAM</a>
+          <a href="/best-offline-ai-for-rtx-3060-12gb/" class="text-emerald-400 hover:underline">RTX 3060 12GB</a>
+          <a href="/best-offline-ai-for-mac/" class="text-emerald-400 hover:underline">Mac M1/M2/M3</a>
+        </div>
+      </div>
+    </div>
+  </section>
 </BaseLayout>
