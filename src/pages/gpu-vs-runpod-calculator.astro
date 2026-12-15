@@ -1,0 +1,468 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const title = "Buy GPU vs Rent RunPod Calculator: Break-Even Cost (2026)";
+const description = "Calculate the exact break-even point between buying an RTX 3060, 4060 Ti, 3090, 4090, or 5090 vs renting cloud GPUs on RunPod, including power and storage.";
+const canonical = "https://libreaideck.com/gpu-vs-runpod-calculator/";
+
+const appSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Local GPU vs RunPod Cloud Break-Even Calculator",
+  "applicationCategory": "UtilityApplication",
+  "operatingSystem": "Web",
+  "url": canonical,
+  "description": description,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+};
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How many hours per week make buying a GPU cheaper than RunPod?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "For an RTX 4090 ($1,850) compared against a ~$0.44/hr cloud rate plus electricity, buying typically breaks even in under 18 months once you run heavy AI workloads more than 25–30 hours per week. Below 10 hours per week, renting on RunPod stays cheaper for over 3 years."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does RunPod charge when your GPU pod is stopped?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Stopped pods do not incur GPU compute charges, but you still pay storage fees for container disks or persistent Network Volumes (roughly $0.07/GB per month). Storing 100 GB of GGUF weights and ComfyUI checkpoints adds about $7/month even at zero compute hours."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Should you factor in electricity and PSU upgrades when buying a local GPU?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. An RTX 3090 or 4090 draws 350W–450W under full LLM or Wan 2.2 load (450W–550W whole-system draw). At $0.16/kWh and 30 hours per week, electricity adds roughly $10–$12/month, and older PCs may need a $120–$160 850W/1000W ATX 3.0 power supply."
+      }
+    }
+  ]
+};
+
+const presets = [
+  { id: "rtx-3060-12gb", name: "RTX 3060 12GB", vram: "12GB", buyUsd: 290, tdpW: 170, cloudUsdHr: 0.22, cloudLabel: "RTX A4000 / 3090", amazonQ: "RTX+3060+12GB+GPU" },
+  { id: "rtx-4060-ti-16gb", name: "RTX 4060 Ti 16GB", vram: "16GB", buyUsd: 450, tdpW: 165, cloudUsdHr: 0.28, cloudLabel: "RTX 4000 Ada / L4", amazonQ: "RTX+4060+Ti+16GB" },
+  { id: "rtx-5060-ti-16gb", name: "RTX 5060 Ti 16GB", vram: "16GB", buyUsd: 490, tdpW: 180, cloudUsdHr: 0.34, cloudLabel: "RTX 4000 Ada / L4", amazonQ: "RTX+5060+Ti+16GB" },
+  { id: "rtx-3090-24gb", name: "RTX 3090 24GB (Used)", vram: "24GB", buyUsd: 780, tdpW: 350, cloudUsdHr: 0.26, cloudLabel: "RunPod RTX 3090", amazonQ: "RTX+3090+24GB+GPU" },
+  { id: "rtx-4090-24gb", name: "RTX 4090 24GB", vram: "24GB", buyUsd: 1850, tdpW: 450, cloudUsdHr: 0.44, cloudLabel: "RunPod RTX 4090", amazonQ: "RTX+4090+24GB+GPU" },
+  { id: "rtx-5090-32gb", name: "RTX 5090 32GB", vram: "32GB", buyUsd: 2450, tdpW: 575, cloudUsdHr: 0.89, cloudLabel: "RunPod RTX 5090 / A100", amazonQ: "RTX+5090+32GB+GPU" }
+];
+---
+
+<BaseLayout title={title} description={description} canonical={canonical}>
+  <script type="application/ld+json" set:html={JSON.stringify(appSchema)} />
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+
+  <main class="max-w-5xl mx-auto px-4 py-10 text-slate-200 space-y-10">
+    <nav class="text-xs text-slate-400">
+      <a href="/" class="hover:text-white">Home</a>
+      <span class="mx-1.5">/</span>
+      <span class="text-slate-200">GPU vs RunPod Calculator</span>
+    </nav>
+
+    <header class="space-y-3">
+      <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+        <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">2026 Break-Even Math</span>
+        <span class="px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300">Includes Electricity &amp; Cloud Storage</span>
+      </div>
+      <h1 class="text-3xl md:text-4xl font-extrabold text-white tracking-tight">
+        Buy Local GPU vs. Rent on RunPod: Break-Even Calculator
+      </h1>
+      <p class="text-slate-300 text-base max-w-3xl leading-relaxed">
+        Compare the real 12-, 24-, and 36-month total cost of owning an NVIDIA GPU (card price + wall power draw) against renting on-demand cloud GPUs on RunPod (hourly compute + persistent model storage).
+      </p>
+    </header>
+
+    <section class="rounded-2xl border border-slate-800 bg-slate-900/90 p-5 md:p-6 shadow-xl space-y-6">
+      <div class="space-y-2">
+        <div class="text-xs uppercase tracking-wider text-emerald-300 font-bold">1. Pick a GPU Baseline (Click to Load Real Specs)</div>
+        <div id="gpu-presets" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+          {presets.map((g, idx) => (
+            <button
+              type="button"
+              data-id={g.id}
+              data-name={g.name}
+              data-buy={g.buyUsd}
+              data-tdp={g.tdpW}
+              data-cloud={g.cloudUsdHr}
+              data-cloudlabel={g.cloudLabel}
+              data-amazon={g.amazonQ}
+              class={`gpu-preset-btn text-left rounded-xl border p-2.5 transition cursor-pointer ${idx === 4 ? "border-emerald-400 bg-emerald-950/30 text-white" : "border-slate-800 bg-slate-950/70 text-slate-300 hover:border-slate-600"}`}
+            >
+              <div class="text-xs font-bold leading-tight">{g.name}</div>
+              <div class="text-[11px] font-mono text-slate-400 mt-1">${g.buyUsd} · {g.vram}</div>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2 border-t border-slate-800/80">
+        <div class="space-y-4">
+          <div class="text-xs uppercase tracking-wider text-sky-300 font-bold">2. Adjust Your Workload &amp; Costs</div>
+
+          <label class="block space-y-1.5">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-300 font-medium">Active AI / GPU Load Hours per Week</span>
+              <span id="out-hours-wk" class="font-mono font-bold text-emerald-300">20 hrs/wk</span>
+            </div>
+            <input id="in-hours" type="range" min="1" max="100" step="1" value="20" class="w-full accent-emerald-400 cursor-pointer" />
+            <div class="flex justify-between text-[11px] text-slate-500 font-mono">
+              <span>1 hr (casual)</span>
+              <span>20 hrs (daily dev)</span>
+              <span>60+ hrs (batch/train)</span>
+            </div>
+          </label>
+
+          <div class="grid grid-cols-2 gap-3">
+            <label class="block">
+              <span class="block text-[11px] text-slate-400 mb-1">GPU Purchase Price (USD)</span>
+              <input id="in-buy" type="number" min="100" max="15000" step="10" value="1850" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm font-mono text-white" />
+            </label>
+            <label class="block">
+              <span class="block text-[11px] text-slate-400 mb-1">RunPod Rate ($ / Hour)</span>
+              <input id="in-cloud" type="number" min="0.05" max="10" step="0.01" value="0.44" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm font-mono text-white" />
+            </label>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <label class="block">
+              <span class="block text-[11px] text-slate-400 mb-1">GPU Load (Watts)</span>
+              <input id="in-tdp" type="number" min="50" max="1200" step="10" value="450" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-sm font-mono text-white" />
+            </label>
+            <label class="block">
+              <span class="block text-[11px] text-slate-400 mb-1">Power ($/kWh)</span>
+              <input id="in-kwh" type="number" min="0.01" max="1.00" step="0.01" value="0.16" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-sm font-mono text-white" />
+            </label>
+            <label class="block">
+              <span class="block text-[11px] text-slate-400 mb-1">Cloud Disk (GB)</span>
+              <input id="in-storage" type="number" min="0" max="2000" step="20" value="100" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-sm font-mono text-white" />
+            </label>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            Assumes +80W host CPU/RAM draw during GPU load and $0.07/GB/mo for persistent RunPod Network Volumes so your GGUF/ComfyUI weights do not need re-downloading each session.
+          </p>
+        </div>
+
+        <div class="rounded-xl border border-slate-800 bg-slate-950/90 p-5 flex flex-col justify-between space-y-5">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Break-Even Result</span>
+              <span id="verdict-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">Renting Wins Short-Term</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="rounded-lg border border-slate-800 bg-slate-900/70 p-3">
+                <div class="text-[11px] text-slate-400">Break-Even Time</div>
+                <div id="out-breakeven-mo" class="text-2xl font-extrabold text-white font-mono mt-0.5">47.1 mo</div>
+                <div id="out-breakeven-hrs" class="text-[11px] text-slate-400 font-mono">~4,082 active hrs</div>
+              </div>
+              <div class="rounded-lg border border-slate-800 bg-slate-900/70 p-3">
+                <div class="text-[11px] text-slate-400">Monthly Running Cost</div>
+                <div id="out-monthly-cloud" class="text-lg font-bold text-indigo-300 font-mono mt-0.5">$45.13/mo cloud</div>
+                <div id="out-monthly-local" class="text-[11px] text-emerald-300 font-mono">$7.35/mo power</div>
+              </div>
+            </div>
+
+            <p id="verdict-text" class="text-xs text-slate-300 leading-relaxed"></p>
+
+            <div class="space-y-2.5 pt-2">
+              <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Cumulative Cost Over Time (Local vs. RunPod)</div>
+              <div id="cost-bars" class="space-y-2 text-xs font-mono"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-800">
+            <a id="cta-amazon" href="https://www.amazon.com/s?k=RTX+4090+24GB+GPU&tag=libreaideck-20" target="_blank" rel="nofollow sponsored noopener" class="block text-center px-3.5 py-2.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
+              Check RTX 4090 on Amazon →
+            </a>
+            <a id="cta-runpod" href="https://runpod.io?ref=xhjwok0s" target="_blank" rel="nofollow sponsored noopener" class="block text-center px-3.5 py-2.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition">
+              Rent on RunPod ($0.44/hr) →
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">2026 Quick Break-Even Reference Table (Local GPU vs. RunPod)</h2>
+      <p class="text-sm text-slate-300 leading-relaxed">
+        The table below compares street GPU prices (with $0.16/kWh electricity + 80W host overhead) against typical RunPod Community/Secure hourly pricing plus 100 GB of persistent volume storage ($7/mo).
+      </p>
+      <div class="overflow-x-auto rounded-xl border border-slate-800">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead class="bg-slate-900 text-slate-300 border-b border-slate-800">
+            <tr>
+              <th class="px-4 py-3 font-semibold">GPU Model</th>
+              <th class="px-4 py-3 font-semibold">Est. Price</th>
+              <th class="px-4 py-3 font-semibold">RunPod Rate</th>
+              <th class="px-4 py-3 font-semibold">5 hrs/wk</th>
+              <th class="px-4 py-3 font-semibold">15 hrs/wk</th>
+              <th class="px-4 py-3 font-semibold">40 hrs/wk</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800/80 bg-slate-950/60 font-mono text-xs">
+            <tr>
+              <td class="px-4 py-3 font-sans font-semibold text-white">RTX 3060 12GB</td>
+              <td class="px-4 py-3">$290</td>
+              <td class="px-4 py-3">$0.22/hr</td>
+              <td class="px-4 py-3 text-emerald-300">26.6 mo</td>
+              <td class="px-4 py-3 text-emerald-300">15.5 mo</td>
+              <td class="px-4 py-3 text-emerald-400 font-bold">7.6 mo</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-sans font-semibold text-white">RTX 4060 Ti 16GB</td>
+              <td class="px-4 py-3">$450</td>
+              <td class="px-4 py-3">$0.28/hr</td>
+              <td class="px-4 py-3 text-amber-300">36.9 mo</td>
+              <td class="px-4 py-3 text-emerald-300">20.1 mo</td>
+              <td class="px-4 py-3 text-emerald-400 font-bold">9.3 mo</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-sans font-semibold text-white">RTX 5060 Ti 16GB</td>
+              <td class="px-4 py-3">$490</td>
+              <td class="px-4 py-3">$0.34/hr</td>
+              <td class="px-4 py-3 text-amber-300">36.4 mo</td>
+              <td class="px-4 py-3 text-emerald-300">18.6 mo</td>
+              <td class="px-4 py-3 text-emerald-400 font-bold">8.3 mo</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-sans font-semibold text-white">RTX 3090 24GB (Used)</td>
+              <td class="px-4 py-3">$780</td>
+              <td class="px-4 py-3">$0.26/hr</td>
+              <td class="px-4 py-3 text-indigo-300">70.1 mo</td>
+              <td class="px-4 py-3 text-amber-300">40.1 mo</td>
+              <td class="px-4 py-3 text-emerald-300">19.4 mo</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-sans font-semibold text-white">RTX 4090 24GB</td>
+              <td class="px-4 py-3">$1,850</td>
+              <td class="px-4 py-3">$0.44/hr</td>
+              <td class="px-4 py-3 text-indigo-300">125+ mo</td>
+              <td class="px-4 py-3 text-indigo-300">61.3 mo</td>
+              <td class="px-4 py-3 text-amber-300">27.0 mo</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-sans font-semibold text-white">RTX 5090 32GB</td>
+              <td class="px-4 py-3">$2,450</td>
+              <td class="px-4 py-3">$0.89/hr</td>
+              <td class="px-4 py-3 text-indigo-300">102+ mo</td>
+              <td class="px-4 py-3 text-amber-300">42.1 mo</td>
+              <td class="px-4 py-3 text-emerald-300">17.2 mo</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <article class="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 space-y-3">
+        <h2 class="text-lg font-bold text-white">When Buying a Local GPU Makes More Sense</h2>
+        <ul class="space-y-2 text-sm text-slate-300 list-disc pl-5">
+          <li><strong>Daily coding or chat agents (15+ hrs/week):</strong> Local Ollama, LM Studio, or OpenCode sessions stay instant with zero pod spin-up wait.</li>
+          <li><strong>Strict privacy or client NDAs:</strong> Medical records, tax PDFs, and proprietary codebases stay 100% offline on your NVMe drive.</li>
+          <li><strong>Mid-range sweet spot ($290–$500):</strong> An RTX 3060 12GB or RTX 4060 Ti 16GB pays itself off in 8–15 months and still holds strong resale value.</li>
+        </ul>
+      </article>
+
+      <article class="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 space-y-3">
+        <h2 class="text-lg font-bold text-white">When Renting on RunPod Beats Owning Hardware</h2>
+        <ul class="space-y-2 text-sm text-slate-300 list-disc pl-5">
+          <li><strong>Bursty AI video &amp; 3D batches:</strong> Running Wan 2.2 14B, Hunyuan3D-2, or LoRA fine-tuning for 4–8 hours on weekends costs under $15/month on RunPod versus $1,850 upfront.</li>
+          <li><strong>High-VRAM needs (48GB–80GB):</strong> Renting an A100 80GB or H100 for 10 hours costs less than a single 850W power supply upgrade.</li>
+          <li><strong>Laptop / MacBook Air 8GB users:</strong> Keep your lightweight machine quiet and offload heavy CUDA ComfyUI graphs to a remote pod on demand.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 space-y-4">
+      <h2 class="text-xl font-bold text-white">4 Hidden Costs People Forget in GPU vs. Cloud Math</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-300">
+        <div>
+          <h3 class="font-semibold text-white mb-1">1. Power Supply &amp; Case Upgrades</h3>
+          <p class="text-slate-400">Stepping up from an 8GB card to a used RTX 3090 (350W) or RTX 4090 (450W) often requires a $120–$160 850W/1000W PSU plus adequate airflow.</p>
+        </div>
+        <div>
+          <h3 class="font-semibold text-white mb-1">2. Persistent Cloud Storage Fees</h3>
+          <p class="text-slate-400">Cloud compute stops billing when you shut down a pod, but keeping 100–200 GB of checkpoints on a Network Volume still costs ~$7–$14/month.</p>
+        </div>
+        <div>
+          <h3 class="font-semibold text-white mb-1">3. GPU Resale Value</h3>
+          <p class="text-slate-400">Unlike cloud rental fees (which are 100% sunk), a 16GB–24GB NVIDIA card typically retains 45%–60% of its street price after 24 months.</p>
+        </div>
+        <div>
+          <h3 class="font-semibold text-white mb-1">4. Idle &amp; Cold-Start Overhead</h3>
+          <p class="text-slate-400">Forgetting to terminate a $0.44/hr cloud pod overnight wastes ~$4.50 per mistake; conversely, local GPUs draw 15W–30W while idle.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 space-y-4">
+      <h2 class="text-xl font-bold text-white">Frequently Asked Questions</h2>
+      <div class="space-y-3">
+        <div class="border-b border-slate-800 pb-3">
+          <h3 class="text-sm font-semibold text-slate-100">How many hours per week make buying a GPU cheaper than RunPod?</h3>
+          <p class="text-sm text-slate-400 mt-1">For an RTX 4090 ($1,850) vs. ~$0.44/hr cloud rental, buying breaks even in under 18 months once you sustain 25–30+ active AI hours per week. For budget 12GB–16GB cards ($290–$490), break-even drops to 8–15 months at 15–40 hours/week.</p>
+        </div>
+        <div class="border-b border-slate-800 pb-3">
+          <h3 class="text-sm font-semibold text-slate-100">Does RunPod charge when my GPU pod is stopped?</h3>
+          <p class="text-sm text-slate-400 mt-1">No GPU compute fee is billed while stopped, but container disk and Network Volume storage (~$0.07/GB/month) continue to bill until deleted.</p>
+        </div>
+        <div>
+          <h3 class="text-sm font-semibold text-slate-100">Which VRAM tier gives the fastest payback for Local AI?</h3>
+          <p class="text-sm text-slate-400 mt-1">In 2026, a $290 RTX 3060 12GB or $450 RTX 4060 Ti 16GB offers the shortest break-even window because both handle 8B–14B Q4_K_M LLMs and FLUX.1/ComfyUI without needing a new PSU.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 flex flex-wrap items-center justify-between gap-3">
+      <div class="text-xs sm:text-sm text-slate-300">
+        <strong class="text-white">Next step:</strong> Check exact model VRAM fit or compare two GPUs side by side.
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs font-semibold">
+        <a href="/vram-calculator/" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white border border-slate-700">VRAM Calculator</a>
+        <a href="/hardware/rtx-3060-12gb-vs-rtx-4060-8gb/" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white border border-slate-700">RTX 3060 vs 4060</a>
+        <a href="/hardware/rtx-4060-ti-16gb-vs-rtx-4070-12gb/" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white border border-slate-700">4060 Ti 16GB vs 4070</a>
+        <a href="/local-ai-pc-builder/" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white border border-slate-700">Local AI PC Builder</a>
+      </div>
+    </section>
+  </main>
+
+  <script is:inline>
+    (function () {
+      const inHours = document.getElementById("in-hours");
+      const inBuy = document.getElementById("in-buy");
+      const inCloud = document.getElementById("in-cloud");
+      const inTdp = document.getElementById("in-tdp");
+      const inKwh = document.getElementById("in-kwh");
+      const inStorage = document.getElementById("in-storage");
+
+      const outHoursWk = document.getElementById("out-hours-wk");
+      const outBeMo = document.getElementById("out-breakeven-mo");
+      const outBeHrs = document.getElementById("out-breakeven-hrs");
+      const outMoCloud = document.getElementById("out-monthly-cloud");
+      const outMoLocal = document.getElementById("out-monthly-local");
+      const verdictPill = document.getElementById("verdict-pill");
+      const verdictText = document.getElementById("verdict-text");
+      const costBars = document.getElementById("cost-bars");
+      const ctaAmazon = document.getElementById("cta-amazon");
+      const ctaRunpod = document.getElementById("cta-runpod");
+
+      let activeGpuName = "RTX 4090 24GB";
+      let activeAmazonQ = "RTX+4090+24GB+GPU";
+
+      function fmtUsd(n) {
+        return "$" + Math.round(n).toLocaleString("en-US");
+      }
+
+      function recalc() {
+        const hrsWk = Math.max(1, parseFloat(inHours.value) || 1);
+        const buyPrice = Math.max(50, parseFloat(inBuy.value) || 0);
+        const cloudHr = Math.max(0.01, parseFloat(inCloud.value) || 0.01);
+        const tdpW = Math.max(30, parseFloat(inTdp.value) || 150);
+        const kwhRate = Math.max(0.01, parseFloat(inKwh.value) || 0.16);
+        const storageGb = Math.max(0, parseFloat(inStorage.value) || 0);
+
+        const hrsMo = hrsWk * 4.333;
+        const sysKw = (tdpW + 80) / 1000;
+        const localPowerHr = sysKw * kwhRate;
+        const localPowerMo = localPowerHr * hrsMo;
+
+        const cloudStorageMo = storageGb * 0.07;
+        const cloudTotalMo = cloudHr * hrsMo + cloudStorageMo;
+        const netSavingsMo = cloudTotalMo - localPowerMo;
+
+        outHoursWk.textContent = hrsWk + " hrs/wk (" + Math.round(hrsMo) + " hrs/mo)";
+        outMoCloud.textContent = "$" + cloudTotalMo.toFixed(2) + "/mo cloud";
+        outMoLocal.textContent = "$" + localPowerMo.toFixed(2) + "/mo power";
+
+        ctaAmazon.href = "https://www.amazon.com/s?k=" + activeAmazonQ + "&tag=libreaideck-20";
+        ctaAmazon.textContent = "Check " + activeGpuName.replace(" (Used)", "") + " on Amazon →";
+        ctaRunpod.textContent = "Rent on RunPod ($" + cloudHr.toFixed(2) + "/hr) →";
+
+        if (netSavingsMo <= 0) {
+          outBeMo.textContent = "Never";
+          outBeHrs.textContent = "Power cost exceeds cloud rate";
+          verdictPill.textContent = "Rent on RunPod";
+          verdictPill.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/40";
+          verdictText.textContent = "At your electricity rate and cloud hourly price, renting on RunPod is cheaper every single month with zero upfront hardware spend.";
+        } else {
+          const beMonths = buyPrice / netSavingsMo;
+          const beHours = beMonths * hrsMo;
+          outBeMo.textContent = beMonths > 120 ? "120+ mo" : beMonths.toFixed(1) + " mo";
+          outBeHrs.textContent = "~" + Math.round(beHours).toLocaleString("en-US") + " active hrs";
+
+          if (beMonths <= 14) {
+            verdictPill.textContent = "Buying Local Wins";
+            verdictPill.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+            verdictText.textContent = "At " + hrsWk + " hrs/week, buying the " + activeGpuName + " pays itself off in " + beMonths.toFixed(1) + " months and saves " + fmtUsd(cloudTotalMo * 24 - (buyPrice + localPowerMo * 24)) + " over 2 years.";
+          } else if (beMonths <= 26) {
+            verdictPill.textContent = "Close Call (1.5–2 Yr)";
+            verdictPill.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40";
+            verdictText.textContent = "Break-even takes " + beMonths.toFixed(1) + " months. Buy locally if you want zero privacy/upload limits and GPU resale value; rent on RunPod if your workload is temporary.";
+          } else {
+            verdictPill.textContent = "RunPod Wins Clearly";
+            verdictPill.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/40";
+            verdictText.textContent = "At " + hrsWk + " hrs/week, owning takes " + beMonths.toFixed(1) + " months to break even. Renting on RunPod saves " + fmtUsd((buyPrice + localPowerMo * 24) - cloudTotalMo * 24) + " over the next 24 months.";
+          }
+        }
+
+        const horizons = [6, 12, 24, 36];
+        const maxCost = Math.max(
+          ...horizons.map((m) => Math.max(buyPrice + localPowerMo * m, cloudTotalMo * m)),
+          100
+        );
+
+        costBars.innerHTML = horizons
+          .map((m) => {
+            const loc = buyPrice + localPowerMo * m;
+            const cld = cloudTotalMo * m;
+            const locPct = Math.max(6, Math.round((loc / maxCost) * 100));
+            const cldPct = Math.max(6, Math.round((cld / maxCost) * 100));
+            const locWin = loc <= cld;
+            return (
+              '<div class="space-y-1">' +
+                '<div class="flex justify-between text-[11px] text-slate-400">' +
+                  '<span>' + m + ' Months</span>' +
+                  '<span>Local ' + fmtUsd(loc) + ' vs Cloud ' + fmtUsd(cld) + '</span>' +
+                '</div>' +
+                '<div class="grid grid-cols-2 gap-2">' +
+                  '<div class="h-2.5 rounded bg-slate-900 overflow-hidden"><div class="h-full ' + (locWin ? 'bg-emerald-400' : 'bg-slate-600') + '" style="width:' + locPct + '%"></div></div>' +
+                  '<div class="h-2.5 rounded bg-slate-900 overflow-hidden"><div class="h-full ' + (!locWin ? 'bg-indigo-400' : 'bg-slate-600') + '" style="width:' + cldPct + '%"></div></div>' +
+                '</div>' +
+              '</div>'
+            );
+          })
+          .join("");
+      }
+
+      document.querySelectorAll(".gpu-preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".gpu-preset-btn").forEach((b) => {
+            b.className = "gpu-preset-btn text-left rounded-xl border border-slate-800 bg-slate-950/70 text-slate-300 hover:border-slate-600 p-2.5 transition cursor-pointer";
+          });
+          btn.className = "gpu-preset-btn text-left rounded-xl border border-emerald-400 bg-emerald-950/30 text-white p-2.5 transition cursor-pointer";
+          activeGpuName = btn.dataset.name;
+          activeAmazonQ = btn.dataset.amazon;
+          inBuy.value = btn.dataset.buy;
+          inTdp.value = btn.dataset.tdp;
+          inCloud.value = btn.dataset.cloud;
+          recalc();
+        });
+      });
+
+      [inHours, inBuy, inCloud, inTdp, inKwh, inStorage].forEach((el) => {
+        el.addEventListener("input", recalc);
+      });
+
+      recalc();
+    })();
+  </script>
+</BaseLayout>
