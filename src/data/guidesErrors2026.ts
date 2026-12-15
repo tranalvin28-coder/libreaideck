@@ -309,7 +309,7 @@ export const ERROR_GUIDES_2026: GuideEntry[] = [
     slug: "fix-lm-studio-failed-to-load-model",
     title: "Fix LM Studio \"Failed to load model\"",
     metaTitle: "Fix LM Studio \"Failed to Load Model\" Error (2026 Checklist)",
-    metaDesc: "LM Studio says \"Failed to load model\" or \"Error loading model\"? Lower GPU offload and context, update the runtime, and check the model architecture is supported.",
+    metaDesc: "Fix LM Studio Failed to load model errors: lower GPU offload and context length, update the llama.cpp runtime, and verify GGUF compatibility.",
     badge: "Troubleshooting · LM Studio",
     readTime: "4 min read",
     summary: "LM Studio fails to load a model for three main reasons: it does not fit in memory with your current GPU offload and context settings, the runtime is too old for a new model architecture, or the download is broken.",
