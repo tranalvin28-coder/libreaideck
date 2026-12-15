@@ -658,6 +658,26 @@ const workflowProfile = getToolWorkflowProfile({
     </section>
   )}
 
+  {primaryAlt && (
+    <section class="max-w-5xl mx-auto px-4 sm:px-6 pt-8">
+      <div class="rounded-2xl border border-emerald-500/30 bg-emerald-950/15 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="text-xs sm:text-sm text-slate-200">
+          <span class="font-bold text-emerald-300">Replacing {primaryAlt}?</span> Compare all offline open-source options and VRAM tiers side by side.
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs font-semibold">
+          <a href={`/alternatives/${toSlug(primaryAlt)}/`} class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition">
+            All {primaryAlt} Alternatives →
+          </a>
+          {tool.slug === "ollama" && (
+            <a href="/guides/how-much-disk-space-does-ollama-take/" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition">
+              Ollama Disk Space &amp; Model Sizes →
+            </a>
+          )}
+        </div>
+      </div>
+    </section>
+  )}
+
   <section class="max-w-5xl mx-auto px-4 sm:px-6 pb-10">
     <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
