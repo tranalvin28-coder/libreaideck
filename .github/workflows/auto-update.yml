@@ -1,0 +1,75 @@
+name: Auto Update Trending GGUF Radar
+
+on:
+  schedule:
+    # Tu dong chay 10:00 sang gio VN (03:00 UTC) moi Thu 2 va Thu 5
+    - cron: "0 3 * * 1,4"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  radar-build-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: npm ci || npm install
+
+      - name: Fetch Hugging Face Trending GGUF Radar
+        run: python3 scripts/auto_radar_pipeline.py
+
+      - name: Check if radar data changed
+        id: diff
+        run: |
+          if git diff --quiet src/data/trendingRadar.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build Astro static site & clean sitemap
+        if: steps.diff.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        run: npm run build
+
+      - name: QA Gate (Verify sitemap & zero broken build)
+        if: steps.diff.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          python3 - << 'PY'
+          import pathlib, re, sys
+          sm = pathlib.Path("dist/sitemap-0.xml")
+          assert sm.exists(), "Thieu dist/sitemap-0.xml"
+          urls = re.findall(r"<loc>([^<]+)</loc>", sm.read_text(encoding="utf-8"))
+          print(f"Sitemap URLs verified: {len(urls)}")
+          assert len(urls) >= 380, f"So URL bat thuong: {len(urls)}"
+          assert pathlib.Path("dist/vram-calculator/index.html").exists()
+          assert pathlib.Path("dist/vram/8gb/index.html").exists()
+          PY
+
+      - name: Deploy to Cloudflare Workers
+        if: steps.diff.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx wrangler deploy
+
+      - name: Commit updated radar JSON
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/trendingRadar.json
+          git commit -m "chore(radar): auto-update weekly trending GGUF models [skip ci]"
+          git push

@@ -1,0 +1,167 @@
+---
+import fs from "node:fs";
+import path from "node:path";
+
+interface RadarModel {
+  slug: string;
+  repoId: string;
+  publisher: string;
+  displayName: string;
+  trendingScore: number;
+  downloads: number;
+  likes: number;
+  lastModified: string;
+  inCatalog: boolean;
+  totalParamsB: number;
+  activeParamsB: number;
+  isMoE: boolean;
+  architecture: string;
+  contextLength: number;
+  recommendedQuant: string;
+  q4Gib: number;
+  q8Gib: number | null;
+  vramTier: string;
+  vramTierLabel: string;
+  cliCmd: string;
+}
+
+interface Props {
+  maxVramGb?: number;
+  heading?: string;
+  limit?: number;
+}
+
+const {
+  maxVramGb,
+  heading = "Trending Hugging Face GGUF Models (Weekly Radar)",
+  limit = 6,
+} = Astro.props;
+
+let updatedDate = "2026-12-15";
+let allModels: RadarModel[] = [];
+
+try {
+  const radarPath = path.resolve(process.cwd(), "src/data/trendingRadar.json");
+  const raw = JSON.parse(fs.readFileSync(radarPath, "utf-8"));
+  updatedDate = (raw.updatedAt || "2026-12-15").slice(0, 10);
+  allModels = Array.isArray(raw.models) ? raw.models : [];
+} catch {
+  allModels = [];
+}
+
+let displayed: RadarModel[] = [];
+if (typeof maxVramGb === "number" && maxVramGb > 0) {
+  const usable = maxVramGb * 0.92;
+  const fitting = allModels.filter((m) => m.q4Gib + 0.9 <= usable);
+  const others = allModels.filter((m) => m.q4Gib + 0.9 > usable);
+  displayed = [...fitting, ...others].slice(0, limit);
+} else if (maxVramGb === 0) {
+  const cpuFriendly = allModels.filter((m) => m.q4Gib <= 6.5);
+  const others = allModels.filter((m) => m.q4Gib > 6.5);
+  displayed = [...cpuFriendly, ...others].slice(0, limit);
+} else {
+  displayed = allModels.slice(0, limit);
+}
+---
+
+{displayed.length > 0 && (
+  <section class="mb-8 rounded-2xl border border-sky-500/35 bg-slate-900/85 p-5 space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <div class="flex items-center gap-2 text-[11px] font-mono text-sky-300 uppercase tracking-wider">
+          <span>Auto-Synced Radar · Updated {updatedDate}</span>
+        </div>
+        <h2 class="text-lg font-bold text-white mt-0.5">{heading}</h2>
+      </div>
+      <a href="/vram-calculator/" class="text-xs font-semibold text-emerald-300 hover:text-emerald-200 underline">
+        Inspect Any Hugging Face Repo →
+      </a>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs">
+        <thead>
+          <tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
+            <th class="py-2 pr-3">Model (Hugging Face)</th>
+            <th class="py-2 px-3">Size ({`Q4 / Quant`})</th>
+            <th class="py-2 px-3">Target Tier</th>
+            <th class="py-2 pl-3 text-right">Quick Action</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800/80 text-slate-200">
+          {displayed.map((m) => {
+            const fitsTier = typeof maxVramGb === "number"
+              ? (maxVramGb === 0 ? m.q4Gib <= 6.5 : m.q4Gib + 0.9 <= maxVramGb * 0.92)
+              : true;
+            return (
+              <tr class="hover:bg-slate-950/50">
+                <td class="py-2.5 pr-3">
+                  <div class="font-semibold text-white">
+                    {m.inCatalog ? (
+                      <a href={`/vram-requirements/${m.slug}/`} class="hover:text-emerald-300 underline decoration-slate-600">
+                        {m.displayName}
+                      </a>
+                    ) : (
+                      <span>{m.displayName}</span>
+                    )}
+                    {m.isMoE && (
+                      <span class="ml-1.5 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 font-mono text-[10px]">
+                        MoE {m.activeParamsB}B active
+                      </span>
+                    )}
+                  </div>
+                  <div class="text-[11px] font-mono text-slate-400">{m.repoId}</div>
+                </td>
+                <td class="py-2.5 px-3 font-mono">
+                  <span class="text-emerald-300 font-semibold">{m.q4Gib} GiB</span>
+                  <span class="text-slate-400"> ({m.recommendedQuant})</span>
+                </td>
+                <td class="py-2.5 px-3">
+                  <span class={`px-2 py-0.5 rounded font-mono text-[11px] ${
+                    fitsTier
+                      ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
+                      : "bg-indigo-500/15 text-indigo-300 border border-indigo-500/30"
+                  }`}>
+                    {m.vramTierLabel}
+                  </span>
+                </td>
+                <td class="py-2.5 pl-3 text-right whitespace-nowrap space-x-2">
+                  <button
+                    type="button"
+                    class="radar-copy-btn px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-emerald-300 font-mono text-[11px] border border-slate-700 cursor-pointer"
+                    data-cmd={m.cliCmd}
+                  >
+                    Copy CLI
+                  </button>
+                  {!fitsTier && (
+                    <a
+                      href="https://runpod.io?ref=xhjwok0s"
+                      target="_blank"
+                      rel="nofollow sponsored noopener"
+                      class="px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-[11px] inline-block"
+                    >
+                      RunPod →
+                    </a>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </section>
+)}
+
+<script is:inline>
+  document.querySelectorAll(".radar-copy-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(btn.getAttribute("data-cmd") || "");
+        const prev = btn.textContent;
+        btn.textContent = "Copied ✓";
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      } catch {}
+    });
+  });
+</script>

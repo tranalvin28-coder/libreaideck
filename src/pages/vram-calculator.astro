@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import TrendingGgufRadar from "../components/TrendingGgufRadar.astro";
 
 const title = "Hugging Face GGUF & LLM VRAM Calculator (2026) | LibreAIDeck";
 const description = "Paste any Hugging Face GGUF repo URL or select a 1B–200B model to inspect exact file sizes, calculate GPU VRAM + KV Cache, and get copy-paste llama.cpp / Ollama commands.";
@@ -200,6 +201,8 @@ const description = "Paste any Hugging Face GGUF repo URL or select a 1B–200B 
         </div>
       </div>
     </section>
+
+    <TrendingGgufRadar heading="Trending Hugging Face GGUF Models This Week" limit={8} />
 
     <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
       <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 space-y-3">

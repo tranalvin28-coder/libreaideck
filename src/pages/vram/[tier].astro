@@ -1,5 +1,6 @@
 ---
 import GpuUpgrade from "../../components/GpuUpgrade.astro";
+import TrendingGgufRadar from "../../components/TrendingGgufRadar.astro";
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { fit, TITLE_MAX, DESC_MAX } from "../../utils/seo";
@@ -189,6 +190,8 @@ const finalVramDesc = is6GB
       <a href="/tool/triposr/" class="text-slate-300 hover:text-white underline">TripoSR 6GB 3D Guide</a>
     </div>
   </section>
+
+  <TrendingGgufRadar maxVramGb={maxVram} heading={`Trending 2026 GGUF Models for ${label}`} limit={6} />
 
   
   {tier === "cpu-only" && (
