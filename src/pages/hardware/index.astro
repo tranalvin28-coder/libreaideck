@@ -1,0 +1,72 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { HARDWARE_COMPARISONS_2026 } from "../../data/hardwareComparisons2026";
+
+const title = "Local AI Hardware Showdowns (2026): GPU vs GPU & Apple Silicon | LibreAIDeck";
+const description = "Data-driven 2026 hardware benchmarks for offline LLMs, coding agents, and ComfyUI: RTX 5060 Ti 16GB vs 4060 Ti, used RTX 3090 vs 5070 Ti, and Mac Mini M4 16GB vs 24GB.";
+---
+
+<BaseLayout title={title} description={description}>
+  <main class="max-w-5xl mx-auto px-4 py-10 text-slate-200 space-y-8">
+    <header class="space-y-3">
+      <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-xs font-mono text-emerald-300">
+        2026 Local AI Hardware Benchmarks
+      </span>
+      <h1 class="text-3xl md:text-4xl font-extrabold text-white tracking-tight">
+        GPU vs GPU &amp; Apple Silicon Showdowns for Local AI
+      </h1>
+      <p class="text-slate-300 max-w-3xl text-base leading-relaxed">
+        Gaming FPS charts lie about AI performance. These head-to-head guides focus strictly on what governs offline LLMs and diffusion: <strong>usable VRAM ceilings, memory bandwidth (GB/s), FP4/MLX support, and $/GB value</strong>.
+      </p>
+    </header>
+
+    <div class="flex flex-wrap gap-2" id="hw-filters">
+      <button type="button" data-cat="all" class="hw-f px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 cursor-pointer">All Showdowns</button>
+      <button type="button" data-cat="nvidia" class="hw-f px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white cursor-pointer">NVIDIA vs NVIDIA</button>
+      <button type="button" data-cat="used-vs-new" class="hw-f px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white cursor-pointer">Used 24GB vs New 16GB</button>
+      <button type="button" data-cat="apple" class="hw-f px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white cursor-pointer">Apple Silicon Mac</button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      {HARDWARE_COMPARISONS_2026.map((item) => (
+        <a href={`/hardware/${item.slug}/`} data-cat={item.category} class="hw-card group rounded-2xl border border-slate-800 bg-slate-900/75 hover:border-emerald-500/50 p-5 flex flex-col justify-between gap-4 transition">
+          <div class="space-y-2.5">
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-emerald-500/15 text-emerald-300">{item.verdictBadge}</span>
+            <h2 class="text-lg font-bold text-white group-hover:text-emerald-300 transition">{item.title}</h2>
+            <p class="text-xs text-slate-300 leading-relaxed">{item.verdictText}</p>
+          </div>
+          <div class="flex items-center justify-between text-xs pt-3 border-t border-slate-800/80">
+            <span class="text-slate-400 font-mono">{item.leftName} vs {item.rightName}</span>
+            <span class="text-emerald-400 font-semibold shrink-0">Read Benchmark →</span>
+          </div>
+        </a>
+      ))}
+    </div>
+
+    <section class="rounded-2xl border border-emerald-500/30 bg-emerald-950/20 p-5 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h2 class="text-base font-bold text-white">Want a complete parts list for your exact budget?</h2>
+        <p class="text-xs text-slate-300 mt-1">Use our interactive PC &amp; Mac Builder ($500 to $2,500+) or test any model in the VRAM Calculator.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a href="/local-ai-pc-builder/" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">Open PC &amp; Mac Builder →</a>
+        <a href="/vram-calculator/" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition">VRAM Calculator</a>
+      </div>
+    </section>
+
+    <script is:inline>
+      document.querySelectorAll(".hw-f").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const cat = btn.getAttribute("data-cat");
+          document.querySelectorAll(".hw-f").forEach((b) => {
+            b.className = "hw-f px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white cursor-pointer";
+          });
+          btn.className = "hw-f px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 cursor-pointer";
+          document.querySelectorAll(".hw-card").forEach((card) => {
+            card.style.display = (cat === "all" || card.getAttribute("data-cat") === cat) ? "" : "none";
+          });
+        });
+      });
+    </script>
+  </main>
+</BaseLayout>

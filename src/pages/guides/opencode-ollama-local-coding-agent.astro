@@ -1,0 +1,235 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const title = "OpenCode + Ollama Local Coding Agent Setup (2026 Offline Claude Code Alternative)";
+const description = "Run an autonomous AI coding agent 100% offline with OpenCode and Ollama. Includes an interactive opencode.json generator for 8GB, 12GB, 16GB, and 24GB VRAM GPUs.";
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is the minimum VRAM needed for OpenCode with Ollama?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "8GB VRAM is the practical minimum using Qwen 2.5 Coder 7B or Qwen 3.5 9B with 8K–16K context and Q8_0 KV Cache. For reliable multi-file tool calling, 12GB–24GB VRAM (14B to 35B MoE) is strongly recommended."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why does OpenCode fail tool calls on default Ollama settings?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ollama defaults to a 2048 or 4096 token context window on many models, which truncates OpenCode's system prompt and tool schemas. Increasing num_ctx to at least 16384 or 32768 via Modelfile or provider config fixes broken tool calling immediately."
+      }
+    }
+  ]
+};
+---
+
+<BaseLayout title={title} description={description}>
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  <main class="max-w-4xl mx-auto px-4 py-10 text-slate-200 space-y-9">
+    <nav class="text-xs text-slate-400 flex items-center gap-2">
+      <a href="/" class="hover:text-white">Home</a>
+      <span>/</span>
+      <a href="/guides/" class="hover:text-white">Guides</a>
+      <span>/</span>
+      <span class="text-slate-300">OpenCode + Ollama</span>
+    </nav>
+
+    <header class="space-y-3">
+      <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+        <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">Updated Dec 2026 · Offline Coding Agent</span>
+        <span class="text-slate-400">6 min read · Interactive Config Generator</span>
+      </div>
+      <h1 class="text-3xl md:text-4xl font-extrabold text-white tracking-tight">
+        How to Run OpenCode + Ollama as a 100% Free Local Coding Agent
+      </h1>
+      <p class="text-slate-300 text-base leading-relaxed">
+        Cloud coding agents like Claude Code and Cursor Pro can easily burn $20 to $200/month on heavy refactoring sprints. By pairing <strong>OpenCode</strong> (an open-source terminal coding agent) with a tuned local <strong>Ollama</strong> backend, you get autonomous file edits, bash execution, and zero API billing completely offline.
+      </p>
+    </header>
+
+    <!-- INTERACTIVE OPENCODE.JSON GENERATOR -->
+    <section class="rounded-2xl border border-emerald-500/40 bg-slate-900/90 p-5 md:p-6 shadow-xl space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="text-[11px] font-mono uppercase text-emerald-300">Interactive Setup Tool</span>
+          <h2 class="text-xl font-extrabold text-white">Generate Your Optimal opencode.json &amp; Ollama Command</h2>
+        </div>
+        <a href="/vram-calculator/" class="text-xs text-sky-400 hover:underline">Verify Exact VRAM →</a>
+      </div>
+
+      <div class="flex flex-wrap gap-2" id="oc-tiers">
+        <button type="button" data-tier="8gb" class="oc-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white cursor-pointer">8GB VRAM (RTX 4060 / 5060)</button>
+        <button type="button" data-tier="12gb" class="oc-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 cursor-pointer">12GB–16GB VRAM (RTX 3060 / 5060 Ti)</button>
+        <button type="button" data-tier="24gb" class="oc-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white cursor-pointer">24GB VRAM (RTX 3090 / 4090)</button>
+        <button type="button" data-tier="mac16" class="oc-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white cursor-pointer">MacBook 16GB–24GB (MLX)</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-semibold text-slate-300">Step 1 — Launch Ollama with Expanded Context &amp; Q8_0 KV Cache:</span>
+            <button type="button" id="oc-copy-cmd" class="text-[11px] font-mono px-2.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 cursor-pointer">Copy</button>
+          </div>
+          <pre id="oc-cmd" class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs font-mono text-emerald-300 overflow-x-auto"></pre>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-semibold text-slate-300">Step 2 — Save as <code class="text-sky-300">opencode.json</code> in Your Project Root:</span>
+            <button type="button" id="oc-copy-json" class="text-[11px] font-mono px-2.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 cursor-pointer">Copy JSON</button>
+          </div>
+          <pre id="oc-json" class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs font-mono text-sky-300 overflow-x-auto"></pre>
+        </div>
+        <p id="oc-note" class="text-xs text-slate-300 bg-slate-950/80 border border-slate-800 rounded-lg px-3 py-2"></p>
+      </div>
+    </section>
+
+    <!-- DEEP TECHNICAL WALKTHROUGH -->
+    <section class="rounded-2xl border border-slate-800 bg-slate-900/65 p-5 md:p-6 space-y-4 text-sm text-slate-300 leading-relaxed">
+      <h2 class="text-xl font-bold text-white">Why Default Ollama Configs Break Terminal Coding Agents</h2>
+      <p>
+        Standard chat interfaces only send a few hundred tokens per message. By contrast, terminal agents like OpenCode, Aider, and Cline inject 4,000 to 8,000 tokens of repository structure, git diffs, and JSON tool definitions on the very first turn. If Ollama silently caps <code class="text-emerald-300">num_ctx</code> at 4,096 tokens, your model forgets tool schemas mid-response and outputs broken raw JSON instead of editing files.
+      </p>
+      <p>
+        Solving this requires two non-negotiable flags before starting the Ollama server: <code class="text-emerald-300">OLLAMA_FLASH_ATTENTION=1</code> and <code class="text-emerald-300">OLLAMA_KV_CACHE_TYPE=q8_0</code>. Together, they cut KV Cache memory by nearly 50%, letting a 12GB–16GB GPU hold a 14B coding model alongside a 32K context window without spilling into slow system RAM.
+      </p>
+    </section>
+
+    <section class="rounded-2xl border border-slate-800 bg-slate-900/65 p-5 md:p-6 space-y-4 text-sm text-slate-300 leading-relaxed">
+      <h2 class="text-xl font-bold text-white">Best Local Models for Tool Calling &amp; Multi-File Edits (Late 2026)</h2>
+      <ul class="list-disc list-inside space-y-2">
+        <li><strong>8GB VRAM Tier:</strong> <code class="text-emerald-300">qwen3.5:9b</code> or <code class="text-emerald-300">qwen2.5-coder:7b</code>. Reliable for single-file TypeScript/Python edits, unit tests, and bash fixes at 16K context.</li>
+        <li><strong>12GB–16GB VRAM Tier:</strong> <code class="text-emerald-300">qwen2.5-coder:14b</code> or <code class="text-emerald-300">deepseek-r1:14b</code>. Handles cross-file refactoring and strict JSON tool calls cleanly at 32K context.</li>
+        <li><strong>24GB VRAM Tier:</strong> <code class="text-emerald-300">qwen3.6:35b-a3b</code> (MoE) or <code class="text-emerald-300">qwen2.5-coder:32b</code>. The 35B MoE activates only 3B parameters per token, hitting 90–120+ tok/s on RTX 3090/4090 so agent loops finish in seconds.</li>
+      </ul>
+      <p>
+        If you want to swap between a fast 7B autocomplete model and a heavy 32B planning model automatically without manual restarts, consider pairing <code class="text-sky-300">llama-swap</code> or <strong>Unsloth Studio</strong> in front of your local OpenAI-compatible endpoint.
+      </p>
+    </section>
+
+    <section class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <span class="text-slate-400 font-semibold">Continue optimizing your offline dev stack:</span>
+      <div class="flex flex-wrap gap-3">
+        <a href="/alternatives/cursor/" class="text-emerald-400 hover:underline">Cursor Pro ROI Calculator →</a>
+        <a href="/guides/best-local-llms-december-2026/" class="text-emerald-400 hover:underline">Best Local LLMs (Dec 2026) →</a>
+        <a href="/guides/speed-up-ollama-lm-studio-flash-attention-kv-cache/" class="text-sky-400 hover:underline">Speed Up Ollama +40% →</a>
+      </div>
+    </section>
+
+    <script is:inline>
+      (function () {
+        const PRESETS = {
+          "8gb": {
+            cmd: "OLLAMA_FLASH_ATTENTION=1 OLLAMA_KV_CACHE_TYPE=q8_0 OLLAMA_CONTEXT_LENGTH=16384 ollama serve\n# In another terminal:\nollama pull qwen3.5:9b",
+            model: "qwen3.5:9b",
+            ctx: 16384,
+            note: "8GB VRAM Tip: Close Chrome GPU acceleration to keep 7.4 GB free. 16K context + Q8_0 KV Cache keeps Qwen 3.5 9B 100% on GPU."
+          },
+          "12gb": {
+            cmd: "OLLAMA_FLASH_ATTENTION=1 OLLAMA_KV_CACHE_TYPE=q8_0 OLLAMA_CONTEXT_LENGTH=32768 ollama serve\n# In another terminal:\nollama pull qwen2.5-coder:14b",
+            model: "qwen2.5-coder:14b",
+            ctx: 32768,
+            note: "12GB–16GB Tip: 32K context prevents OpenCode from losing track of multi-file imports during complex refactoring."
+          },
+          "24gb": {
+            cmd: "OLLAMA_FLASH_ATTENTION=1 OLLAMA_KV_CACHE_TYPE=q8_0 OLLAMA_CONTEXT_LENGTH=65536 ollama serve\n# In another terminal:\nollama pull qwen3.6:35b-a3b",
+            model: "qwen3.6:35b-a3b",
+            ctx: 65536,
+            note: "24GB Tip: Qwen 3.6 35B-A3B MoE delivers 100+ tok/s on RTX 3090/4090 with 64K repo-scale context."
+          },
+          "mac16": {
+            cmd: "OLLAMA_FLASH_ATTENTION=1 OLLAMA_KV_CACHE_TYPE=q8_0 OLLAMA_CONTEXT_LENGTH=16384 ollama serve\n# Pull Apple Silicon friendly model:\nollama pull gemma4:12b",
+            model: "gemma4:12b",
+            ctx: 16384,
+            note: "Mac 16GB–24GB Tip: Keep total model + KV footprint under 70% of Unified Memory to avoid macOS SSD swap."
+          }
+        };
+
+        const elCmd = document.getElementById("oc-cmd");
+        const elJson = document.getElementById("oc-json");
+        const elNote = document.getElementById("oc-note");
+
+        function render(tier) {
+          const p = PRESETS[tier] || PRESETS["12gb"];
+          if (elCmd) elCmd.textContent = p.cmd;
+          if (elNote) elNote.textContent = p.note;
+          const cfg = {
+            "$schema": "https://opencode.ai/config.json",
+            "provider": {
+              "ollama": {
+                "npm": "@ai-sdk/openai-compatible",
+                "name": "Ollama (Local)",
+                "options": { "baseURL": "http://localhost:11434/v1" },
+                "models": {
+                  [p.model]: {
+                    "name": p.model,
+                    "limit": { "context": p.ctx, "output": 8192 }
+                  }
+                }
+              }
+            },
+            "model": "ollama/" + p.model
+          };
+          if (elJson) elJson.textContent = JSON.stringify(cfg, null, 2);
+        }
+
+        document.querySelectorAll(".oc-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".oc-btn").forEach((b) => {
+              b.className = "oc-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white cursor-pointer";
+            });
+            btn.className = "oc-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 cursor-pointer";
+            render(btn.getAttribute("data-tier") || "12gb");
+          });
+        });
+
+        document.getElementById("oc-copy-cmd")?.addEventListener("click", async (e) => {
+          try {
+            await navigator.clipboard.writeText(elCmd?.textContent || "");
+            e.target.textContent = "Copied ✓";
+            setTimeout(() => { e.target.textContent = "Copy"; }, 1500);
+          } catch {}
+        });
+        document.getElementById("oc-copy-json")?.addEventListener("click", async (e) => {
+          try {
+            await navigator.clipboard.writeText(elJson?.textContent || "");
+            e.target.textContent = "Copied ✓";
+            setTimeout(() => { e.target.textContent = "Copy JSON"; }, 1500);
+          } catch {}
+        });
+
+        render("12gb");
+      })();
+    </script>
+  <!-- 2026_OPENCODE_DEEP_EXPANSION -->
+    <section class="rounded-2xl border border-slate-800 bg-slate-900/65 p-5 md:p-6 space-y-4 text-sm text-slate-300 leading-relaxed">
+      <h2 class="text-xl font-bold text-white">Troubleshooting Common OpenCode + Ollama Errors</h2>
+      <div class="space-y-3">
+        <div>
+          <h3 class="text-base font-bold text-emerald-300">1. "Connection Refused" on localhost:11434</h3>
+          <p>
+            OpenCode communicates with Ollama through its OpenAI-compatible HTTP endpoint (<code class="text-emerald-300">http://localhost:11434/v1</code>). If you run OpenCode inside WSL2 or a Docker container while Ollama runs on the Windows or macOS host, <code class="text-emerald-300">localhost</code> will not route across the VM boundary. Start Ollama with <code class="text-emerald-300">OLLAMA_HOST=0.0.0.0</code> and point <code class="text-sky-300">baseURL</code> to <code class="text-sky-300">http://host.docker.internal:11434/v1</code> or your host LAN IP.
+          </p>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-emerald-300">2. Agent Loops or Repeats the Same File Diff</h3>
+          <p>
+            Small 7B–9B models occasionally get stuck repeating a patch when temperature is set too high or context overflows. Lower <code class="text-emerald-300">temperature</code> to <code class="text-emerald-300">0.2</code> inside your Ollama Modelfile, clear stale conversation history with <code class="text-emerald-300">/clear</code> between unrelated tasks, and keep only the active directory in scope so the model does not waste 10,000 tokens reading lockfiles or build artifacts.
+          </p>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-emerald-300">3. Slow Time-to-First-Token on Large Repositories</h3>
+          <p>
+            Every time you switch files, Ollama re-evaluates the prompt prefix unless KV Cache reuse is active. Keep <code class="text-emerald-300">OLLAMA_KEEP_ALIVE=30m</code> enabled during coding sessions so your GPU never unloads the model between terminal prompts, and always verify <code class="text-emerald-300">100% GPU</code> in <code class="text-emerald-300">ollama ps</code>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</BaseLayout>

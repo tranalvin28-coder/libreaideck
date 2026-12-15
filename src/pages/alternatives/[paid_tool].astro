@@ -216,9 +216,94 @@ const alternativesSchema = {
     },
   ],
 };
+
+
+// 2026_ANTI_SCALED_ALT_LOGIC
+const GOLDEN_ALT_SLUGS = new Set([
+  "chatgpt", "claude", "cursor", "midjourney", "elevenlabs", "runway",
+  "sora", "suno", "udio", "perplexity", "zapier", "make", "notion-ai",
+  "character-ai", "chatpdf", "otter-ai", "poe", "openai-api",
+  "adobe-firefly", "dall-e-3", "kling-ai", "meshy", "tripo-ai"
+]);
+const currentAltSlug = String(Astro.params.paid_tool || "").toLowerCase();
+const isGoldenAlt = GOLDEN_ALT_SLUGS.has(currentAltSlug);
+
+const ALT_CAT_CONTENT: Record<string, { badge: string; heading: string; bullets: string[]; tip: string }> = {
+  chat: {
+    badge: "Local LLM & Private Chat",
+    heading: "VRAM, Context Window & Privacy Trade-offs",
+    bullets: [
+      "Token speed scales directly with memory bandwidth: 7B–9B Q4_K_M models (Qwen 3.5 9B, DeepSeek-R1 7B) hit 35–60 tok/s on RTX 4060/5060 8GB.",
+      "Zero prompt logging: financial spreadsheets, legal drafts, and personal journals never leave your local SSD or RAM.",
+      "Use Q8_0 KV Cache + Flash Attention in Ollama to push 12B–14B models to 16K context on 12GB GPUs or 16GB Apple Silicon Macs."
+    ],
+    tip: "Start with Ollama + Open WebUI for a ChatGPT-like browser interface with built-in document RAG."
+  },
+  coding: {
+    badge: "Offline IDE & Coding Agents",
+    heading: "Autocomplete Latency & Repo Context Benchmarks",
+    bullets: [
+      "Local FIM (Fill-in-the-Middle) autocomplete needs sub-200ms latency: pair Qwen 2.5 Coder 7B (5.7 GB VRAM) with Continue.dev or Tabby.",
+      "For multi-file refactoring and terminal agents (Aider / Cline), step up to 14B–32B models on 12GB–24GB VRAM or Qwen 3.6 35B-A3B MoE.",
+      "Eliminates rate limits during heavy debugging sprints and keeps proprietary enterprise codebases 100% air-gapped."
+    ],
+    tip: "Expose Ollama on http://localhost:11434/v1 and point Continue.dev or Aider directly at your local endpoint."
+  },
+  image: {
+    badge: "Local Diffusion & Image Synthesis",
+    heading: "FLUX.1 / SDXL Quantization & ComfyUI Memory Tips",
+    bullets: [
+      "Uncensored local generation with full LoRA, ControlNet, and IP-Adapter pipelines—no monthly credit burn or queue throttling.",
+      "On 8GB VRAM GPUs, run FLUX.1 Schnell/Dev in Q4_K_S GGUF format inside ComfyUI with T5-XXL offloaded to system RAM.",
+      "On 12GB–16GB GPUs (RTX 3060 12GB / 4060 Ti 16GB), FLUX.1 Dev renders high-detail 1024x1024 images natively in ~12–25 seconds."
+    ],
+    tip: "Use ComfyUI with --lowvram for 8GB cards; switch to Fooocus if you prefer a zero-node Midjourney-style prompt box."
+  },
+  video: {
+    badge: "Local Text-to-Video & Motion",
+    heading: "Temporal VRAM Spikes & Offload Flags",
+    bullets: [
+      "Video diffusion is memory-bandwidth and activation heavy: Wan 2.2 1.3B runs 480p clips on 8GB NVIDIA GPUs using --offload_model True.",
+      "For 14B cinema-grade video (Wan 2.2 14B), offload the T5 text encoder to CPU RAM (--t5_cpu) on 12GB–16GB cards or run natively on 24GB.",
+      "No watermarks, no per-second credit charges, and full control over seed locking and frame interpolation."
+    ],
+    tip: "Always generate 480p drafts first to lock camera motion before upscaling to 720p/1080p."
+  },
+  audio: {
+    badge: "Offline Voice, TTS, ASR & Music",
+    heading: "Real-Time Factor (RTF) & CPU-Friendly Execution",
+    bullets: [
+      "Modern open-weight speech models (Kokoro-82M, Piper, Faster-Whisper) run faster than real-time even on CPU-only laptops (0 GB VRAM).",
+      "Voice cloning (F5-TTS / Chatterbox) fits comfortably inside 4GB–6GB VRAM with zero per-character API billing.",
+      "Ideal for batch podcast transcription, YouTube Shorts voiceovers, and private meeting notes without uploading audio to cloud servers."
+    ],
+    tip: "Pair Faster-Whisper (INT8) for transcription with Kokoro TTS for near-zero-cost local audio pipelines."
+  },
+  auto3d: {
+    badge: "Self-Hosted Agents, OCR & 3D",
+    heading: "Zero Per-Task Fees & Local Pipeline Ownership",
+    bullets: [
+      "Self-hosted workflow engines (n8n, Activepieces, Dify) remove per-zap / per-operation pricing walls when running high-frequency automations.",
+      "Local 3D mesh generation (Hunyuan3D 2.1) and PDF-to-Markdown OCR (Docling, Marker) process sensitive assets offline in bulk.",
+      "Deploy via a single Docker Compose stack on a home server, Mac Mini, or $5/mo VPS with full webhook and API control."
+    ],
+    tip: "Connect n8n or Dify directly to your local Ollama container over Docker networking for $0/month AI workflows."
+  }
+};
+
+function getAltCategory(slug: string): string {
+  if (["cursor", "openai-api", "claude-computer-use", "openai-operator", "multion"].includes(slug)) return "coding";
+  if (["midjourney", "dall-e-3", "dall-e", "adobe-firefly", "magnific-ai", "topaz-photo-ai"].includes(slug)) return "image";
+  if (["runway", "sora", "kling-ai", "kling"].includes(slug)) return "video";
+  if (["elevenlabs", "suno", "udio", "otter-ai", "assemblyai", "descript-overdub", "resemble-ai"].includes(slug)) return "audio";
+  if (["zapier", "make", "meshy", "tripo-ai", "tripo", "adobe-acrobat-ocr", "relevance-ai"].includes(slug)) return "auto3d";
+  return "chat";
+}
+const altCat = ALT_CAT_CONTENT[getAltCategory(currentAltSlug)];
+
 ---
 
-<BaseLayout title={seoTitle} description={pageDescription} canonical={pageUrl}>
+<BaseLayout title={seoTitle} description={pageDescription} canonical={pageUrl} noindex={!isGoldenAlt}>
   <script type="application/ld+json" set:html={JSON.stringify(alternativesSchema)} />
 
   <nav aria-label="Breadcrumb" class="mb-6 flex flex-wrap items-center gap-2 text-sm text-slate-400">
@@ -348,6 +433,154 @@ const alternativesSchema = {
 
   
   <!-- LIBREAIDECK_ALT_SEARCH_INTENT -->
+  
+  <section class="my-8 rounded-2xl border border-slate-800 bg-slate-900/75 p-5 md:p-6 space-y-3">
+    <span class="inline-block px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-500/30 text-[11px] font-mono text-sky-300">
+      {altCat.badge}
+    </span>
+    <h2 class="text-xl font-bold text-white">{paidToolName} → Local Setup: {altCat.heading}</h2>
+    <ul class="list-disc list-inside space-y-2 text-sm text-slate-300 leading-relaxed">
+      {altCat.bullets.map((b) => <li>{b}</li>)}
+    </ul>
+    <p class="text-xs text-emerald-300 bg-emerald-950/30 border border-emerald-500/30 rounded-lg px-3 py-2">
+      <strong>Pro Tip:</strong> {altCat.tip}
+    </p>
+  </section>
+
+  <!-- 2026_ALT_SAVINGS_CALCULATOR -->
+  <section
+    id="alt-savings-calc"
+    data-tool={paidToolName}
+    class="my-10 rounded-2xl border border-emerald-500/40 bg-slate-900/90 p-5 md:p-6 shadow-lg space-y-5"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-mono text-emerald-300 mb-2">
+          Updated Dec 2026 · Interactive ROI &amp; Savings Calculator
+        </span>
+        <h2 class="text-xl md:text-2xl font-extrabold text-white">
+          How Much Do You Save Switching from {paidToolName} to Local AI?
+        </h2>
+        <p class="text-sm text-slate-300 mt-1">
+          Adjust your current monthly subscription, seats, and GPU budget to calculate exact 1-year and 3-year savings.
+        </p>
+      </div>
+      <a href="/can-i-run-it/" class="text-xs font-semibold px-3 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition whitespace-nowrap">
+        Check Your GPU Compatibility →
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <label class="block bg-slate-950/80 border border-slate-800 rounded-xl p-3.5">
+        <span class="block text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-1.5">
+          {paidToolName} Cost ($/month per seat)
+        </span>
+        <input id="alt-price" type="number" min="5" max="500" step="1" value="20" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-emerald-400" />
+      </label>
+
+      <label class="block bg-slate-950/80 border border-slate-800 rounded-xl p-3.5">
+        <span class="block text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-1.5">
+          Team Seats / Accounts
+        </span>
+        <input id="alt-seats" type="number" min="1" max="50" step="1" value="1" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-emerald-400" />
+      </label>
+
+      <label class="block bg-slate-950/80 border border-slate-800 rounded-xl p-3.5">
+        <span class="block text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-1.5">
+          Hardware Upgrade Cost
+        </span>
+        <select id="alt-hw" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-emerald-400">
+          <option value="0">$0 (Use Existing PC / Mac)</option>
+          <option value="280">$280 (RTX 3060 12GB)</option>
+          <option value="300">$300 (RTX 4060 8GB)</option>
+          <option value="450">$450 (RTX 4060 Ti 16GB)</option>
+          <option value="550">$550 (RTX 4070 12GB)</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-4">
+        <div class="text-[11px] uppercase tracking-wider text-emerald-300 font-semibold">1-Year Net Savings</div>
+        <div id="alt-save-1y" class="text-2xl font-extrabold text-white mt-1">$240</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">After hardware cost (if any)</div>
+      </div>
+      <div class="rounded-xl border border-sky-500/30 bg-sky-950/20 p-4">
+        <div class="text-[11px] uppercase tracking-wider text-sky-300 font-semibold">3-Year Net Savings</div>
+        <div id="alt-save-3y" class="text-2xl font-extrabold text-white mt-1">$720</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">100% private · Zero per-token fees</div>
+      </div>
+      <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-4">
+        <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Hardware Break-Even</div>
+        <div id="alt-breakeven" class="text-2xl font-extrabold text-emerald-400 mt-1">Instant</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">Months until local setup pays for itself</div>
+      </div>
+    </div>
+
+    <div class="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <span class="text-slate-400 font-semibold">Verify 2026 local models on your GPU before canceling {paidToolName}:</span>
+      <div class="flex flex-wrap gap-3">
+        <a href="/vram/8gb/" class="text-emerald-400 hover:underline">Best 8GB VRAM Models →</a>
+        <a href="/vram/12gb/" class="text-emerald-400 hover:underline">Best 12GB VRAM Models →</a>
+        <a href="/can/rtx-4060-8gb-run-qwen-3-5-9b/" class="text-sky-400 hover:underline">Qwen 3.5 9B on 8GB →</a>
+        <a href="/can/rtx-3060-12gb-run-gemma-4-12b/" class="text-sky-400 hover:underline">Gemma 4 12B on 12GB →</a>
+      </div>
+    </div>
+
+    <script is:inline>
+      (function () {
+        const rootEl = document.getElementById("alt-savings-calc");
+        if (!rootEl) return;
+        const toolName = (rootEl.getAttribute("data-tool") || "").toLowerCase();
+        const priceEl = document.getElementById("alt-price");
+        const seatsEl = document.getElementById("alt-seats");
+        const hwEl = document.getElementById("alt-hw");
+        const out1y = document.getElementById("alt-save-1y");
+        const out3y = document.getElementById("alt-save-3y");
+        const outBe = document.getElementById("alt-breakeven");
+
+        // Pre-fill realistic monthly pricing by tool category
+        let defaultPrice = 20;
+        if (toolName.includes("midjourney") || toolName.includes("runway") || toolName.includes("sora") || toolName.includes("kling")) {
+          defaultPrice = 30;
+        } else if (toolName.includes("elevenlabs") || toolName.includes("heygen")) {
+          defaultPrice = 22;
+        } else if (toolName.includes("copilot")) {
+          defaultPrice = 10;
+        }
+        if (priceEl) priceEl.value = String(defaultPrice);
+
+        function recalc() {
+          const p = Math.max(0, parseFloat(priceEl?.value || "20") || 0);
+          const s = Math.max(1, parseInt(seatsEl?.value || "1", 10) || 1);
+          const hw = Math.max(0, parseFloat(hwEl?.value || "0") || 0);
+          const monthly = p * s;
+          const net1y = Math.round(monthly * 12 - hw);
+          const net3y = Math.round(monthly * 36 - hw);
+
+          if (out1y) {
+            out1y.textContent = (net1y < 0 ? "-$" : "$") + Math.abs(net1y).toLocaleString();
+            out1y.className = "text-2xl font-extrabold mt-1 " + (net1y >= 0 ? "text-emerald-300" : "text-amber-300");
+          }
+          if (out3y) {
+            out3y.textContent = (net3y < 0 ? "-$" : "$") + Math.abs(net3y).toLocaleString();
+          }
+          if (outBe) {
+            if (hw === 0) outBe.textContent = "Instant";
+            else if (monthly <= 0) outBe.textContent = "N/A";
+            else outBe.textContent = (hw / monthly).toFixed(1) + " mos";
+          }
+        }
+
+        [priceEl, seatsEl, hwEl].forEach((el) => {
+          if (el) el.addEventListener("input", recalc);
+          if (el) el.addEventListener("change", recalc);
+        });
+        recalc();
+      })();
+    </script>
+  </section>
+
   <section class="mb-10 rounded-2xl border border-slate-800 bg-slate-900/70 p-6 space-y-4">
     <h2 class="text-xl font-bold text-white">Common Reasons to Replace {paidToolName} with Local Tools</h2>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">

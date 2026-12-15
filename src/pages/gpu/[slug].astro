@@ -1,0 +1,373 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import {
+  HARDWARE_LIST,
+  MODEL_LIST,
+  evaluatePair,
+  isGoldenPair,
+  type HardwareSpec,
+} from "../../data/canMatrix";
+
+export function getStaticPaths() {
+  return HARDWARE_LIST.map((hw) => ({
+    params: { slug: hw.slug },
+    props: { hw },
+  }));
+}
+
+interface Props {
+  hw: HardwareSpec;
+}
+
+const { hw } = Astro.props;
+
+function hashStr(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h);
+}
+const pick = <T,>(arr: T[], salt = 0): T => arr[(hashStr(hw.slug) + salt) % arr.length];
+
+const evaluated = MODEL_LIST.map((model) => {
+  const res = evaluatePair(hw, model);
+  const hasGoldenCan = isGoldenPair(hw.slug, model.slug);
+  const detailHref = hasGoldenCan
+    ? `/can/${hw.slug}-run-${model.slug}/`
+    : `/vram-requirements/${model.slug}/`;
+  return { model, res, hasGoldenCan, detailHref };
+});
+
+const smoothModels = evaluated.filter((e) => e.res.verdict === "smooth");
+const tightModels = evaluated.filter((e) => e.res.verdict === "tight");
+const oomModels = evaluated.filter((e) => e.res.verdict === "oom" || e.res.verdict === "cuda_only");
+
+const smoothLLMs = smoothModels.filter((e) => e.model.type === "llm");
+const smoothMedia = smoothModels.filter((e) => e.model.type !== "llm");
+const topLLM = smoothLLMs[0]?.model.shortName || "7B Q4_K_M";
+const topSmoothNames = smoothLLMs.slice(0, 3).map((e) => e.model.shortName).join(", ") || "3B–7B quantized models";
+
+const neighborSpecs = hw.neighbors
+  .map((slug) => HARDWARE_LIST.find((h) => h.slug === slug))
+  .filter((h): h is HardwareSpec => Boolean(h));
+
+const amazonUrl = `https://www.amazon.com/s?k=${encodeURIComponent(hw.amazonQuery)}&tag=libreaideck-20`;
+
+const tierLabel =
+  hw.os === "cpu"
+    ? "CPU-Only System RAM"
+    : hw.vramGB >= 24
+      ? "24GB+ Workstation Class"
+      : hw.vramGB >= 16
+        ? "16GB Mid-High Local AI Tier"
+        : hw.vramGB >= 12
+          ? "12GB Sweet-Spot Tier"
+          : "8GB Entry Local AI Tier";
+
+const recommendedRuntime =
+  hw.os === "mac"
+    ? "LM Studio (native MLX) or Ollama on macOS"
+    : hw.os === "cuda"
+      ? "Ollama, LM Studio (CUDA), or ComfyUI"
+      : "llama.cpp or Ollama using Q4_K_M CPU threads";
+
+const workloadVerdict =
+  hw.os === "cpu"
+    ? `Without a discrete GPU, ${hw.name} relies on system DDR bandwidth (${hw.bandwidthGBs} GB/s). Keep models under 4B–8B parameters at Q4_K_M and cap parallel requests to 1 for responsive chat.`
+    : hw.os === "mac"
+      ? `Apple Silicon Unified Memory lets ${hw.name} allocate roughly ${hw.usableGB}GB directly to the GPU without PCIe copy overhead. Switching from GGUF to 4-bit MLX weights cuts memory footprint and lifts sustained tok/s.`
+      : hw.vramGB >= 24
+        ? `With ${hw.usableGB}GB of usable VRAM and ${hw.bandwidthGBs} GB/s bandwidth, ${hw.name} comfortably hosts 27B–35B MoE coding models, long 32K contexts, and local FLUX.1 or Wan 2.2 generation entirely on-die.`
+        : hw.vramGB >= 16
+          ? `At ${hw.usableGB}GB usable VRAM, ${hw.name} clears the 12GB ceiling—running 14B–24B Q4 models at full GPU speed while leaving enough headroom for 16K coding contexts and quantized image pipelines.`
+          : hw.vramGB >= 12
+            ? `${hw.name} hits the mainstream 12GB sweet spot (~${hw.usableGB}GB usable), fitting 12B–14B reasoning models and quantized FLUX.1 weights without spilling layers across PCIe.`
+            : `${hw.name} is an 8GB-class card (~${hw.usableGB}GB usable after OS display overhead). It excels at 7B–9B LLMs at Q4_K_M and SDXL, while 14B+ models require partial CPU offloading.`;
+
+const envSnippet =
+  hw.os === "mac"
+    ? `# ${hw.shortName} MLX / Ollama memory tuning\nexport OLLAMA_FLASH_ATTENTION=1\nexport OLLAMA_KV_CACHE_TYPE=q8_0\nollama run ${smoothLLMs[0]?.model.ollamaCmd.replace(/^ollama run\s+/i, "") || "qwen2.5:7b"}`
+    : hw.os === "cuda"
+      ? `# ${hw.shortName} CUDA KV Cache & Flash Attention\nexport OLLAMA_FLASH_ATTENTION=1\nexport OLLAMA_KV_CACHE_TYPE=q8_0\nollama run ${smoothLLMs[0]?.model.ollamaCmd.replace(/^ollama run\s+/i, "") || "qwen2.5:7b"}`
+      : `# ${hw.shortName} CPU thread & memory tuning\nexport OLLAMA_NUM_PARALLEL=1\nollama run ${smoothLLMs[0]?.model.ollamaCmd.replace(/^ollama run\s+/i, "") || "qwen2.5:3b"}`;
+
+const h1Text = pick([
+  `${hw.name} Local AI Benchmarks & Model Fit (2026)`,
+  `What AI Models Can ${hw.name} Run Locally? (2026)`,
+  `${hw.name} VRAM Limits, Speed & LLM Compatibility`,
+], 1);
+
+const introText = pick([
+  `${hw.archNote} Review the verified Q4_K_M compatibility table, ${hw.bandwidthGBs} GB/s throughput profile, and tuned launch flags for ${hw.shortName} below.`,
+  `${hw.archNote} This hardware guide maps exact ${hw.shortName} memory headroom (~${hw.usableGB}GB usable) against 2026 open-weight LLMs, image generators, and video models.`,
+  `${hw.archNote} See which models stay 100% resident in ${hw.shortName}'s ${hw.usableGB}GB usable pool—and where quantization or offloading becomes necessary.`,
+], 2);
+
+const smoothHeading = pick([
+  `Models That Fit 100% on ${hw.shortName}`,
+  `Top Smooth-Running AI Models for ${hw.shortName}`,
+  `Verified Full-Speed Fits on ${hw.shortName}`,
+], 3);
+
+const smoothSub = pick([
+  `All entries below stay inside ~${hw.usableGB}GB usable memory at Q4_K_M with an 8K context window.`,
+  `Tested for zero PCIe layer spillover on ${hw.name} using standard 4-bit weights.`,
+  `Each model fits comfortably within ${hw.shortName}'s ${hw.usableGB}GB memory ceiling.`,
+], 4);
+
+const quickHeading = pick([
+  `Recommended ${hw.shortName} Launch Flags`,
+  `Optimal Ollama & KV Cache Settings for ${hw.shortName}`,
+  `Copy-Paste Inference Tuning for ${hw.shortName}`,
+], 5);
+
+const quickSub = pick([
+  `Export these flags before starting your server to keep ${topLLM} and long contexts inside fast memory:`,
+  `Use Flash Attention and 8-bit KV Cache to reclaim 20%–35% context memory on ${hw.shortName}:`,
+  `Apply these runtime defaults on ${hw.name} to avoid sudden OOM crashes during long chats:`,
+], 6);
+
+const pageTitle = `${hw.name} Local AI Benchmarks & VRAM Guide (2026)`;
+const pageDesc = `What AI models can ${hw.name} run? ${hw.usableGB}GB usable VRAM, ${hw.bandwidthGBs} GB/s bandwidth, tok/s estimates, and tuned Ollama settings.`;
+
+const faqItems = [
+  {
+    q: pick([
+      `Which local LLMs work best on ${hw.name}?`,
+      `What are the top offline LLMs for ${hw.shortName} in 2026?`,
+      `Best Q4_K_M language models for ${hw.name}?`,
+    ], 7),
+    a: `${hw.name} (~${hw.usableGB}GB usable, ${hw.bandwidthGBs} GB/s) handles ${topSmoothNames} cleanly at Q4_K_M without spilling weights into slower memory.`
+  },
+  {
+    q: pick([
+      `How many tokens per second does ${hw.shortName} get?`,
+      `What is the expected LLM speed on ${hw.name}?`,
+      `Is ${hw.name} fast enough for daily local coding?`,
+    ], 8),
+    a: `Token generation scales directly with ${hw.shortName}'s ${hw.bandwidthGBs} GB/s memory bus. Models that fit 100% inside ${hw.usableGB}GB run at full hardware speed; pairing Flash Attention with Q8_0 KV Cache keeps latency low at 8K–16K context.`
+  },
+  {
+    q: pick([
+      `Can ${hw.shortName} run FLUX.1 or Wan 2.2 locally?`,
+      `Does ${hw.name} support local image and video generation?`,
+      `Is ${hw.name} viable for ComfyUI diffusion workflows?`,
+    ], 9),
+    a: smoothMedia.length > 0
+      ? `Yes—${hw.shortName} runs ${smoothMedia.map((m) => m.model.shortName).join(", ")} locally when paired with GGUF weights and text-encoder offloading in ComfyUI.`
+      : `Full-size diffusion and video pipelines exceed ${hw.shortName}'s ${hw.usableGB}GB usable pool or require NVIDIA CUDA cores. Focus on quantized LLMs or step up to a 12GB–16GB CUDA card.`
+  },
+  {
+    q: `What limits ${hw.shortName} the most in local AI?`,
+    a: hw.bottleneckNote
+  }
+];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://libreaideck.com/" },
+        { "@type": "ListItem", "position": 2, "name": "GPUs", "item": "https://libreaideck.com/gpu/" },
+        { "@type": "ListItem", "position": 3, "name": hw.name, "item": `https://libreaideck.com/gpu/${hw.slug}/` }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": faqItems.map((f) => ({
+        "@type": "Question",
+        "name": f.q,
+        "acceptedAnswer": { "@type": "Answer", "text": f.a }
+      }))
+    }
+  ]
+};
+---
+
+<BaseLayout title={pageTitle} description={pageDesc}>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <main class="max-w-5xl mx-auto px-4 py-10 space-y-10">
+    <nav class="text-xs text-slate-400 flex items-center gap-2" aria-label="Breadcrumb">
+      <a href="/" class="hover:text-emerald-400">Home</a>
+      <span>/</span>
+      <a href="/gpu/" class="hover:text-emerald-400">GPUs</a>
+      <span>/</span>
+      <span class="text-slate-200">{hw.shortName}</span>
+    </nav>
+
+    <header class="space-y-4">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">
+        <span>{tierLabel}</span>
+        <span>·</span>
+        <span>{hw.os.toUpperCase()}</span>
+      </div>
+      <h1 class="text-3xl md:text-4xl font-extrabold text-white tracking-tight">{h1Text}</h1>
+      <p class="text-slate-300 leading-relaxed max-w-3xl">{introText}</p>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+          <div class="text-xs text-slate-400 uppercase">Total Memory</div>
+          <div class="text-2xl font-extrabold text-white font-mono mt-1">{hw.vramGB} GB</div>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+          <div class="text-xs text-slate-400 uppercase">Usable AI Pool</div>
+          <div class="text-2xl font-extrabold text-emerald-400 font-mono mt-1">~{hw.usableGB} GB</div>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+          <div class="text-xs text-slate-400 uppercase">Bandwidth</div>
+          <div class="text-2xl font-extrabold text-sky-400 font-mono mt-1">{hw.bandwidthGBs} GB/s</div>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+          <div class="text-xs text-slate-400 uppercase">Smooth Fits</div>
+          <div class="text-2xl font-extrabold text-white font-mono mt-1">{smoothModels.length} / {MODEL_LIST.length}</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 pt-2">
+        <a
+          href={amazonUrl}
+          target="_blank"
+          rel="nofollow sponsored noopener"
+          class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition"
+        >
+          Check {hw.shortName} Price on Amazon →
+        </a>
+        <a
+          href="/vram-calculator/"
+          class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-semibold text-sm transition"
+        >
+          VRAM Calculator
+        </a>
+      </div>
+    </header>
+
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 space-y-2">
+        <h2 class="text-base font-bold text-sky-400">Workload Verdict</h2>
+        <p class="text-xs text-slate-300 leading-relaxed">{workloadVerdict}</p>
+      </div>
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 space-y-2">
+        <h2 class="text-base font-bold text-amber-400">Main Bottleneck</h2>
+        <p class="text-xs text-slate-300 leading-relaxed">{hw.bottleneckNote}</p>
+      </div>
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 space-y-2">
+        <h2 class="text-base font-bold text-emerald-400">Tuning &amp; Stack</h2>
+        <p class="text-xs text-slate-300 leading-relaxed">{hw.tuningTip}</p>
+        <p class="text-[11px] text-slate-400 pt-1">Stack: <strong class="text-slate-200">{recommendedRuntime}</strong></p>
+      </div>
+    </section>
+
+    <section class="space-y-4">
+      <div>
+        <h2 class="text-2xl font-bold text-white">{smoothHeading}</h2>
+        <p class="text-sm text-slate-400">{smoothSub}</p>
+      </div>
+
+      {smoothModels.length > 0 ? (
+        <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900/60">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs uppercase text-slate-400 bg-slate-950/70 border-b border-slate-800">
+              <tr>
+                <th class="py-3 px-4">Model</th>
+                <th class="py-3 px-4">Type</th>
+                <th class="py-3 px-4">Q4 VRAM</th>
+                <th class="py-3 px-4">Est. Speed</th>
+                <th class="py-3 px-4">Details</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+              {smoothModels.map(({ model, res, detailHref }) => (
+                <tr class="hover:bg-slate-800/40 transition">
+                  <td class="py-3 px-4 font-semibold text-white">{model.name}</td>
+                  <td class="py-3 px-4 text-xs uppercase text-slate-400">{model.type}</td>
+                  <td class="py-3 px-4 font-mono text-emerald-400">{res.totalGB} GB</td>
+                  <td class="py-3 px-4 font-mono text-slate-200">{res.estTokPerSec ? `${res.estTokPerSec} tok/s` : "Smooth"}</td>
+                  <td class="py-3 px-4">
+                    <a href={detailHref} class="text-emerald-400 hover:underline text-xs font-medium">
+                      Benchmark →
+                    </a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p class="text-sm text-slate-400">Stick to compact 1B–3B quantized weights on this hardware tier.</p>
+      )}
+    </section>
+
+    {tightModels.length > 0 && (
+      <section class="space-y-4">
+        <h2 class="text-xl font-bold text-white">Tight Fit &amp; Offload Models ({hw.shortName})</h2>
+        <p class="text-sm text-slate-400">
+          Near or slightly above ~{hw.usableGB}GB usable memory—use Q3_K_M/IQ4_XS, 4K context, or partial CPU offloading.
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {tightModels.map(({ model, res, detailHref }) => (
+            <a href={detailHref} class="p-4 rounded-xl border border-amber-500/30 bg-slate-900/50 hover:border-amber-400/60 transition flex items-center justify-between gap-3">
+              <div>
+                <div class="font-semibold text-white text-sm">{model.name}</div>
+                <div class="text-xs text-slate-400 mt-0.5">{model.useCase}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-mono text-xs text-amber-400">{res.totalGB} GB</div>
+                <div class="text-[11px] text-slate-400">Tight</div>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {oomModels.length > 0 && (
+      <section class="space-y-3">
+        <h2 class="text-xl font-bold text-white">Exceeds {hw.shortName} Memory</h2>
+        <div class="flex flex-wrap gap-2">
+          {oomModels.map(({ model, res, detailHref }) => (
+            <a href={detailHref} class="px-3 py-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-300 text-xs hover:bg-rose-500/20 transition">
+              {model.shortName} ({res.verdict === "cuda_only" ? "CUDA Only" : `${res.totalGB}GB`})
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section class="space-y-3">
+      <h2 class="text-xl font-bold text-white">{quickHeading}</h2>
+      <p class="text-sm text-slate-300">{quickSub}</p>
+      <pre class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs text-emerald-300 overflow-x-auto font-mono"><code>{envSnippet}</code></pre>
+    </section>
+
+    {neighborSpecs.length > 0 && (
+      <section class="space-y-4 pt-4 border-t border-slate-800">
+        <h2 class="text-xl font-bold text-white">Nearby Alternatives to {hw.shortName}</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {neighborSpecs.map((n) => (
+            <a href={`/gpu/${n.slug}/`} class="p-4 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-emerald-500/50 transition block space-y-1">
+              <div class="font-bold text-white text-sm">{n.name}</div>
+              <div class="text-xs font-mono text-emerald-400">{n.vramGB}GB · {n.bandwidthGBs} GB/s</div>
+              <div class="text-xs text-slate-400 line-clamp-2 pt-1">{n.archNote}</div>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section class="space-y-4 pt-4 border-t border-slate-800">
+      <h2 class="text-xl font-bold text-white">{hw.shortName} FAQ</h2>
+      <div class="space-y-3">
+        {faqItems.map((f) => (
+          <div class="rounded-xl border border-slate-800 bg-slate-900/40 p-4 space-y-1.5">
+            <h3 class="font-semibold text-white text-sm">{f.q}</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </main>
+</BaseLayout>

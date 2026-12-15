@@ -1,0 +1,70 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { GUIDES_2026 } from "../../data/guides2026";
+
+const title = "Local AI Troubleshooting & Optimization Guides (2026) | LibreAIDeck";
+const description = "Fix Ollama CPU fallback, CUDA Out of Memory (OOM) in ComfyUI, slow Apple Silicon MLX speeds, and run Hugging Face GGUF models locally.";
+---
+
+<BaseLayout title={title} description={description}>
+  <main class="max-w-5xl mx-auto px-4 py-10 text-slate-200 space-y-8">
+    <header class="space-y-3">
+      <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-xs font-mono text-emerald-300">
+        2026 Technical Playbooks
+      </span>
+      <h1 class="text-3xl md:text-4xl font-extrabold text-white tracking-tight">
+        Local AI Fix, VRAM &amp; Speed Optimization Guides
+      </h1>
+      <p class="text-slate-300 max-w-3xl text-base leading-relaxed">
+        Copy-paste terminal fixes for the most common local AI bottlenecks: CUDA OOM crashes, Ollama falling back to CPU, Flash Attention + KV Cache tuning, and Apple Silicon MLX optimization.
+      </p>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      {GUIDES_2026.map((g) => (
+        <a href={`/guides/${g.slug}/`} class="group rounded-2xl border border-slate-800 bg-slate-900/75 hover:border-emerald-500/50 p-5 flex flex-col justify-between gap-4 transition">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-[11px] font-mono">
+              <span class="text-emerald-300">{g.badge}</span>
+              <span class="text-slate-500">{g.readTime}</span>
+            </div>
+            <h2 class="text-lg font-bold text-white group-hover:text-emerald-300 transition">{g.title}</h2>
+            <p class="text-xs text-slate-300 leading-relaxed">{g.summary}</p>
+          </div>
+          <div class="flex items-center justify-between text-xs pt-3 border-t border-slate-800/80">
+            <code class="text-[11px] font-mono text-slate-400 truncate max-w-[72%]">{g.quickFixCmd}</code>
+            <span class="text-emerald-400 font-semibold shrink-0">Read Fix →</span>
+          </div>
+        </a>
+      ))}
+    </div>
+
+    <section class="rounded-2xl border border-emerald-500/30 bg-emerald-950/20 p-5 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h2 class="text-base font-bold text-white">Not sure if your GPU has enough VRAM?</h2>
+        <p class="text-xs text-slate-300 mt-1">Test any 1B–120B model with KV Cache precision and estimated tok/s before downloading.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a href="/vram-calculator/" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">Open VRAM Calculator →</a>
+        <a href="/can/" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition">GPU × Model Matrix</a>
+      </div>
+    </section>
+  <!-- 2026_FLAGSHIP_GUIDES -->
+    <section class="space-y-3">
+      <h2 class="text-xl font-extrabold text-white">Featured Late-2026 Playbooks</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <a href="/guides/opencode-ollama-local-coding-agent/" class="rounded-2xl border border-emerald-500/40 bg-slate-900/90 hover:border-emerald-400 p-5 space-y-2 transition">
+          <span class="text-[11px] font-mono text-emerald-300">Offline Coding Agent · Interactive Config</span>
+          <h3 class="text-lg font-bold text-white">OpenCode + Ollama Local Coding Agent Setup</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">Replace $20–$200/mo cloud coding agents with a 100% offline terminal setup + instant opencode.json generator.</p>
+        </a>
+        <a href="/guides/best-local-llms-december-2026/" class="rounded-2xl border border-sky-500/40 bg-slate-900/90 hover:border-sky-400 p-5 space-y-2 transition">
+          <span class="text-[11px] font-mono text-sky-300">Dec 2026 Model Wave · Dense vs MoE</span>
+          <h3 class="text-lg font-bold text-white">Best Open-Weight Local LLMs (December 2026)</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">VRAM-estimated leaderboard for Qwen 3.5/3.6/3.8, Gemma 4 12B/26B MoE, DeepSeek-R1 14B, and GPT-OSS-20B.</p>
+        </a>
+      </div>
+    </section>
+
+  </main>
+</BaseLayout>

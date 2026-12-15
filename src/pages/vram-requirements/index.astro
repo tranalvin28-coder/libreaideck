@@ -1,0 +1,87 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { HARDWARE_LIST, MODEL_LIST, calcFootprint, evaluatePair } from "../../data/canMatrix";
+
+const groups = [
+  { type: "llm", label: "Local LLMs" },
+  { type: "img", label: "Image models" },
+  { type: "vid", label: "Video models" },
+].map((g) => ({
+  ...g,
+  models: MODEL_LIST.filter((m) => m.type === g.type)
+    .map((m) => {
+      const q4 = calcFootprint(m, 0.59, 8192);
+      const fit = HARDWARE_LIST.filter((h) => h.os === "cuda")
+        .sort((a, b) => a.usableGB - b.usableGB)
+        .find((h) => evaluatePair(h, m).verdict === "smooth");
+      return { m, q4, fit };
+    })
+    .sort((a, b) => a.q4.totalGB - b.q4.totalGB),
+}));
+---
+
+<BaseLayout
+  title="Local AI Model VRAM Requirements (2026): Qwen, Gemma 4, GPT-OSS, DeepSeek, FLUX"
+  description={`Estimated Q4 VRAM for ${MODEL_LIST.length} popular local AI models and the smallest GPU that runs each one fully in memory. Each model page adds Q5, Q8 and FP16.`}
+>
+  <main class="max-w-5xl mx-auto px-4 py-10 text-slate-100">
+    <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight mb-3">Local AI Model VRAM Requirements</h1>
+    <p class="text-slate-300 max-w-3xl mb-8">
+      How much VRAM each popular open model needs at Q4_K_M (8K context for LLMs), and the smallest NVIDIA card in our list that keeps it fully on the GPU (open a model for Q5, Q8 and FP16). Figures are estimates; see the <a href="/methodology/" class="text-emerald-400 hover:underline">methodology</a>.
+    </p>
+    {groups.filter((g) => g.models.length).map((g) => (
+      <section class="mb-8">
+        <h2 class="text-xl font-bold text-white mb-3">{g.label}</h2>
+        <div class="overflow-x-auto bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
+          <table class="w-full text-sm">
+            <thead class="text-left text-slate-400 text-xs uppercase">
+              <tr><th class="py-2 pr-4">Model</th><th class="py-2 pr-4">VRAM at Q4</th><th class="py-2">Smallest GPU that fits</th></tr>
+            </thead>
+            <tbody>
+              {g.models.map(({ m, q4, fit }) => (
+                <tr class="border-t border-slate-800">
+                  <td class="py-2 pr-4"><a href={`/vram-requirements/${m.slug}/`} class="text-emerald-400 hover:underline">{m.shortName}</a></td>
+                  <td class="py-2 pr-4 font-mono">{q4.totalGB} GB</td>
+                  <td class="py-2 text-slate-300">{fit ? fit.name : "No single card fits: use 2× 24GB GPUs or a 64GB+ Mac"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    ))}
+  
+    <!-- VRAM_HUB_EXTRA -->
+    <section class="mt-12 pt-8 border-t border-slate-800 space-y-6 text-slate-300 text-sm leading-relaxed">
+      <div class="space-y-2">
+        <h2 class="text-2xl font-bold text-white">Understanding Usable VRAM &amp; Quantization Overhead</h2>
+        <p>Advertised GPU memory is never 100% available to an AI model. On Windows and Linux desktops driving a monitor, the operating system and display compositor reserve roughly 0.7GB to 1.2GB of VRAM. On Apple Silicon Macs, macOS caps wired GPU memory at approximately 75% of total Unified Memory by default.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-1.5">
+          <h3 class="font-semibold text-emerald-400">Q4_K_M (The Consumer Sweet Spot)</h3>
+          <p class="text-xs text-slate-400">4-bit quantization cuts model weight size by ~70% compared to FP16 with minimal quality loss, requiring roughly 0.6GB of VRAM per billion parameters before context cache.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-1.5">
+          <h3 class="font-semibold text-emerald-400">KV Cache &amp; Context Scaling</h3>
+          <p class="text-xs text-slate-400">Expanding context from 4K to 32K tokens can add 2GB–6GB of extra VRAM usage. Enabling Flash Attention and Q8_0 KV Cache quantization cuts context memory nearly in half.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-1.5">
+          <h3 class="font-semibold text-emerald-400">Partial GPU Offloading</h3>
+          <p class="text-xs text-slate-400">When a model exceeds your VRAM by 2GB–4GB, llama.cpp and Ollama can spill remaining layers into system RAM. Generation still works, though speeds drop sharply across the PCIe bus.</p>
+        </div>
+      </div>
+      <div class="space-y-3">
+        <h2 class="text-xl font-bold text-white">Quick VRAM Sizing FAQ</h2>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/40 p-4 space-y-2">
+          <h3 class="font-semibold text-white">What is the best GPU VRAM tier for local AI in 2026?</h3>
+          <p class="text-xs text-slate-400">12GB VRAM (RTX 3060 12GB, RTX 4070) is the practical entry point for 14B LLMs and FLUX.1 image generation, while 16GB–24GB cards (RTX 5060 Ti 16GB, RTX 3090, RTX 4090) unlock 27B–32B coding and reasoning models at full GPU speed.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/40 p-4 space-y-2">
+          <h3 class="font-semibold text-white">Can I calculate exact VRAM for custom context lengths?</h3>
+          <p class="text-xs text-slate-400">Yes—use our interactive <a href="/vram-calculator/" class="text-emerald-400 hover:underline">Local AI VRAM Calculator</a> to test specific parameter sizes, quantization levels (Q2_K to FP16), and context lengths against your exact GPU.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</BaseLayout>

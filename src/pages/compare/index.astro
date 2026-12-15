@@ -17,5 +17,38 @@ const pageDesc = "Side-by-side VRAM, RAM, license, and local speed benchmarks co
         </a>
       ))}
     </div>
+  
+    <!-- COMPARE_HUB_EXTRA -->
+    <section class="mt-12 pt-8 border-t border-slate-800 space-y-6 text-slate-300 text-sm leading-relaxed">
+      <div class="space-y-2">
+        <h2 class="text-2xl font-bold text-white">How We Benchmark Local &amp; Open-Source AI Tools</h2>
+        <p>Every side-by-side comparison on LibreAIDeck evaluates tools on consumer hardware rather than cloud clusters. We test real-world memory overhead, startup friction, licensing terms, and sustained throughput on mainstream 8GB–24GB GPUs as well as Apple Silicon Unified Memory Macs.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-1.5">
+          <h3 class="font-semibold text-sky-400">1. True VRAM &amp; RAM Overhead</h3>
+          <p class="text-xs text-slate-400">We measure actual GPU memory usage with 8K–32K context windows active, accounting for OS display buffers, KV Cache growth, and CPU offload penalties when weights exceed VRAM.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-1.5">
+          <h3 class="font-semibold text-sky-400">2. Setup &amp; Maintenance Friction</h3>
+          <p class="text-xs text-slate-400">We distinguish single-installer desktop apps (like LM Studio and Jan) from Docker-first web stacks (Open WebUI, LobeChat, LibreChat) and CLI engines (Ollama, llama.cpp, vLLM).</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-1.5">
+          <h3 class="font-semibold text-sky-400">3. Offline Privacy &amp; Licensing</h3>
+          <p class="text-xs text-slate-400">Each matchup highlights whether a tool runs 100% air-gapped without mandatory accounts, and flags permissive MIT/Apache-2.0 licenses versus commercial or source-available restrictions.</p>
+        </div>
+      </div>
+      <div class="space-y-3">
+        <h2 class="text-xl font-bold text-white">Frequently Asked Questions</h2>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/40 p-4 space-y-2">
+          <h3 class="font-semibold text-white">Which local LLM runner is fastest on 8GB and 12GB GPUs?</h3>
+          <p class="text-xs text-slate-400">Ollama, LM Studio, and raw llama.cpp share the same underlying C++ inference engine, so raw tokens/sec are nearly identical when using the same GGUF quantization and Flash Attention settings. Choose Ollama for CLI/API automation or LM Studio for visual layer offloading.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/40 p-4 space-y-2">
+          <h3 class="font-semibold text-white">Should I compare tools by parameter count or quantization?</h3>
+          <p class="text-xs text-slate-400">Always compare at the same quantization tier (typically Q4_K_M for consumer GPUs). A 14B model at Q4_K_M uses roughly 9GB of weights plus KV Cache, fitting cleanly on 12GB–16GB cards while outperforming smaller unquantized models.</p>
+        </div>
+      </div>
+    </section>
   </main>
 </BaseLayout>

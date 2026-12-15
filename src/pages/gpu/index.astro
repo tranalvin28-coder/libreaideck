@@ -1,0 +1,194 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { HARDWARE_LIST, MODEL_LIST, evaluatePair } from "../../data/canMatrix";
+
+const pageTitle = "Local AI GPU Benchmarks & VRAM Guide (2026)";
+const pageDesc = "Compare RTX, Mac Apple Silicon, and CPU hardware for local LLMs, FLUX.1, and Wan 2.2. Check usable VRAM, memory bandwidth, and tok/s.";
+
+const gpuSummaries = HARDWARE_LIST.map((hw) => {
+  const evals = MODEL_LIST.map((m) => ({ model: m, res: evaluatePair(hw, m) }));
+  const smooth = evals.filter((e) => e.res.verdict === "smooth");
+  const tight = evals.filter((e) => e.res.verdict === "tight");
+  const topLLM = smooth
+    .filter((e) => e.model.type === "llm")
+    .sort((a, b) => b.model.paramsB - a.model.paramsB)[0];
+  return {
+    hw,
+    smoothCount: smooth.length,
+    tightCount: tight.length,
+    topLLMName: topLLM ? topLLM.model.shortName : "3B–4B Quantized",
+  };
+});
+
+const cudaGpus = gpuSummaries.filter((g) => g.hw.os === "cuda");
+const macGpus = gpuSummaries.filter((g) => g.hw.os === "mac");
+const cpuSystems = gpuSummaries.filter((g) => g.hw.os === "cpu");
+
+const faqItems = [
+  {
+    q: "What matters more for local LLM speed: VRAM capacity or memory bandwidth?",
+    a: "VRAM capacity determines which models fit completely on the GPU without crashing or spilling to slow system RAM. Once a model fits in VRAM, memory bandwidth (GB/s) dictates your actual generation speed in tokens per second."
+  },
+  {
+    q: "Why is usable VRAM lower than the advertised GPU memory?",
+    a: "Operating systems and desktop compositors reserve 0.7GB–1.2GB of VRAM on Windows and Linux. On Apple Silicon Macs, macOS caps wired GPU memory at roughly 75% of total Unified Memory by default."
+  },
+  {
+    q: "Is an RTX 3060 12GB or RTX 4060 8GB better for local AI in 2026?",
+    a: "The RTX 3060 12GB is generally more versatile for local AI because its 12GB VRAM and 360 GB/s memory bus fit 12B–14B LLMs and FLUX.1 image models at full GPU speed, whereas 8GB cards force partial CPU offloading."
+  }
+];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://libreaideck.com/" },
+        { "@type": "ListItem", "position": 2, "name": "Local AI GPUs", "item": "https://libreaideck.com/gpu/" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": faqItems.map((f) => ({
+        "@type": "Question",
+        "name": f.q,
+        "acceptedAnswer": { "@type": "Answer", "text": f.a }
+      }))
+    }
+  ]
+};
+---
+
+<BaseLayout title={pageTitle} description={pageDesc}>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <main class="max-w-6xl mx-auto px-4 py-10 space-y-10">
+    <nav class="text-xs text-slate-400 flex items-center gap-2" aria-label="Breadcrumb">
+      <a href="/" class="hover:text-emerald-400">Home</a>
+      <span>/</span>
+      <span class="text-slate-200">GPUs &amp; Local AI Hardware</span>
+    </nav>
+
+    <header class="space-y-3">
+      <h1 class="text-3xl md:text-4xl font-extrabold text-white tracking-tight">
+        Local AI GPU Benchmarks &amp; Compatibility Directory (2026)
+      </h1>
+      <p class="text-slate-300 max-w-3xl leading-relaxed">
+        Select your exact NVIDIA RTX card, Apple Silicon Mac, or CPU-only system below to inspect usable VRAM headroom, memory bandwidth (GB/s), real-world model compatibility (Qwen 3.5, Gemma 4, DeepSeek-R1, FLUX.1, Wan 2.2), and tuned Ollama or MLX launch flags.
+      </p>
+      <div class="flex flex-wrap gap-3 pt-2 text-xs">
+        <a href="/vram-calculator/" class="px-3.5 py-2 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25 font-medium">
+          Open VRAM Calculator →
+        </a>
+        <a href="/local-ai-pc-builder/" class="px-3.5 py-2 rounded-lg bg-sky-500/15 border border-sky-500/40 text-sky-300 hover:bg-sky-500/25 font-medium">
+          Local AI PC Builder →
+        </a>
+        <a href="/vram-requirements/" class="px-3.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 hover:border-slate-500 font-medium">
+          Model VRAM Requirements →
+        </a>
+      </div>
+    </header>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">NVIDIA CUDA GPUs (Desktop &amp; Workstation)</h2>
+      <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900/60">
+        <table class="w-full text-sm text-left">
+          <thead class="text-xs uppercase text-slate-400 bg-slate-950/70 border-b border-slate-800">
+            <tr>
+              <th class="py-3 px-4">GPU Model</th>
+              <th class="py-3 px-4">Total / Usable VRAM</th>
+              <th class="py-3 px-4">Bandwidth</th>
+              <th class="py-3 px-4">Top Smooth LLM (Q4)</th>
+              <th class="py-3 px-4">Models Tested</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800">
+            {cudaGpus.map(({ hw, smoothCount, topLLMName }) => (
+              <tr class="hover:bg-slate-800/40 transition">
+                <td class="py-3 px-4 font-semibold">
+                  <a href={`/gpu/${hw.slug}/`} class="text-emerald-400 hover:underline">{hw.name}</a>
+                </td>
+                <td class="py-3 px-4 font-mono text-slate-200">{hw.vramGB}GB / {hw.usableGB}GB</td>
+                <td class="py-3 px-4 font-mono text-slate-300">{hw.bandwidthGBs} GB/s</td>
+                <td class="py-3 px-4 text-slate-200">{topLLMName}</td>
+                <td class="py-3 px-4 text-xs text-slate-400">{smoothCount} smooth fits</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    {macGpus.length > 0 && (
+      <section class="space-y-4">
+        <h2 class="text-2xl font-bold text-white">Apple Silicon Macs (Unified Memory &amp; MLX)</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {macGpus.map(({ hw, smoothCount, topLLMName }) => (
+            <a href={`/gpu/${hw.slug}/`} class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-emerald-500/50 transition block space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase text-sky-400">Apple Silicon</span>
+                <span class="text-xs font-mono text-slate-400">{hw.bandwidthGBs} GB/s</span>
+              </div>
+              <h3 class="text-lg font-bold text-white">{hw.name}</h3>
+              <p class="text-xs text-slate-400">Usable GPU Pool: ~{hw.usableGB}GB · Top Smooth LLM: {topLLMName}</p>
+              <p class="text-xs text-emerald-400 font-medium">{smoothCount} models run smoothly →</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {cpuSystems.length > 0 && (
+      <section class="space-y-4">
+        <h2 class="text-2xl font-bold text-white">CPU-Only &amp; System RAM Configurations</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {cpuSystems.map(({ hw, smoothCount, topLLMName }) => (
+            <a href={`/gpu/${hw.slug}/`} class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-amber-500/50 transition block space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase text-amber-400">CPU / RAM Inference</span>
+                <span class="text-xs font-mono text-slate-400">{hw.bandwidthGBs} GB/s</span>
+              </div>
+              <h3 class="text-lg font-bold text-white">{hw.name}</h3>
+              <p class="text-xs text-slate-400">Usable RAM Pool: ~{hw.usableGB}GB · Top Practical LLM: {topLLMName}</p>
+              <p class="text-xs text-amber-300 font-medium">{smoothCount} lightweight models supported →</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section class="pt-6 border-t border-slate-800 space-y-6 text-sm text-slate-300 leading-relaxed">
+      <div class="space-y-2">
+        <h2 class="text-2xl font-bold text-white">How to Choose the Right GPU for Local AI</h2>
+        <p>
+          Local inference is predominantly memory-bandwidth bound during token generation and memory-capacity bound during model loading. Unlike 3D gaming—where shader clocks and ray-tracing cores dominate—running quantized GGUF or MLX weights rewards high VRAM capacity (12GB, 16GB, or 24GB) paired with wide memory buses (256-bit or 384-bit GDDR6/GDDR7, or high-bandwidth Apple Silicon Unified Memory).
+        </p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4 space-y-1.5">
+          <h3 class="font-semibold text-emerald-400">8GB Entry Tier</h3>
+          <p class="text-xs text-slate-400">Best for 7B–9B LLMs (Qwen 3.5 9B, Llama 3.1 8B) at Q4_K_M, SDXL image generation, and Whisper audio transcription. Tight for 14B models.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4 space-y-1.5">
+          <h3 class="font-semibold text-emerald-400">12GB–16GB Sweet Spot</h3>
+          <p class="text-xs text-slate-400">Unlocks 12B–14B reasoning and coding models (Gemma 4 12B, DeepSeek-R1 14B, Qwen 2.5 14B) plus quantized FLUX.1 image pipelines at full GPU speed.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-4 space-y-1.5">
+          <h3 class="font-semibold text-emerald-400">24GB+ Workstation Tier</h3>
+          <p class="text-xs text-slate-400">Handles 27B–35B MoE models (Qwen 3.6 35B-A3B, DeepSeek-R1 32B), long 32K–64K coding contexts, and local Wan 2.2 video generation without PCIe bottlenecks.</p>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <h2 class="text-xl font-bold text-white">Frequently Asked Questions</h2>
+        {faqItems.map((f) => (
+          <div class="rounded-xl border border-slate-800 bg-slate-900/40 p-4 space-y-1.5">
+            <h3 class="font-semibold text-white">{f.q}</h3>
+            <p class="text-xs text-slate-400">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </main>
+</BaseLayout>

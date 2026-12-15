@@ -1,0 +1,254 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import {
+  HARDWARE_LIST,
+  MODEL_LIST,
+  QUANT_OPTIONS,
+  calcFootprint,
+  evaluatePair,
+  isGoldenPair,
+  type ModelSpec,
+} from "../../data/canMatrix";
+
+export async function getStaticPaths() {
+  return MODEL_LIST.map((model) => ({ params: { model: model.slug }, props: { model } }));
+}
+
+interface Props {
+  model: ModelSpec;
+}
+
+const { model } = Astro.props;
+const isLLM = model.type === "llm";
+const q4 = calcFootprint(model, 0.59, 8192);
+const quantRows = QUANT_OPTIONS.map((q) => ({ ...q, ...calcFootprint(model, q.mult, 8192) }));
+const ctxRows = isLLM
+  ? [4096, 8192, 16384, 32768].map((ctx) => ({ ctx, ...calcFootprint(model, 0.59, ctx) }))
+  : [];
+
+const hwRows = HARDWARE_LIST.map((hw) => ({ hw, ev: evaluatePair(hw, model) })).sort(
+  (a, b) => a.hw.usableGB - b.hw.usableGB,
+);
+const smooth = hwRows.filter((r) => r.ev.verdict === "smooth");
+const cheapestSmooth = smooth.filter((r) => r.hw.os === "cuda")[0] ?? smooth[0];
+const macSmooth = smooth.find((r) => r.hw.os === "mac");
+
+const kind = isLLM ? "LLM" : model.type === "img" ? "image model" : "video model";
+const title = `${model.shortName} VRAM Requirements (2026): Q4, Q8 & FP16 + Which GPUs Fit`;
+const description = `${model.shortName} needs about ${q4.totalGB} GB at Q4_K_M${isLLM ? " with 8K context" : ""}. See estimated VRAM for every quantization${isLLM ? " and context length" : ""}, plus which RTX GPUs and Macs run it.`;
+const minCardText = cheapestSmooth
+  ? `${cheapestSmooth.hw.name} (${cheapestSmooth.hw.usableGB} GB usable)`
+  : "no single consumer GPU in our list";
+
+const faq = [
+  {
+    q: `How much VRAM does ${model.shortName} need?`,
+    a: `About ${q4.totalGB} GB at Q4_K_M${isLLM ? " with an 8K context" : ""} (${q4.weightsGB} GB of weights${isLLM ? ` + ${q4.kvGB} GB KV cache` : ""} + ${q4.overheadGB} GB runtime overhead). At Q8_0 it needs about ${quantRows[2].totalGB} GB and at FP16 about ${quantRows[3].totalGB} GB.`,
+  },
+  {
+    q: `What is the cheapest GPU that runs ${model.shortName}?`,
+    a: cheapestSmooth
+      ? `In our list, the smallest card that keeps ${model.shortName} fully in memory at Q4_K_M is the ${minCardText}.${macSmooth ? ` On Apple Silicon, a ${macSmooth.hw.name} also fits it.` : ""}`
+      : `None of the single consumer GPUs or Macs in our list fit ${model.shortName} at Q4_K_M. Use two 24GB GPUs, a Mac with 64GB+ unified memory, or a rented cloud GPU.`,
+  },
+  {
+    q: `Can ${model.shortName} run on 8GB or 12GB of VRAM?`,
+    a: (() => {
+      const r8 = hwRows.find((r) => r.hw.slug === "rtx-4060-8gb")!.ev.verdict;
+      const r12 = hwRows.find((r) => r.hw.slug === "rtx-3060-12gb")!.ev.verdict;
+      const say = (v: string) => (v === "smooth" ? "yes, fully on the GPU" : v === "tight" ? "only with partial CPU offload (slower)" : v === "cuda_only" ? "not supported" : "no, it runs out of memory");
+      return `On an 8GB card (e.g. RTX 4060): ${say(r8)}. On a 12GB card (e.g. RTX 3060 12GB): ${say(r12)}.`;
+    })(),
+  },
+];
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+};
+
+const verdictBadge = (v: string) =>
+  v === "smooth"
+    ? ["Fits", "bg-emerald-500/20 text-emerald-300"]
+    : v === "tight"
+      ? ["Partial offload", "bg-amber-500/20 text-amber-300"]
+      : v === "cuda_only"
+        ? ["CUDA only", "bg-rose-500/20 text-rose-300"]
+        : ["Out of memory", "bg-rose-500/20 text-rose-300"];
+
+const cloudGpuLabel = q4.totalGB <= 22 ? "RTX 4090 (24GB)" : q4.totalGB <= 44 ? "RTX A6000 / L40S (48GB)" : "NVIDIA A100 (80GB)";
+const cloudHourlyEst = q4.totalGB <= 22 ? "~$0.34–$0.59/hr" : q4.totalGB <= 44 ? "~$0.69–$0.99/hr" : "~$1.19–$1.64/hr";
+const buyHardwareName = cheapestSmooth ? cheapestSmooth.hw.name : "Mac Studio 64GB / RTX 5090 32GB";
+const buyAmazonQuery = cheapestSmooth ? cheapestSmooth.hw.amazonQuery : "Mac+Studio+64GB";
+
+const related = MODEL_LIST.filter((m) => m.slug !== model.slug && m.type === model.type)
+  .sort((a, b) => Math.abs(a.paramsB - model.paramsB) - Math.abs(b.paramsB - model.paramsB))
+  .slice(0, 8);
+---
+
+<BaseLayout title={title} description={description}>
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  <main class="max-w-5xl mx-auto px-4 py-10 text-slate-100">
+    <nav class="text-xs text-slate-400 mb-5 flex flex-wrap gap-1.5">
+      <a href="/" class="hover:text-emerald-400">Home</a><span>/</span>
+      <a href="/vram-requirements/" class="hover:text-emerald-400">Model VRAM Requirements</a><span>/</span>
+      <span class="text-slate-200">{model.shortName}</span>
+    </nav>
+
+    <header class="mb-8">
+      <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight mb-3">{model.shortName} VRAM Requirements</h1>
+      <p class="text-slate-300 text-base md:text-lg leading-relaxed max-w-3xl">
+        {model.name} needs about <strong class="text-white">{q4.totalGB} GB</strong> of VRAM or unified memory at Q4_K_M{isLLM ? " with an 8K context" : ""}.
+        {cheapestSmooth ? <> The smallest card in our list that runs it fully in memory is the <a href={`/gpu/${cheapestSmooth.hw.slug}/`} class="text-emerald-400 hover:underline font-semibold">{cheapestSmooth.hw.name}</a>.</> : <> No single consumer GPU in our list fits it at Q4.</>}
+      </p>
+      <p class="text-xs text-slate-400 mt-2">Use case: {model.useCase}</p>
+    </header>
+
+    <section class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 mb-8">
+      <h2 class="text-xl font-bold text-white mb-1">VRAM by quantization</h2>
+      <p class="text-xs text-slate-400 mb-4">{isLLM ? "8K context, " : ""}including {q4.overheadGB} GB runtime overhead{model.type === "img" ? " and ~2.8 GB of text encoders" : ""}.</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="text-left text-slate-400 text-xs uppercase">
+            <tr><th class="py-2 pr-4">Quantization</th><th class="py-2 pr-4">Weights</th>{isLLM && <th class="py-2 pr-4">KV cache</th>}<th class="py-2">Total</th></tr>
+          </thead>
+          <tbody>
+            {quantRows.map((r) => (
+              <tr class="border-t border-slate-800">
+                <td class="py-2 pr-4 text-slate-200">{r.label}</td>
+                <td class="py-2 pr-4 font-mono">{r.weightsGB} GB</td>
+                {isLLM && <td class="py-2 pr-4 font-mono">{r.kvGB} GB</td>}
+                <td class="py-2 font-mono text-white font-semibold">{r.totalGB} GB</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-slate-300 mt-4">{model.quantNote}</p>
+    </section>
+
+    {isLLM && (
+      <section class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 mb-8">
+        <h2 class="text-xl font-bold text-white mb-1">VRAM by context length (Q4_K_M)</h2>
+        <p class="text-xs text-slate-400 mb-4">Longer context grows the KV cache. Q8_0 KV cache roughly halves it.</p>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          {ctxRows.map((r) => (
+            <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3">
+              <div class="text-xs text-slate-400">{r.ctx / 1024}K tokens</div>
+              <div class="text-lg font-mono font-bold text-white">{r.totalGB} GB</div>
+              <div class="text-[11px] text-slate-500">KV {r.kvGB} GB</div>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 mb-8">
+      <h2 class="text-xl font-bold text-white mb-1">Which GPUs and Macs can run {model.shortName}?</h2>
+      <p class="text-xs text-slate-400 mb-4">Q4_K_M{isLLM ? ", 8K context" : ""}. Speeds are estimates from memory bandwidth, not lab tests.</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="text-left text-slate-400 text-xs uppercase">
+            <tr><th class="py-2 pr-4">Hardware</th><th class="py-2 pr-4">Usable</th><th class="py-2 pr-4">Result</th><th class="py-2">Est. speed</th></tr>
+          </thead>
+          <tbody>
+            {hwRows.map(({ hw, ev }) => {
+              const [label, cls] = verdictBadge(ev.verdict);
+              return (
+                <tr class="border-t border-slate-800">
+                  <td class="py-2 pr-4">
+                    <a href={`/can/${hw.slug}-run-${model.slug}/`} class="text-emerald-400 hover:underline">{hw.name}</a> <a href={`/gpu/${hw.slug}/`} class="ml-1.5 text-[11px] text-slate-400 hover:text-sky-400">(specs)</a>
+                  </td>
+                  <td class="py-2 pr-4 font-mono text-slate-300">{hw.usableGB} GB</td>
+                  <td class="py-2 pr-4"><span class={`px-2 py-0.5 rounded text-xs font-semibold ${cls}`}>{label}</span></td>
+                  <td class="py-2 font-mono text-slate-300">{ev.speedLabel}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 mb-8">
+      <h2 class="text-xl font-bold text-white mb-1">Run {model.shortName}: Local Upgrade vs. Cloud GPU</h2>
+      <p class="text-xs text-slate-400 mb-4">
+        {cheapestSmooth
+          ? `Needs ~${q4.totalGB} GB VRAM at Q4_K_M. Buy a local card if you run models daily, or rent by the hour for short tests.`
+          : `At ~${q4.totalGB} GB VRAM (Q4_K_M), ${model.shortName} exceeds single 24GB consumer GPUs—renting cloud VRAM avoids $2,500+ workstation upfront costs.`}
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class={`rounded-xl border p-4 flex flex-col justify-between ${!cheapestSmooth ? "bg-indigo-950/30 border-indigo-500/50" : "bg-slate-950/80 border-slate-800"}`}>
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">Instant Cloud GPU</span>
+              <span class="text-xs font-mono text-slate-300">{cloudHourlyEst}</span>
+            </div>
+            <h3 class="text-base font-bold text-white mb-1">Rent {cloudGpuLabel} on RunPod</h3>
+            <p class="text-xs text-slate-300 leading-relaxed mb-4">
+              Spin up a pre-configured PyTorch / Ollama / llama.cpp container in under 60 seconds with full {q4.totalGB} GB+ VRAM headroom and pay only by the minute.
+            </p>
+          </div>
+          <a href="https://runpod.io?ref=xhjwok0s" target="_blank" rel="nofollow sponsored noopener" class="block w-full text-center px-4 py-2.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition">
+            Launch {cloudGpuLabel} on RunPod →
+          </a>
+        </div>
+
+        <div class={`rounded-xl border p-4 flex flex-col justify-between ${cheapestSmooth ? "bg-emerald-950/20 border-emerald-500/40" : "bg-slate-950/80 border-slate-800"}`}>
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Local Hardware</span>
+              <span class="text-xs font-mono text-slate-300">Zero API fees</span>
+            </div>
+            <h3 class="text-base font-bold text-white mb-1">{cheapestSmooth ? `Minimum Fit: ${buyHardwareName}` : `Workstation Option: ${buyHardwareName}`}</h3>
+            <p class="text-xs text-slate-300 leading-relaxed mb-4">
+              {cheapestSmooth
+                ? `Keeps ${model.shortName} fully inside ${cheapestSmooth.hw.usableGB} GB usable memory at Q4_K_M without slow system RAM swapping.`
+                : `High unified memory or multi-GPU setups let you run ${model.shortName} offline with full privacy and zero recurring hourly bills.`}
+            </p>
+          </div>
+          <a href={`https://www.amazon.com/s?k=${buyAmazonQuery}&tag=libreaideck-20`} target="_blank" rel="nofollow sponsored noopener" class="block w-full text-center px-4 py-2.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition">
+            Check {buyHardwareName} Prices on Amazon →
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 mb-8">
+      <h2 class="text-xl font-bold text-white mb-3">Run it locally</h2>
+      <pre class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs text-emerald-300 overflow-x-auto"><code>{model.ollamaCmd}</code></pre>
+      {model.mlxCmd && (
+        <>
+          <p class="text-xs text-slate-400 mt-3 mb-1">Apple Silicon (MLX):</p>
+          <pre class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs text-emerald-300 overflow-x-auto"><code>{model.mlxCmd}</code></pre>
+        </>
+      )}
+      <p class="text-xs text-slate-400 mt-3">
+        Want to try your own settings? Use the <a href="/vram-calculator/" class="text-emerald-400 hover:underline">VRAM calculator</a>.
+        How we estimate: <a href="/methodology/" class="text-emerald-400 hover:underline">methodology</a>.
+      </p>
+    </section>
+
+    <section class="mb-8">
+      <h2 class="text-xl font-bold text-white mb-3">{model.shortName} VRAM FAQ</h2>
+      <div class="space-y-3">
+        {faq.map((f) => (
+          <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-4">
+            <h3 class="font-semibold text-white mb-1">{f.q}</h3>
+            <p class="text-sm text-slate-300">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-lg font-bold text-white mb-3">VRAM requirements for other {kind}s</h2>
+      <div class="flex flex-wrap gap-2">
+        {related.map((m) => (
+          <a href={`/vram-requirements/${m.slug}/`} class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-200 hover:border-emerald-500">{m.shortName}</a>
+        ))}
+      </div>
+    </section>
+  </main>
+</BaseLayout>

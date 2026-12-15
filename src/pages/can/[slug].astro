@@ -1,0 +1,547 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import {
+  HARDWARE_LIST,
+  MODEL_LIST,
+  evaluatePair,
+  getAlternatives,
+  getNeighborComparisons,
+  getActionPlan,
+  isGoldenPair,
+  type HardwareSpec,
+  type ModelSpec,
+} from "../../data/canMatrix";
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const hw of HARDWARE_LIST) {
+    for (const model of MODEL_LIST) {
+      paths.push({
+        params: { slug: `${hw.slug}-run-${model.slug}` },
+        props: { hw, model },
+      });
+    }
+  }
+  return paths;
+}
+
+interface Props {
+  hw: HardwareSpec;
+  model: ModelSpec;
+}
+
+const { hw, model } = Astro.props;
+const isGolden = isGoldenPair(hw.slug, model.slug);
+const { q4, verdict, speedLabel, quantRows, ctxRows } = evaluatePair(hw, model);
+const alternatives = getAlternatives(hw, model);
+const comparisons = getNeighborComparisons(hw, model);
+const actionPlan = getActionPlan(hw, model, verdict, q4.totalGB);
+
+const shortSpeed = speedLabel.replace(" tokens/sec", " tok/s").replace(" per image", "/img");
+const pageTitle =
+  verdict === "smooth"
+    ? `Can ${hw.shortName} Run ${model.shortName}? Yes (${shortSpeed})`
+    : verdict === "tight"
+      ? `Can ${hw.shortName} Run ${model.shortName}? Tight Fit (OOM Fix)`
+      : verdict === "cuda_only"
+        ? `Can ${hw.shortName} Run ${model.shortName}? No (CUDA Required)`
+        : `Can ${hw.shortName} Run ${model.shortName}? No (OOM + Fixes)`;
+
+const verdictShort =
+  verdict === "smooth"
+    ? `Yes — ${hw.shortName} runs ${model.shortName} (Q4_K_M) cleanly at ${speedLabel} using ${q4.totalGB} GB of ${hw.usableGB} GB usable memory.`
+    : verdict === "tight"
+      ? `Borderline — ${model.shortName} needs ${q4.totalGB} GB vs. ${hw.usableGB} GB usable on ${hw.shortName}, requiring partial CPU/RAM offloading (${speedLabel}).`
+      : verdict === "cuda_only"
+        ? `No — ${model.shortName} requires an NVIDIA CUDA GPU and does not run natively on ${hw.shortName}.`
+        : `No — ${model.shortName} (Q4_K_M) requires ${q4.totalGB} GB, exceeding ${hw.shortName}'s ${hw.usableGB} GB usable ceiling by ${(q4.totalGB - hw.usableGB).toFixed(1)} GB.`;
+
+const faqItems = [
+  { q: `Can ${hw.name} run ${model.name} locally?`, a: verdictShort },
+  {
+    q: `How much VRAM does ${model.shortName} need at Q4_K_M with 8K context?`,
+    a: `At Q4_K_M quantization, ${model.name} requires ${q4.totalGB} GB total memory: ${q4.weightsGB} GB for model weights, ${q4.kvGB} GB for the 8K KV Cache, and ${q4.overheadGB} GB for CUDA/Metal runtime overhead. ${model.quantNote}`,
+  },
+  {
+    q: `What speed can I expect on ${hw.shortName} running ${model.shortName}?`,
+    a: `Based on ${hw.shortName}'s ${hw.bandwidthGBs} GB/s memory bandwidth${model.activeParamsB ? ` and ${model.shortName}'s ${model.activeParamsB}B active MoE architecture` : ""}, expected throughput is ${speedLabel}. ${hw.bottleneckNote}`,
+  },
+  {
+    q: `How can I reduce VRAM usage or boost speed for ${model.shortName} on ${hw.shortName}?`,
+    a: `${hw.tuningTip} If you still hit memory limits, drop to 4K context or switch to one of the smaller models verified for ${hw.shortName} above.`,
+  },
+];
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqItems.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
+  })),
+};
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: "https://libreaideck.com/" },
+    { "@type": "ListItem", position: 2, name: "Hardware × Model Matrix", item: "https://libreaideck.com/can/" },
+    {
+      "@type": "ListItem",
+      position: 3,
+      name: `${hw.shortName} + ${model.shortName}`,
+      item: `https://libreaideck.com/can/${hw.slug}-run-${model.slug}/`,
+    },
+  ],
+};
+
+// Prioritize linking to Golden indexable pages first to concentrate PageRank
+const sameHwLinks = MODEL_LIST.filter((m) => m.slug !== model.slug)
+  .sort((a, b) => Number(isGoldenPair(hw.slug, b.slug)) - Number(isGoldenPair(hw.slug, a.slug)))
+  .slice(0, 6);
+
+const sameModelLinks = HARDWARE_LIST.filter((h) => h.slug !== hw.slug)
+  .sort((a, b) => Number(isGoldenPair(b.slug, model.slug)) - Number(isGoldenPair(a.slug, model.slug)))
+  .slice(0, 6);
+
+const badgeClasses =
+  verdict === "smooth"
+    ? "bg-emerald-500 text-slate-950"
+    : verdict === "tight"
+      ? "bg-amber-400 text-slate-950"
+      : "bg-rose-500 text-white";
+
+const badgeText =
+  verdict === "smooth"
+    ? "YES · FITS IN MEMORY"
+    : verdict === "tight"
+      ? "TIGHT FIT · PARTIAL OFFLOAD"
+      : verdict === "cuda_only"
+        ? "NO · CUDA REQUIRED"
+        : "NO · OUT OF MEMORY (OOM)";
+
+const cardClasses =
+  verdict === "smooth"
+    ? "border-emerald-500/40 bg-emerald-950/20"
+    : verdict === "tight"
+      ? "border-amber-500/40 bg-amber-950/20"
+      : "border-rose-500/40 bg-rose-950/20";
+
+const initialPct = Math.min(100, Math.round((q4.totalGB / Math.max(1, hw.usableGB)) * 100));
+const barColor =
+  verdict === "smooth" ? "bg-emerald-400" : verdict === "tight" ? "bg-amber-400" : "bg-rose-500";
+---
+
+<BaseLayout title={pageTitle} description={verdictShort} noindex={!isGolden}>
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+
+  <main class="max-w-5xl mx-auto px-4 py-10 text-slate-100">
+    <nav class="text-xs text-slate-400 mb-5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap gap-1.5">
+        <a href="/" class="hover:text-emerald-400">Home</a>
+        <span>/</span>
+        <a href="/can/" class="hover:text-emerald-400">Hardware × Model Matrix</a>
+        <span>/</span>
+        <span class="text-slate-200">{hw.shortName} + {model.shortName}</span>
+      </div>
+      <span class="px-2.5 py-0.5 rounded-full bg-slate-900 border border-slate-800 text-[11px] font-mono text-emerald-400">
+        Estimated Dec 2026 · GGUF / MLX / Ollama
+      </span>
+    </nav>
+
+    <header class="mb-7">
+      <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight mb-3">
+        Can {hw.name} Run {model.name}?
+      </h1>
+      <p class="text-slate-300 text-base md:text-lg leading-relaxed max-w-3xl">
+        {verdictShort}
+      </p>
+      <p class="text-xs text-slate-400 mt-2">
+        Best for: <strong class="text-slate-300">{model.useCase}</strong>
+      </p>
+      <p class="text-xs text-slate-400 mt-1">
+        Full breakdown: <a href={`/vram-requirements/${model.slug}/`} class="text-emerald-400 hover:underline">{model.shortName} VRAM requirements on every GPU</a>
+      </p>
+    </header>
+
+    <!-- VERDICT CARD + INTERACTIVE MINI-TOOL -->
+    <section
+      class={`rounded-2xl border p-5 md:p-6 mb-8 ${cardClasses}`}
+      data-usable={hw.usableGB}
+      data-cuda-blocked={model.cudaOnly && hw.os !== "cuda" ? "1" : "0"}
+      id="verdict-card"
+    >
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="space-y-4 flex-1">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span id="live-badge" class={`px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide ${badgeClasses}`}>
+              {badgeText}
+            </span>
+            <span class="px-3 py-1 rounded-full text-xs font-mono bg-slate-800 text-emerald-300 border border-slate-700">
+              Est. Speed: {speedLabel}
+            </span>
+            <span class="px-3 py-1 rounded-full text-xs font-mono bg-slate-900 text-slate-300 border border-slate-700">
+              Bandwidth: {hw.bandwidthGBs} GB/s
+            </span>
+            {model.activeParamsB && (
+              <span class="px-3 py-1 rounded-full text-xs font-mono bg-indigo-950 text-indigo-300 border border-indigo-700/60">
+                MoE: {model.activeParamsB}B Active / {model.paramsB}B Total
+              </span>
+            )}
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-mono">
+              <span class="text-slate-300">
+                Memory Load (<span id="live-ctx-label">8K Context</span>, Q4_K_M)
+              </span>
+              <span id="live-ratio" class="font-bold text-white">
+                {q4.totalGB} GB / {hw.usableGB} GB ({Math.round((q4.totalGB / Math.max(1, hw.usableGB)) * 100)}%)
+              </span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+              <div
+                id="live-bar"
+                class={`h-full transition-all duration-300 ${barColor}`}
+                style={`width: ${initialPct}%`}
+              ></div>
+            </div>
+          </div>
+
+          {ctxRows.length > 0 && (
+            <div class="flex flex-wrap items-center gap-2 pt-0.5">
+              <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mr-1">
+                Test Context:
+              </span>
+              {ctxRows.map((c) => (
+                <button
+                  type="button"
+                  class={`ctx-btn px-2.5 py-1 rounded-lg text-xs font-mono border transition cursor-pointer ${
+                    c.ctxLabel === "8K"
+                      ? "bg-emerald-500 text-slate-950 border-emerald-400 font-bold"
+                      : "bg-slate-950/80 text-slate-300 border-slate-700 hover:border-emerald-400"
+                  }`}
+                  data-ctx={c.ctxLabel}
+                  data-total={c.totalGB}
+                  data-kv={(c.kvGB + c.overheadGB).toFixed(2)}
+                >
+                  {c.ctxLabel}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+            <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+              <div class="text-[11px] text-slate-400 uppercase">Usable Memory</div>
+              <div class="text-lg font-bold text-white">{hw.usableGB} GB</div>
+            </div>
+            <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+              <div class="text-[11px] text-slate-400 uppercase">Q4_K_M Total</div>
+              <div id="live-total" class="text-lg font-bold text-emerald-300">{q4.totalGB} GB</div>
+            </div>
+            <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+              <div class="text-[11px] text-slate-400 uppercase">Model Weights</div>
+              <div class="text-lg font-bold text-white">{q4.weightsGB} GB</div>
+            </div>
+            <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+              <div class="text-[11px] text-slate-400 uppercase">KV + Overhead</div>
+              <div id="live-kv" class="text-lg font-bold text-sky-300">{(q4.kvGB + q4.overheadGB).toFixed(2)} GB</div>
+            </div>
+          </div>
+
+          <div class="pt-1 space-y-2.5">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
+                  Recommended CLI Command (Ollama / GGUF):
+                </span>
+                <button
+                  type="button"
+                  class="copy-btn text-[11px] font-mono px-2.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 transition cursor-pointer"
+                  data-copy={model.ollamaCmd}
+                >
+                  Copy
+                </button>
+              </div>
+              <code class="block bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs font-mono text-emerald-300 overflow-x-auto">
+                {model.ollamaCmd}
+              </code>
+            </div>
+
+            {hw.os === "mac" && model.mlxCmd && (
+              <div class="bg-sky-950/40 border border-sky-700/40 rounded-lg p-3">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[11px] uppercase tracking-wider text-sky-300 font-semibold">
+                    Apple Silicon Speed Boost (Native MLX — up to 1.5x–2.5x faster):
+                  </span>
+                  <button
+                    type="button"
+                    class="copy-btn text-[11px] font-mono px-2.5 py-0.5 rounded bg-sky-900 hover:bg-sky-800 text-sky-200 border border-sky-700 transition cursor-pointer"
+                    data-copy={model.mlxCmd}
+                  >
+                    Copy MLX
+                  </button>
+                </div>
+                <code class="block bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs font-mono text-sky-300 overflow-x-auto">
+                  {model.mlxCmd}
+                </code>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <aside class="lg:w-72 shrink-0 bg-slate-950/90 border border-slate-800 rounded-xl p-4 space-y-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-200">
+            {verdict === "smooth" ? "Scale Up or Compare" : "Recommended Fix"}
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            {verdict === "smooth"
+              ? `Your ${hw.shortName} handles ${model.shortName} locally. Need 70B reasoning or 32K context without buying a workstation?`
+              : `${model.shortName} exceeds ${hw.shortName}'s limits. Rent a 24GB+ NVIDIA GPU by the hour on RunPod or step up your VRAM tier:`}
+          </p>
+          <a href="https://runpod.io?ref=xhjwok0s" target="_blank" rel="nofollow sponsored noopener" class="block w-full text-center px-4 py-2.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition">
+            {q4.totalGB > 22 ? "Rent 48GB+ GPU on RunPod →" : "Rent RTX 3090 24GB on RunPod (~$0.22/hr) →"}
+          </a>
+          <a href={`https://www.amazon.com/s?k=${hw.amazonQuery}&tag=libreaideck-20`} target="_blank" rel="nofollow sponsored noopener" class="block w-full text-center px-4 py-2.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition">
+            Check {hw.shortName} Prices on Amazon →
+          </a>
+          <a href="/can-i-run-it/" class="block w-full text-center text-[11px] text-emerald-400 hover:underline pt-1">
+            Open Full VRAM &amp; KV Cache Simulator →
+          </a>
+        </aside>
+      </div>
+    </section>
+
+    <section class="mb-8 bg-slate-900/80 border border-slate-800 rounded-2xl p-5 md:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="text-xl font-bold text-white">{actionPlan.title}</h2>
+        <button
+          type="button"
+          class="copy-btn text-xs font-mono px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 transition cursor-pointer"
+          data-copy={actionPlan.envCmd}
+        >
+          Copy Playbook Command
+        </button>
+      </div>
+      <p class="text-sm text-slate-300 mb-4 leading-relaxed">
+        <strong>Real-world bottleneck:</strong> {hw.bottleneckNote} {model.quantNote}
+      </p>
+      <ol class="list-decimal list-inside space-y-2 text-sm text-slate-300 mb-4">
+        {actionPlan.steps.map((s) => <li>{s}</li>)}
+      </ol>
+      <pre class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-xs font-mono text-emerald-300 overflow-x-auto"><code>{actionPlan.envCmd}</code></pre>
+    </section>
+
+    <section class="mb-8">
+      <h2 class="text-xl font-bold mb-3">{model.shortName} Quantization Breakdown on {hw.shortName} (8K Context)</h2>
+      <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/70">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-900 text-xs uppercase text-slate-400 border-b border-slate-800">
+            <tr>
+              <th class="px-4 py-3">Quantization</th>
+              <th class="px-4 py-3">Weights</th>
+              <th class="px-4 py-3">KV + Runtime</th>
+              <th class="px-4 py-3">Total Needed</th>
+              <th class="px-4 py-3">Status on {hw.shortName}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800/80 text-slate-200">
+            {quantRows.map((r) => (
+              <tr>
+                <td class="px-4 py-3 font-mono text-xs font-semibold">{r.label}</td>
+                <td class="px-4 py-3">{r.weightsGB} GB</td>
+                <td class="px-4 py-3">{(r.kvGB + r.overheadGB).toFixed(2)} GB</td>
+                <td class="px-4 py-3 font-bold">{r.totalGB} GB</td>
+                <td class="px-4 py-3">
+                  <span class={`px-2 py-0.5 rounded text-xs font-semibold ${r.status === "Fits Cleanly" ? "bg-emerald-500/20 text-emerald-300" : r.status === "Partial Offload" ? "bg-amber-500/20 text-amber-300" : "bg-rose-500/20 text-rose-300"}`}>
+                    {r.status}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    {ctxRows.length > 0 && (
+      <section class="mb-8">
+        <h2 class="text-xl font-bold mb-3">Context Window &amp; KV Cache Impact (Q4_K_M)</h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          {ctxRows.map((c) => (
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+              <div class="text-xs font-mono text-slate-400">{c.ctxLabel} Context</div>
+              <div class="text-xl font-bold text-white mt-1">{c.totalGB} GB</div>
+              <div class="text-[11px] text-slate-400 mt-1">KV Cache: {c.kvGB} GB</div>
+              <div class={`text-xs font-semibold mt-2 ${c.fits ? "text-emerald-400" : "text-rose-400"}`}>
+                {c.fits ? "Fits in memory" : "Exceeds usable ceiling"}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section class="mb-8">
+      <h2 class="text-xl font-bold mb-3">{model.shortName}: {hw.shortName} vs. Closest Hardware Alternatives</h2>
+      <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/70">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-900 text-xs uppercase text-slate-400 border-b border-slate-800">
+            <tr>
+              <th class="px-4 py-3">Hardware</th>
+              <th class="px-4 py-3">Usable Memory</th>
+              <th class="px-4 py-3">Bandwidth</th>
+              <th class="px-4 py-3">Est. Speed</th>
+              <th class="px-4 py-3">Verdict</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800/80 text-slate-200">
+            {comparisons.map((c) => (
+              <tr class={c.isCurrent ? "bg-emerald-950/25" : ""}>
+                <td class="px-4 py-3 font-semibold">
+                  {c.isCurrent ? (
+                    <span class="text-emerald-300">{c.hw.shortName} (Current)</span>
+                  ) : (
+                    <a href={`/can/${c.hw.slug}-run-${model.slug}/`} class="text-sky-400 hover:underline">{c.hw.shortName}</a>
+                  )}
+                </td>
+                <td class="px-4 py-3">{c.hw.usableGB} GB</td>
+                <td class="px-4 py-3">{c.hw.bandwidthGBs} GB/s</td>
+                <td class="px-4 py-3 font-mono text-xs">{c.ev.speedLabel}</td>
+                <td class="px-4 py-3">
+                  <span class={`px-2 py-0.5 rounded text-xs font-semibold ${c.ev.verdict === "smooth" ? "bg-emerald-500/20 text-emerald-300" : c.ev.verdict === "tight" ? "bg-amber-500/20 text-amber-300" : "bg-rose-500/20 text-rose-300"}`}>
+                    {c.ev.verdict === "smooth" ? "Smooth" : c.ev.verdict === "tight" ? "Tight / Offload" : "OOM / Unsupported"}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    {alternatives.length > 0 && (
+      <section class="mb-8">
+        <h2 class="text-xl font-bold mb-3">Best Models Verified to Run Smoothly on {hw.shortName}</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {alternatives.map(({ model: alt, ev }) => (
+            <a href={`/can/${hw.slug}-run-${alt.slug}/`} class="block bg-slate-900/80 hover:bg-slate-800/80 border border-slate-800 rounded-xl p-4 transition">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="font-bold text-white text-sm">{alt.shortName}</span>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">{ev.q4.totalGB} GB</span>
+              </div>
+              <p class="text-xs text-slate-400 line-clamp-2 mb-2">{alt.useCase}</p>
+              <div class="text-xs font-mono text-emerald-400">{ev.speedLabel} →</div>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section class="mb-8 bg-slate-900/40 border border-slate-800/80 rounded-xl p-4 text-xs text-slate-400 leading-relaxed">
+      <strong class="text-slate-200">How we calculate this:</strong> Total memory = <code class="text-slate-300">(Total Parameters × Quantization Multiplier) + (Context / 1000 × KV_per_1K) + 0.8 GB CUDA/Metal Runtime</code>. Token speed is derived from memory-bandwidth saturation (<code class="text-slate-300">~72% of {hw.bandwidthGBs} GB/s ÷ {model.activeParamsB ? `active MoE weights (${model.activeParamsB}B active)` : "active weight size"}</code>) when 100% resident in VRAM/Unified Memory, with heavy penalties applied once PCIe or SSD swap offloading begins.
+    </section>
+
+    <section class="mb-10 bg-slate-900/60 border border-slate-800 rounded-2xl p-5 md:p-6">
+      <h2 class="text-xl font-bold mb-4">Frequently Asked Questions</h2>
+      <div class="space-y-4">
+        {faqItems.map((f) => (
+          <div>
+            <h3 class="font-semibold text-white text-base mb-1">{f.q}</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t border-slate-800">
+      <div>
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-3">More Models on {hw.shortName}</h3>
+        <ul class="space-y-2 text-sm">
+          {sameHwLinks.map((m) => (
+            <li><a href={`/can/${hw.slug}-run-${m.slug}/`} class="text-emerald-400 hover:underline">Can {hw.shortName} run {m.shortName}? →</a></li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-3">{model.shortName} on Other Hardware</h3>
+        <ul class="space-y-2 text-sm">
+          {sameModelLinks.map((h) => (
+            <li><a href={`/can/${h.slug}-run-${model.slug}/`} class="text-emerald-400 hover:underline">Can {h.shortName} run {model.shortName}? →</a></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script is:inline>
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const text = btn.getAttribute("data-copy") || "";
+        try {
+          await navigator.clipboard.writeText(text);
+          const orig = btn.textContent;
+          btn.textContent = "Copied ✓";
+          setTimeout(() => { btn.textContent = orig; }, 1600);
+        } catch {}
+      });
+    });
+
+    const card = document.getElementById("verdict-card");
+    if (card) {
+      const usable = parseFloat(card.getAttribute("data-usable") || "8");
+      const cudaBlocked = card.getAttribute("data-cuda-blocked") === "1";
+      const btns = document.querySelectorAll(".ctx-btn");
+      const elTotal = document.getElementById("live-total");
+      const elKv = document.getElementById("live-kv");
+      const elCtx = document.getElementById("live-ctx-label");
+      const elRatio = document.getElementById("live-ratio");
+      const elBar = document.getElementById("live-bar");
+      const elBadge = document.getElementById("live-badge");
+
+      btns.forEach((b) => {
+        b.addEventListener("click", () => {
+          const ctx = b.getAttribute("data-ctx") || "8K";
+          const total = parseFloat(b.getAttribute("data-total") || "0");
+          const kv = b.getAttribute("data-kv") || "0";
+          const pctRaw = Math.round((total / Math.max(1, usable)) * 100);
+          const pctBar = Math.min(100, pctRaw);
+
+          btns.forEach((x) => {
+            x.classList.remove("bg-emerald-500", "text-slate-950", "border-emerald-400", "font-bold");
+            x.classList.add("bg-slate-950/80", "text-slate-300", "border-slate-700");
+          });
+          b.classList.remove("bg-slate-950/80", "text-slate-300", "border-slate-700");
+          b.classList.add("bg-emerald-500", "text-slate-950", "border-emerald-400", "font-bold");
+
+          if (elTotal) elTotal.textContent = `${total} GB`;
+          if (elKv) elKv.textContent = `${kv} GB`;
+          if (elCtx) elCtx.textContent = `${ctx} Context`;
+          if (elRatio) elRatio.textContent = `${total} GB / ${usable} GB (${pctRaw}%)`;
+          if (elBar) {
+            elBar.style.width = `${pctBar}%`;
+            elBar.className = "h-full transition-all duration-300 " + (
+              cudaBlocked ? "bg-rose-500" : total <= usable ? "bg-emerald-400" : total <= usable * 1.45 ? "bg-amber-400" : "bg-rose-500"
+            );
+          }
+          if (elBadge && !cudaBlocked) {
+            if (total <= usable) {
+              elBadge.textContent = "YES · FITS IN MEMORY";
+              elBadge.className = "px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-emerald-500 text-slate-950";
+            } else if (total <= usable * 1.45) {
+              elBadge.textContent = "TIGHT FIT · PARTIAL OFFLOAD";
+              elBadge.className = "px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-amber-400 text-slate-950";
+            } else {
+              elBadge.textContent = "NO · OUT OF MEMORY (OOM)";
+              elBadge.className = "px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-rose-500 text-white";
+            }
+          }
+        });
+      });
+    }
+  </script>
+</BaseLayout>

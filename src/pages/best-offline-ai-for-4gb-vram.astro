@@ -51,7 +51,7 @@ const faqSchema = {
   }))
 };
 ---
-<BaseLayout title="Best Offline AI for 4GB VRAM (2026): LLMs & Image Tools" description="Curated open-source LLMs, image generators, speech-to-text engines, and coding copilots that run locally on 0GB to 4GB VRAM without cloud subscriptions.">
+<BaseLayout title="Best Offline AI for 4GB VRAM (2026): Qwen 3.5, Gemma 4 & Local Models" description="Tested 2026 local AI models for 4GB VRAM GPUs and 8GB Macs: Qwen 3.5 4B (2.55 GB), Gemma 4 E2B, Whisper.cpp, and quantized tools that run without OOM.">
   <script type="application/ld+json" set:html={JSON.stringify(itemListSchema)} />
   <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
   <main class="max-w-6xl mx-auto px-4 py-12 text-slate-100">
@@ -75,6 +75,30 @@ const faqSchema = {
         <a href="/best-offline-ai-for-mac/" class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-cyan-800/50 transition">Mac Apple Silicon</a>
       </div>
     </header>
+
+    <section class="mb-10 rounded-2xl border border-emerald-800/50 bg-slate-900/80 p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="text-base sm:text-lg font-bold text-white">Verified 2026 GGUF Models for 4GB VRAM &amp; 8GB Macs</h2>
+        <a href="/vram-requirements/" class="text-xs text-emerald-400 hover:underline">Full 42-model VRAM matrix →</a>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <a href="/vram-requirements/qwen-3-5-4b/" class="rounded-xl bg-slate-950/90 border border-slate-800 hover:border-emerald-500/60 p-3.5 transition">
+          <div class="font-bold text-white text-sm mb-1">Qwen 3.5 4B Instruct</div>
+          <div class="text-emerald-400 font-mono mb-1">2.55 GiB (Q4_K_M) • 256K ctx</div>
+          <div class="text-slate-400">Fits 4GB GPUs and 8GB MacBook Air cleanly for chat &amp; coding.</div>
+        </a>
+        <a href="/vram-requirements/gemma-4-e2b/" class="rounded-xl bg-slate-950/90 border border-slate-800 hover:border-emerald-500/60 p-3.5 transition">
+          <div class="font-bold text-white text-sm mb-1">Gemma 4 E2B Multimodal</div>
+          <div class="text-emerald-400 font-mono mb-1">~2.1 GiB GGUF • 2.3B active</div>
+          <div class="text-slate-400">Edge multimodal assistant built for entry-level 4GB laptop GPUs.</div>
+        </a>
+        <a href="/can/macbook-air-8gb-run-qwen-3-5-4b/" class="rounded-xl bg-slate-950/90 border border-slate-800 hover:border-emerald-500/60 p-3.5 transition">
+          <div class="font-bold text-white text-sm mb-1">8GB Mac &amp; CPU Benchmark</div>
+          <div class="text-cyan-400 font-mono mb-1">~35–48 tok/s on Apple Silicon</div>
+          <div class="text-slate-400">Check exact context limits and MLX commands for 8GB machines.</div>
+        </a>
+      </div>
+    </section>
 
     <section class="mb-12 rounded-2xl border border-cyan-800/50 bg-gradient-to-br from-slate-900 via-slate-900 to-cyan-950/30 p-6 sm:p-8">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">

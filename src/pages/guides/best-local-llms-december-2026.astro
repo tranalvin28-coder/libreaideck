@@ -1,0 +1,167 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const title = "Best Open-Weight Local LLMs (December 2026): Picks by VRAM Tier | LibreAIDeck";
+const description = "December 2026 ranking of the best offline LLMs by GPU VRAM (8GB, 12GB, 16GB, 24GB): Qwen 3.5/3.6/3.8, Gemma 4, DeepSeek-R1, and GPT-OSS-20B.";
+---
+
+<BaseLayout title={title} description={description}>
+  <main class="max-w-5xl mx-auto px-4 py-10 text-slate-200 space-y-9">
+    <nav class="text-xs text-slate-400 flex items-center gap-2">
+      <a href="/" class="hover:text-white">Home</a>
+      <span>/</span>
+      <a href="/guides/" class="hover:text-white">Guides</a>
+      <span>/</span>
+      <span class="text-slate-300">Best Local LLMs (Dec 2026)</span>
+    </nav>
+
+    <header class="space-y-3">
+      <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+        <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">Updated December 2026</span>
+        <span class="text-slate-400">VRAM-Estimated Leaderboard · Dense &amp; Sparse MoE</span>
+      </div>
+      <h1 class="text-3xl md:text-4xl font-extrabold text-white tracking-tight">
+        Best Open-Weight Local LLMs in December 2026 (By VRAM Tier)
+      </h1>
+      <p class="text-slate-300 text-base max-w-3xl leading-relaxed">
+        The biggest shift in late 2026 local AI is the rise of <strong>sparse Mixture-of-Experts (MoE)</strong> models alongside tighter 9B–27B dense releases. Filter by your exact GPU or Mac memory below to see which models run at 100% speed without CPU offload.
+      </p>
+    </header>
+
+    <!-- INTERACTIVE TIER FILTER -->
+    <section class="space-y-4">
+      <div class="flex flex-wrap gap-2" id="m26-tabs">
+        <button type="button" data-tier="all" class="m26-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 cursor-pointer">All VRAM Tiers</button>
+        <button type="button" data-tier="8gb" class="m26-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white cursor-pointer">8GB VRAM</button>
+        <button type="button" data-tier="12gb" class="m26-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white cursor-pointer">12GB VRAM</button>
+        <button type="button" data-tier="16gb" class="m26-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white cursor-pointer">16GB VRAM</button>
+        <button type="button" data-tier="24gb" class="m26-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white cursor-pointer">24GB+ VRAM</button>
+      </div>
+
+      <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-950/80">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead class="bg-slate-900 text-xs uppercase text-slate-400 border-b border-slate-800">
+            <tr>
+              <th class="px-4 py-3">Model (Late 2026)</th>
+              <th class="px-4 py-3">Architecture</th>
+              <th class="px-4 py-3">Q4_K_M VRAM</th>
+              <th class="px-4 py-3">Min GPU Tier</th>
+              <th class="px-4 py-3">Best Strength</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800/80 text-slate-200">
+            <tr class="m26-row" data-tier="8gb">
+              <td class="px-4 py-3 font-bold text-white">Qwen 3.5 9B</td>
+              <td class="px-4 py-3 font-mono text-xs">Dense (9B)</td>
+              <td class="px-4 py-3 font-mono text-emerald-300">~6.6 GB</td>
+              <td class="px-4 py-3">8GB GPU / 16GB Mac</td>
+              <td class="px-4 py-3">All-round daily chat, coding &amp; tool use on 8GB cards</td>
+            </tr>
+            <tr class="m26-row" data-tier="12gb">
+              <td class="px-4 py-3 font-bold text-white">Gemma 4 12B</td>
+              <td class="px-4 py-3 font-mono text-xs">Dense Multimodal (12B)</td>
+              <td class="px-4 py-3 font-mono text-emerald-300">~8.5 GB</td>
+              <td class="px-4 py-3">12GB GPU / 16GB Mac</td>
+              <td class="px-4 py-3">Native text + vision + audio with long context headroom</td>
+            </tr>
+            <tr class="m26-row" data-tier="12gb">
+              <td class="px-4 py-3 font-bold text-white">DeepSeek-R1 Distill 14B</td>
+              <td class="px-4 py-3 font-mono text-xs">Dense Reasoning (14B)</td>
+              <td class="px-4 py-3 font-mono text-emerald-300">~10.2 GB</td>
+              <td class="px-4 py-3">12GB GPU / 24GB Mac</td>
+              <td class="px-4 py-3">Step-by-step math, architecture planning &amp; logic</td>
+            </tr>
+            <tr class="m26-row" data-tier="16gb">
+              <td class="px-4 py-3 font-bold text-white">GPT-OSS-20B</td>
+              <td class="px-4 py-3 font-mono text-xs">Open-Weight (20B)</td>
+              <td class="px-4 py-3 font-mono text-emerald-300">~13.4 GB</td>
+              <td class="px-4 py-3">16GB GPU / 24GB Mac</td>
+              <td class="px-4 py-3">Fast structured outputs, JSON tool calling &amp; reasoning</td>
+            </tr>
+            <tr class="m26-row" data-tier="16gb">
+              <td class="px-4 py-3 font-bold text-white">Gemma 4 26B-A4B (MoE)</td>
+              <td class="px-4 py-3 font-mono text-xs text-sky-300">Sparse MoE (4B active)</td>
+              <td class="px-4 py-3 font-mono text-emerald-300">~15.0 GB (IQ4_XS)</td>
+              <td class="px-4 py-3">16GB GPU / 24GB Mac</td>
+              <td class="px-4 py-3">Blazing fast token speed on mid-bandwidth GPUs &amp; Macs</td>
+            </tr>
+            <tr class="m26-row" data-tier="24gb">
+              <td class="px-4 py-3 font-bold text-white">Qwen 3.8 27B</td>
+              <td class="px-4 py-3 font-mono text-xs">Dense Flagship (27B)</td>
+              <td class="px-4 py-3 font-mono text-emerald-300">~17.8 GB</td>
+              <td class="px-4 py-3">24GB GPU / 32GB Mac</td>
+              <td class="px-4 py-3">Top single-GPU coding &amp; complex instruction following</td>
+            </tr>
+            <tr class="m26-row" data-tier="24gb">
+              <td class="px-4 py-3 font-bold text-white">Qwen 3.6 35B-A3B (MoE)</td>
+              <td class="px-4 py-3 font-mono text-xs text-sky-300">Sparse MoE (3B active)</td>
+              <td class="px-4 py-3 font-mono text-emerald-300">~21.8 GB</td>
+              <td class="px-4 py-3">24GB GPU / 32GB Mac</td>
+              <td class="px-4 py-3">100+ tok/s coding agent speed on RTX 3090 / 4090</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- WHY MOE WINS IN LATE 2026 -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-300 leading-relaxed">
+      <article class="rounded-2xl border border-slate-800 bg-slate-900/65 p-5 space-y-2.5">
+        <h2 class="text-lg font-bold text-white">Dense vs. Sparse MoE: Which Should You Download?</h2>
+        <p>
+          A <strong>dense model</strong> (like Qwen 3.8 27B or DeepSeek-R1 14B) activates 100% of its weights for every single token. That maximizes deep reasoning accuracy per gigabyte of VRAM, but caps generation speed on lower-bandwidth hardware like base Apple Silicon Macs or 128-bit GPUs.
+        </p>
+        <p>
+          A <strong>sparse MoE model</strong> (like Qwen 3.6 35B-A3B or Gemma 4 26B-A4B) requires enough total VRAM to store all experts, yet only reads 3B–4B active parameters per token. That gives you 30B-class knowledge at 4B-class speed—ideal for autonomous coding agents like OpenCode that run dozens of back-to-back turns.
+        </p>
+      </article>
+
+      <article class="rounded-2xl border border-slate-800 bg-slate-900/65 p-5 space-y-2.5">
+        <h2 class="text-lg font-bold text-white">Quantization Rules: Q4_K_M vs IQ4_XS</h2>
+        <p>
+          Do not blindly default to Q8_0 or FP16 on consumer GPUs. Across late-2026 benchmarks, <strong>Q4_K_M</strong> preserves ~98%+ of coding and reasoning accuracy while running nearly 1.8x faster than Q8_0.
+        </p>
+        <p>
+          When a 20B–27B model misses your VRAM ceiling by 1–1.5 GB (for example, fitting Gemma 4 26B-A4B onto a 16GB RTX 5060 Ti), dropping one notch to <strong>IQ4_XS</strong> (importance-matrix 4-bit quantization) keeps the entire model inside GPU memory without sacrificing coherence—far better than letting layers spill onto system RAM.
+        </p>
+      </article>
+    </section>
+
+    <section class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <span class="text-slate-400 font-semibold">Check exact fit on your hardware:</span>
+      <div class="flex flex-wrap gap-3">
+        <a href="/vram-calculator/" class="text-emerald-400 hover:underline font-bold">Open VRAM &amp; Speed Calculator →</a>
+        <a href="/local-ai-pc-builder/" class="text-emerald-400 hover:underline">2026 PC &amp; Mac Builder →</a>
+        <a href="/guides/opencode-ollama-local-coding-agent/" class="text-sky-400 hover:underline">OpenCode + Ollama Agent Guide →</a>
+      </div>
+    </section>
+
+    <script is:inline>
+      document.querySelectorAll(".m26-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const t = tab.getAttribute("data-tier");
+          document.querySelectorAll(".m26-tab").forEach((x) => {
+            x.className = "m26-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white cursor-pointer";
+          });
+          tab.className = "m26-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 cursor-pointer";
+          document.querySelectorAll(".m26-row").forEach((row) => {
+            row.style.display = (t === "all" || row.getAttribute("data-tier") === t) ? "" : "none";
+          });
+        });
+      });
+    </script>
+  <!-- 2026_BEST_LLMS_DEEP_EXPANSION -->
+    <section class="rounded-2xl border border-slate-800 bg-slate-900/65 p-5 md:p-6 space-y-4 text-sm text-slate-300 leading-relaxed">
+      <h2 class="text-xl font-bold text-white">How to Benchmark Any New Model on Your Own GPU in 60 Seconds</h2>
+      <p>
+        Synthetic leaderboards rarely reflect real-world local performance because prompt-processing speed (prefill) and long-context degradation vary wildly by GPU architecture. Before committing to a 15–20 GB download, run a quick standardized check in Ollama with verbose timing enabled (<code class="text-emerald-300">ollama run &lt;model&gt; --verbose</code>).
+      </p>
+      <ul class="list-disc list-inside space-y-2">
+        <li><strong>Prompt Eval Rate (prefill):</strong> Measures how fast your GPU ingests codebases or PDFs. Expect 300–1,200+ tok/s on modern NVIDIA CUDA cards and 80–250 tok/s on Apple Silicon.</li>
+        <li><strong>Eval Rate (generation):</strong> Measures live reading speed. Anything above <strong>20 tok/s</strong> feels comfortable for chat; <strong>45+ tok/s</strong> is ideal for multi-step coding agents like OpenCode or Aider.</li>
+        <li><strong>VRAM Headroom Check:</strong> Always leave at least <strong>1.0–1.5 GB</strong> of free VRAM below your card's physical capacity so Windows/Linux display buffers and 16K–32K KV Caches never trigger silent PCIe RAM offloading.</li>
+      </ul>
+    </section>
+
+  </main>
+</BaseLayout>

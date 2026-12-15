@@ -5,6 +5,7 @@ import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { fit, TITLE_MAX, DESC_MAX } from "../../utils/seo";
 import comparePairsAll from "../compare/_pairs.json";
+import { getToolWorkflowProfile } from "../../data/toolUseCases";
 
 export async function getStaticPaths() {
   const tools = await getCollection("tools");
@@ -112,7 +113,7 @@ const faqList = [
   },
   {
     q: `Can ${tool.name} run on MacBook Apple Silicon or an RTX 3060 12GB?`,
-    a: `${tool.platforms.includes("macOS") ? "Yes, " + tool.name + " supports macOS Apple Silicon (M1/M2/M3/M4)" : tool.name + " targets Linux/Windows GPUs"} and fits mid-range GPUs like the NVIDIA RTX 3060 12GB. Typical workflow: ${typicalWorkflow(tool.real_test_summary)}`,
+    a: `${tool.platforms.includes("macOS") ? "Apple Silicon Macs (M1–M4) are supported" : "There is no native macOS build, so Apple Silicon is not a good fit"}. ${tool.min_vram_gb <= 12 ? `An RTX 3060 12GB clears the ${tool.min_vram_gb === 0 ? "CPU-only" : tool.min_vram_gb + " GB VRAM"} minimum.` : `An RTX 3060 12GB is below the ${tool.min_vram_gb} GB VRAM minimum, so plan on a 16GB–24GB card or a rented cloud GPU.`}`,
   },
 ];
 
@@ -182,6 +183,21 @@ const breadcrumbSchema = {
   "@type": "BreadcrumbList",
   itemListElement: breadcrumbItems,
 };
+const workflowProfile = getToolWorkflowProfile({
+  slug: tool.slug || Astro.params.slug || "",
+  name: tool.name,
+  category: tool.category,
+  license: tool.license,
+  min_vram_gb: tool.min_vram_gb,
+  min_ram_gb: tool.min_ram_gb,
+  runs_offline: tool.runs_offline,
+  requires_signup: tool.requires_signup,
+  platforms: tool.platforms || [],
+  alternatives: tool.alternatives || [],
+  tags: tool.tags || [],
+  short_description: tool.short_description || tool.description || "",
+});
+
 ---
 
 <BaseLayout
@@ -503,35 +519,17 @@ const breadcrumbSchema = {
   
     <!-- LIBREAIDECK_HIGH_INTENT_BLOCK -->
     <section class="space-y-4 pt-6 border-t border-slate-800">
-      <h2 class="text-xl font-bold text-white">High-Intent Use Cases: Running {tool.name} Locally &amp; Offline</h2>
+      <h2 class="text-xl font-bold text-white">{workflowProfile.sectionTitle}</h2>
       <p class="text-sm text-slate-300 leading-relaxed">
-        Developers and creators searching for a <strong>free {tool.name} setup</strong> or <strong>offline {tool.category} workflow</strong> typically evaluate three practical scenarios before installing:
+        {workflowProfile.intro}
       </p>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-        <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-1.5">
-          <h3 class="font-semibold text-emerald-400">1. Zero-Subscription Privacy</h3>
-          <p class="text-xs text-slate-300 leading-relaxed">
-            {tool.runs_offline
-              ? `Run ${tool.name} offline on local hardware with ${tool.requires_signup ? "optional account/API setup" : "no mandatory sign-up or metered cloud credits"}, keeping prompts, files, and outputs local.`
-              : `Self-host ${tool.name} on your own infrastructure to retain control over data flow, model endpoints, and recurring usage costs.`}
-          </p>
-        </div>
-        <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-1.5">
-          <h3 class="font-semibold text-emerald-400">2. Hardware &amp; Memory Fit</h3>
-          <p class="text-xs text-slate-300 leading-relaxed">
-            {tool.min_vram_gb === 0
-              ? `Built to run on CPU with ${tool.min_ram_gb}GB+ RAM (0GB VRAM), making it practical for laptops, MacBooks, and servers without a dedicated GPU.`
-              : `Starts at ${tool.min_vram_gb}GB VRAM and ${tool.min_ram_gb}GB RAM; pairs well with RTX 3060 12GB and 8GB desktop/laptop GPUs${tool.platforms.includes("macOS") ? ", as well as Apple Silicon unified memory" : ""}.`}
-          </p>
-        </div>
-        <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-1.5">
-          <h3 class="font-semibold text-emerald-400">3. Replacing Paid Tools</h3>
-          <p class="text-xs text-slate-300 leading-relaxed">
-            {primaryAlt
-              ? `Commonly evaluated as a local or open-source alternative to ${allAlts} when teams want predictable local throughput instead of per-seat or per-token billing.`
-              : `Best suited when you want local control, custom model weights, and ${tool.license} licensing without ongoing cloud fees.`}
-          </p>
-        </div>
+        {workflowProfile.cards.map((card) => (
+          <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-1.5">
+            <h3 class="font-semibold text-emerald-400">{card.heading}</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">{card.body}</p>
+          </div>
+        ))}
       </div>
     </section>
   

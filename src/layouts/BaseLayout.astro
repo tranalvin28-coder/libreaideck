@@ -5,18 +5,27 @@ interface Props {
   title: string;
   description?: string;
   ogType?: 'website' | 'article';
+  noindex?: boolean;
 }
 
-const {
-  title,
+const { title,
   description = "Open-source and local AI tools directory reviewed for offline use, hardware specs, and privacy.",
-  ogType = 'website',
-} = Astro.props;
+  ogType = 'website', noindex = false } = Astro.props;
 
 const siteOrigin = (Astro.site ?? new URL('https://libreaideck.com')).toString().replace(/\/$/, '');
 const canonicalURL = new URL(Astro.url.pathname, siteOrigin).toString();
 const normalizedCanonical = canonicalURL.endsWith("/") ? canonicalURL : `${canonicalURL}/`;
 const ogImageURL = `${siteOrigin}/og-image.png`;
+const _trimWord = (str: string, max: number) => {
+  const clean = String(str || "").replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max - 1);
+  const sp = cut.lastIndexOf(" ");
+  return (sp > max * 0.6 ? cut.slice(0, sp) : cut).replace(/[\s\-|,:;]+$/, "") + "…";
+};
+const safeTitle = _trimWord(title, 62);
+const safeDescription = _trimWord(description, 152);
+
 ---
 
 <!doctype html>
@@ -33,8 +42,8 @@ const ogImageURL = `${siteOrigin}/og-image.png`;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="google-site-verification" content="JPLSqONrld2-oFmc7LMo2gUkmNwuyz6TsnBY-8wSid0" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
+    <title>{safeTitle}</title>
+    <meta name="description" content={safeDescription} />
     <link rel="canonical" href={normalizedCanonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
@@ -52,6 +61,7 @@ const ogImageURL = `${siteOrigin}/og-image.png`;
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageURL} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
   </head>
   <body class="bg-slate-950 text-slate-100 min-h-screen antialiased overflow-x-hidden">
     <header class="border-b border-slate-800/80 bg-slate-950/90 backdrop-blur sticky top-0 z-40">
@@ -69,8 +79,16 @@ const ogImageURL = `${siteOrigin}/og-image.png`;
           <a href="/best-offline-ai-tools/" class="hover:text-white transition whitespace-nowrap shrink-0">All Tools</a>
           <a href="/vram/cpu-only/" class="hover:text-white transition whitespace-nowrap shrink-0">CPU-Only</a>
           <a href="/vram/8gb/" class="hover:text-white transition whitespace-nowrap shrink-0">≤8GB VRAM</a>
+          <a href="/best-offline-ai-for-rtx-3060-12gb/" class="hover:text-white transition whitespace-nowrap shrink-0">12GB VRAM</a>
+          <a href="/vram-calculator/" class="hover:text-white transition whitespace-nowrap shrink-0">VRAM Calc</a>
+          <a href="/vram-requirements/" class="hover:text-white transition whitespace-nowrap shrink-0">Model VRAM</a>
+          <a href="/gpu/" class="hover:text-white transition whitespace-nowrap shrink-0">GPUs</a>
+          <a href="/guides/" class="hover:text-white transition whitespace-nowrap shrink-0">Guides</a>
+          <a href="/hardware/" class="hover:text-white transition whitespace-nowrap shrink-0">Hardware</a>
+          <a href="/local-ai-pc-builder/" class="hover:text-white transition whitespace-nowrap shrink-0">PC Builder</a>
           <a href="/alternatives/" class="text-emerald-400 hover:text-emerald-300 font-medium transition whitespace-nowrap shrink-0">Alternatives</a>
           <a href="/compare/" class="hover:text-white transition whitespace-nowrap shrink-0">Compare</a>
+          <a href="/can/" class="text-amber-300 hover:text-amber-200 font-medium transition whitespace-nowrap shrink-0">GPU Matrix</a>
           <a href="/can-i-run-it/" class="hidden md:inline-block font-medium text-emerald-400 hover:text-emerald-300 transition whitespace-nowrap shrink-0">Can I Run It?</a>
         </nav>
       </div>

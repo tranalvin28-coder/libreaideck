@@ -1,0 +1,56 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { HARDWARE_LIST, MODEL_LIST, evaluatePair } from "../../data/canMatrix";
+---
+
+<BaseLayout
+  title={`Local AI Hardware × Model Compatibility Matrix (${HARDWARE_LIST.length * MODEL_LIST.length} Pairs) | LibreAIDeck`}
+  description={`Browse ${HARDWARE_LIST.length * MODEL_LIST.length} estimated VRAM, KV Cache, and token speed breakdowns across RTX 3060, RTX 4060, RTX 3090, and Apple Silicon MacBooks.`}
+>
+  <main class="max-w-6xl mx-auto px-4 py-10 text-slate-100">
+    <header class="mb-8">
+      <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight mb-3">
+        Local AI Hardware × Model Compatibility Matrix
+      </h1>
+      <p class="text-slate-400 max-w-3xl">
+        Direct VRAM, KV Cache, and estimated token speed breakdowns for <strong>{HARDWARE_LIST.length * MODEL_LIST.length} hardware-and-model pairs</strong>. Prefer custom settings? Use the <a href="/can-i-run-it/" class="text-emerald-400 hover:underline">Interactive VRAM Calculator</a>.
+      </p>
+    </header>
+
+    <div class="space-y-8">
+      {HARDWARE_LIST.map((hw) => (
+        <section class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 class="text-xl font-bold text-white">{hw.name}</h2>
+            <span class="text-xs font-mono text-slate-400">
+              {hw.usableGB} GB usable · {hw.bandwidthGBs} GB/s
+            </span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            {MODEL_LIST.map((m) => {
+              const ev = evaluatePair(hw, m);
+              const dot =
+                ev.verdict === "smooth"
+                  ? "bg-emerald-400"
+                  : ev.verdict === "tight"
+                    ? "bg-amber-400"
+                    : "bg-rose-500";
+              return (
+                <a
+                  href={`/can/${hw.slug}-run-${m.slug}/`}
+                  class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-950/80 hover:bg-slate-800 border border-slate-800 text-xs transition"
+                >
+                  <span class="text-slate-200 truncate">{m.shortName}</span>
+                  <span class="flex items-center gap-1.5 shrink-0 font-mono text-[11px] text-slate-400">
+                    {ev.q4.totalGB}GB
+                    <i class={`w-2 h-2 rounded-full ${dot} inline-block`}></i>
+                  </span>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+    </div>
+  </main>
+</BaseLayout>

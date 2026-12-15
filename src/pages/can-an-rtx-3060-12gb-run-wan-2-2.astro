@@ -1,0 +1,8 @@
+---
+import ArticleLayout from "../layouts/ArticleLayout.astro";
+import { Content, frontmatter } from "../articles/can-an-rtx-3060-12gb-run-wan-2-2.md";
+---
+<ArticleLayout title={frontmatter.title} description={frontmatter.description} path="/can-an-rtx-3060-12gb-run-wan-2-2/" crumbs={[{ name: "All Tools", url: "/best-offline-ai-tools/" }]}>
+  <h1>{frontmatter.title}</h1>
+  <Content />
+</ArticleLayout>

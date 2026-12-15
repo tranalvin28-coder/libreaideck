@@ -11,8 +11,8 @@ const compatibleTools = allTools
 const exclusive12GbTools = compatibleTools.filter((t) => (t.data.min_vram_gb ?? 0) > 8);
 const under8GbTools = compatibleTools.filter((t) => (t.data.min_vram_gb ?? 0) <= 8);
 
-const title = 'Best Offline AI Tools for RTX 3060 12GB (2026 Guide)';
-const description = `${compatibleTools.length} offline, open-source AI tools that fit the RTX 3060 12GB: 12GB-only models, SDXL/FLUX image pipelines and quantized LLMs.`;
+const title = 'Best Offline AI for RTX 3060 12GB (2026): Qwen 3.5, Gemma 4 & FLUX';
+const description = `${compatibleTools.length} tested offline AI tools & 2026 GGUF models for RTX 3060 12GB: Qwen 3.5 9B, Qwen3-VL 8B, Gemma 4 12B, FLUX.1 & Wan 2.2 with exact VRAM budgets.`;
 
 const itemListSchema = {
   '@context': 'https://schema.org',
@@ -78,6 +78,35 @@ const faqSchema = {
     <p class="text-slate-300 text-base sm:text-lg max-w-3xl leading-relaxed">
       The 12GB VRAM buffer on the NVIDIA RTX 3060 avoids the out-of-memory ceiling that stalls 8GB cards. Every tool listed below runs 100% offline on CUDA within a 12GB VRAM envelope—sorted from heavy 12GB-tier pipelines down to zero-VRAM CPU utilities.
     </p>
+
+    <div class="mt-6 rounded-2xl border border-emerald-800/50 bg-slate-900/80 p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="text-base sm:text-lg font-bold text-white">2026 GGUF &amp; Image Models Tested on RTX 3060 12GB</h2>
+        <a href="/gpu/rtx-3060-12gb/" class="text-xs text-emerald-400 hover:underline">Full RTX 3060 12GB compatibility matrix →</a>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <a href="/can/rtx-3060-12gb-run-qwen-3-5-9b/" class="rounded-xl bg-slate-950/90 border border-slate-800 hover:border-emerald-500/60 p-3 transition">
+          <div class="font-bold text-white mb-1">Qwen 3.5 9B (Q4/Q8)</div>
+          <div class="text-emerald-400 font-mono">~6.4 GB • ~52 tok/s</div>
+          <div class="text-slate-400 mt-1">Runs at Q8_0 or 32K context inside 12GB VRAM.</div>
+        </a>
+        <a href="/vram-requirements/qwen-3-vl-8b/" class="rounded-xl bg-slate-950/90 border border-slate-800 hover:border-emerald-500/60 p-3 transition">
+          <div class="font-bold text-white mb-1">Qwen3-VL 8B Vision</div>
+          <div class="text-emerald-400 font-mono">4.68 GiB + mmproj</div>
+          <div class="text-slate-400 mt-1">Native OCR &amp; screenshot reasoning without offload.</div>
+        </a>
+        <a href="/vram-requirements/ornith-1-5-9b/" class="rounded-xl bg-slate-950/90 border border-slate-800 hover:border-emerald-500/60 p-3 transition">
+          <div class="font-bold text-white mb-1">Ornith 1.5 9B</div>
+          <div class="text-emerald-400 font-mono">5.38 GiB (Q4_K_M)</div>
+          <div class="text-slate-400 mt-1">Fits Q5_K_M + 16K context cleanly on 12GB.</div>
+        </a>
+        <a href="/vram-requirements/qwen-image-2-1-turbo/" class="rounded-xl bg-slate-950/90 border border-slate-800 hover:border-emerald-500/60 p-3 transition">
+          <div class="font-bold text-white mb-1">Qwen-Image 2.1 Turbo</div>
+          <div class="text-emerald-400 font-mono">3.91 GiB DiT Q4</div>
+          <div class="text-slate-400 mt-1">Fast local image generation with text encoder headroom.</div>
+        </a>
+      </div>
+    </div>
   </section>
 
   <section class="mb-10 p-5 rounded-xl border border-slate-800 bg-slate-900/60">
@@ -188,5 +217,19 @@ const faqSchema = {
       </a>
     </div>
   </section>
+  <section class="mb-10">
+    <h2 class="text-xl font-bold text-white mb-3">RTX 3060 12GB Deep-Dive Guides</h2>
+    <div class="grid md:grid-cols-2 gap-4">
+      <a href="/what-ai-can-an-rtx-3060-12gb-run/" class="block p-5 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-emerald-500/60 transition">
+        <h3 class="font-semibold text-white mb-1">What AI Can an RTX 3060 12GB Run? (2026 Builds)</h3>
+        <p class="text-sm text-slate-400">4 offline workstation setups covering 14B coding LLMs, Flux/SDXL art, and concurrent voice stacks.</p>
+      </a>
+      <a href="/can-an-rtx-3060-12gb-run-wan-2-2/" class="block p-5 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-emerald-500/60 transition">
+        <h3 class="font-semibold text-white mb-1">Can an RTX 3060 12GB Run Wan 2.2?</h3>
+        <p class="text-sm text-slate-400">Stage-by-stage VRAM math, ComfyUI Tiled VAE settings, and 16GB vs 32GB RAM offloading fixes.</p>
+      </a>
+    </div>
+  </section>
+
   <GpuUpgrade currentVram={12} />
 </BaseLayout>

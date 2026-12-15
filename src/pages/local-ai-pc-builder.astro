@@ -1,0 +1,372 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const title = "Local AI PC & Mac Builder (2026): Best GPU & RAM by Budget | LibreAIDeck";
+const description = "Build the optimal offline AI rig for $500, $1,000, $1,600, or $2,500+. Compare RTX 3060 12GB, RTX 5060 Ti 16GB, used RTX 3090 24GB, and Mac Mini M4 for LLMs, coding, and video.";
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What matters more for local LLMs: GPU core count or VRAM bandwidth?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "For single-user token generation, VRAM capacity determines which models you can load without crashing, and memory bandwidth (GB/s) determines tokens per second. Compute cores mainly speed up initial prompt processing (prefill) and image/video diffusion."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is 16GB VRAM enough for local AI in late 2026?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. 16GB VRAM (roughly 15.2 GB usable) is the modern sweet spot. It runs 12B–14B models at Q5_K_M/Q6_K with 16K–32K context, 20B–24B models at Q4_K_M/IQ4_XS, and FLUX.1 Dev image generation natively."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Should I buy a Mac Mini M4 24GB or an RTX 5060 Ti 16GB PC for local AI?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Buy the RTX 5060 Ti 16GB PC if you want faster prompt prefill, CUDA support for ComfyUI/FLUX.1/Wan 2.2 video, and upgradeable parts. Choose the Mac Mini M4 24GB if you prioritize silent 25W operation, native Apple MLX 4-bit LLMs, and slightly more unified memory headroom for text-only models."
+      }
+    }
+  ]
+};
+---
+
+<BaseLayout title={title} description={description}>
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  <main class="max-w-5xl mx-auto px-4 py-10 text-slate-200 space-y-10">
+    <header class="space-y-3">
+      <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+        <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">Updated Dec 2026</span>
+        <span class="px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300">Interactive Hardware Configurator</span>
+      </div>
+      <h1 class="text-3xl md:text-4xl font-extrabold text-white tracking-tight">
+        Local AI PC &amp; Mac Builder (2026)
+      </h1>
+      <p class="text-slate-300 text-base max-w-3xl leading-relaxed">
+        Stop overspending on CPU cores that sit idle during inference. Select your budget and primary AI workload below to get an exact VRAM-first build, realistic 2026 model ceiling, estimated <strong>tok/s</strong>, and upgrade path.
+      </p>
+    </header>
+
+    <!-- INTERACTIVE BUILDER -->
+    <section class="rounded-2xl border border-emerald-500/40 bg-slate-900/90 p-5 md:p-6 shadow-xl space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="space-y-2">
+          <div class="text-xs uppercase tracking-wider text-slate-400 font-semibold">1. Select Total Hardware Budget</div>
+          <div class="grid grid-cols-2 gap-2" id="pb-budgets">
+            <button type="button" data-budget="600" class="pb-b-btn px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white cursor-pointer">$500 – $700 (Entry)</button>
+            <button type="button" data-budget="1100" class="pb-b-btn px-3 py-2 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 cursor-pointer">$1,000 – $1,200 (Sweet Spot)</button>
+            <button type="button" data-budget="1700" class="pb-b-btn px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white cursor-pointer">$1,500 – $1,900 (Pro)</button>
+            <button type="button" data-budget="2500" class="pb-b-btn px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white cursor-pointer">$2,200+ (Enthusiast)</button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs uppercase tracking-wider text-slate-400 font-semibold">2. Primary Offline AI Workload</div>
+          <div class="grid grid-cols-2 gap-2" id="pb-tasks">
+            <button type="button" data-task="coding" class="pb-t-btn px-3 py-2 rounded-lg text-xs font-bold bg-sky-400 text-slate-950 cursor-pointer">Coding &amp; Reasoning LLMs</button>
+            <button type="button" data-task="media" class="pb-t-btn px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white cursor-pointer">FLUX.1 Image &amp; Wan Video</button>
+            <button type="button" data-task="silent" class="pb-t-btn px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white cursor-pointer">Silent / Low-Power Mac</button>
+            <button type="button" data-task="all" class="pb-t-btn px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white cursor-pointer">All-Rounder (LLM + Media)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BUILD OUTPUT CARD -->
+      <div class="rounded-xl border border-slate-800 bg-slate-950/90 p-5 space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <span id="pb-tag" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-emerald-500/20 text-emerald-300 mb-1.5">Best Value 16GB CUDA Rig</span>
+            <h2 id="pb-name" class="text-xl md:text-2xl font-extrabold text-white">RTX 5060 Ti 16GB + 32GB DDR5 Workstation</h2>
+          </div>
+          <div class="text-right">
+            <div class="text-[11px] uppercase text-slate-400">Est. Street Cost</div>
+            <div id="pb-cost" class="text-2xl font-extrabold text-emerald-400">~$1,080</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="rounded-lg border border-slate-800 bg-slate-900/80 p-3">
+            <div class="text-slate-400 uppercase text-[10px] font-semibold">Usable AI Memory</div>
+            <div id="pb-vram" class="text-base font-bold text-white mt-0.5">16 GB GDDR7 (15.2 GB usable)</div>
+          </div>
+          <div class="rounded-lg border border-slate-800 bg-slate-900/80 p-3">
+            <div class="text-slate-400 uppercase text-[10px] font-semibold">Best 2026 Model Ceiling</div>
+            <div id="pb-models" class="text-base font-bold text-emerald-300 mt-0.5">14B Q6_K · 24B IQ4_XS · FLUX.1</div>
+          </div>
+          <div class="rounded-lg border border-slate-800 bg-slate-900/80 p-3">
+            <div class="text-slate-400 uppercase text-[10px] font-semibold">Typical LLM Speed</div>
+            <div id="pb-speed" class="text-base font-bold text-sky-300 mt-0.5">~45–68 tok/s (14B Q4_K_M)</div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Recommended Component Breakdown:</div>
+          <ul id="pb-parts" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs text-slate-300"></ul>
+        </div>
+
+        <p id="pb-why" class="text-sm text-slate-300 leading-relaxed bg-slate-900/70 border border-slate-800 rounded-lg p-3.5"></p>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800">
+          <div class="flex flex-wrap gap-2.5 text-xs">
+            <a id="pb-amz" href="https://www.amazon.com/s?k=RTX+5060+Ti+16GB&tag=libreaideck-20" target="_blank" rel="nofollow sponsored noopener" class="px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition">Check GPU Price on Amazon →</a>
+            <a id="pb-bench" href="/vram/16gb/" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold transition">View Verified Benchmarks</a>
+          </div>
+          <a href="/vram-calculator/" class="text-xs text-sky-400 hover:underline">Test custom models in VRAM Calculator →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ENGINEERING BUYING METHODOLOGY (ANTI-THIN HIGH-VALUE CONTENT) -->
+    <section class="space-y-6">
+      <h2 class="text-2xl font-extrabold text-white">The 4 Rules of Buying Local AI Hardware in Late 2026</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-sm text-slate-300 leading-relaxed">
+        <article class="rounded-2xl border border-slate-800 bg-slate-900/65 p-5 space-y-2">
+          <h3 class="text-base font-bold text-emerald-300">1. Never Buy an 8GB GPU for a New AI Build</h3>
+          <p>
+            If you already own an RTX 4060 8GB, it still runs Qwen 3.5 9B and DeepSeek-R1 7B well. However, buying a brand-new 8GB card in late 2026 locks you out of 12B–14B reasoning models, long 32K coding context windows, and native FLUX.1 Dev workflows. Spending an extra $100–$140 for 12GB (RTX 3060 12GB) or 16GB (RTX 5060 Ti 16GB) doubles your practical lifespan.
+          </p>
+        </article>
+        <article class="rounded-2xl border border-slate-800 bg-slate-900/65 p-5 space-y-2">
+          <h3 class="text-base font-bold text-emerald-300">2. Memory Bandwidth Beats Raw TFLOPS for LLMs</h3>
+          <p>
+            During single-user chat or terminal coding, token generation is memory-bandwidth bound: the GPU must read every active weight byte from VRAM for every single token emitted. That is why a used <strong>RTX 3090 24GB (936 GB/s)</strong> still destroys newer mid-range cards with narrower 128-bit memory buses when running 24B–35B models.
+          </p>
+        </article>
+        <article class="rounded-2xl border border-slate-800 bg-slate-900/65 p-5 space-y-2">
+          <h3 class="text-base font-bold text-emerald-300">3. System RAM Must Be At Least 2× Your GPU VRAM</h3>
+          <p>
+            Modern video and image pipelines (ComfyUI + FLUX.1 / Wan 2.2) offload 5–10 GB T5-XXL text encoders into system RAM, and Mixture-of-Experts LLMs often spill inactive layers to CPU memory. Pair 12GB–16GB GPUs with <strong>32GB system RAM</strong>, and pair 24GB GPUs with <strong>64GB system RAM</strong> plus a fast Gen4 NVMe SSD so model loading takes 3 seconds instead of 25.
+          </p>
+        </article>
+        <article class="rounded-2xl border border-slate-800 bg-slate-900/65 p-5 space-y-2">
+          <h3 class="text-base font-bold text-emerald-300">4. Apple Silicon Excels at LLMs, NVIDIA Wins Media</h3>
+          <p>
+            An Apple Silicon Mac with 24GB–64GB Unified Memory running native <strong>MLX 4-bit</strong> models sips 25–45W silently and fits giant 32B–70B LLMs that require $2,000+ NVIDIA setups. Conversely, if your workflow centers on ComfyUI, FLUX.1 LoRA training, or Wan 2.2 video generation, NVIDIA CUDA remains 3x–6x faster per dollar.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- COMPARISON TABLE OF 2026 SWEET-SPOT GPUs -->
+    <section class="space-y-3">
+      <h2 class="text-2xl font-extrabold text-white">2026 Price-Per-GB VRAM &amp; Bandwidth Leaderboard</h2>
+      <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-950/75">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead class="bg-slate-900 text-xs uppercase text-slate-400 border-b border-slate-800">
+            <tr>
+              <th class="px-4 py-3">GPU / System</th>
+              <th class="px-4 py-3">VRAM / RAM</th>
+              <th class="px-4 py-3">Bandwidth</th>
+              <th class="px-4 py-3">Est. Price</th>
+              <th class="px-4 py-3">$/GB VRAM</th>
+              <th class="px-4 py-3">Best Use Case</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800/80 text-slate-200">
+            <tr>
+              <td class="px-4 py-3 font-semibold text-white">RTX 3060 12GB (New/Used)</td>
+              <td class="px-4 py-3 font-mono">12 GB GDDR6</td>
+              <td class="px-4 py-3 font-mono">360 GB/s</td>
+              <td class="px-4 py-3 font-mono">$250–$290</td>
+              <td class="px-4 py-3 font-mono text-emerald-300">~$22/GB</td>
+              <td class="px-4 py-3">Cheapest entry for 12B–14B LLMs &amp; FLUX Q4</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-semibold text-white">RTX 5060 Ti 16GB</td>
+              <td class="px-4 py-3 font-mono">16 GB GDDR7</td>
+              <td class="px-4 py-3 font-mono">448 GB/s</td>
+              <td class="px-4 py-3 font-mono">~$429</td>
+              <td class="px-4 py-3 font-mono text-emerald-300">~$27/GB</td>
+              <td class="px-4 py-3">#1 New Mid-Range GPU (FP4 + 16GB)</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-semibold text-white">RTX 3090 24GB (Used)</td>
+              <td class="px-4 py-3 font-mono">24 GB GDDR6X</td>
+              <td class="px-4 py-3 font-mono text-emerald-300">936 GB/s</td>
+              <td class="px-4 py-3 font-mono">$680–$780</td>
+              <td class="px-4 py-3 font-mono text-emerald-300">~$30/GB</td>
+              <td class="px-4 py-3">Best Value 32B–35B MoE &amp; Wan 2.2 14B</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-semibold text-white">Mac Mini M4 (24GB Unified)</td>
+              <td class="px-4 py-3 font-mono">24 GB Unified</td>
+              <td class="px-4 py-3 font-mono">120 GB/s</td>
+              <td class="px-4 py-3 font-mono">$799 (Whole PC)</td>
+              <td class="px-4 py-3 font-mono text-sky-300">$33/GB (Full PC)</td>
+              <td class="px-4 py-3">Silent 24/7 Home AI Server (MLX 4-bit)</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-semibold text-white">RTX 5070 Ti 16GB</td>
+              <td class="px-4 py-3 font-mono">16 GB GDDR7</td>
+              <td class="px-4 py-3 font-mono text-emerald-300">896 GB/s</td>
+              <td class="px-4 py-3 font-mono">~$749</td>
+              <td class="px-4 py-3 font-mono text-amber-300">~$47/GB</td>
+              <td class="px-4 py-3">Ultra-Fast 14B–20B &amp; Fast ComfyUI</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- INTERNAL LINKS TO DEEP HARDWARE COMPARISONS -->
+    <section class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 space-y-3">
+      <h2 class="text-lg font-bold text-white">Deep Head-to-Head Hardware Showdowns</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <a href="/hardware/rtx-5060-ti-16gb-vs-rtx-4060-ti-16gb/" class="rounded-xl border border-slate-800 bg-slate-950/75 hover:border-emerald-500/50 p-3.5 text-emerald-300 font-semibold">RTX 5060 Ti 16GB vs RTX 4060 Ti 16GB (GDDR7 Bandwidth Test) →</a>
+        <a href="/hardware/rtx-3090-24gb-vs-rtx-5070-ti-16gb/" class="rounded-xl border border-slate-800 bg-slate-950/75 hover:border-emerald-500/50 p-3.5 text-emerald-300 font-semibold">Used RTX 3090 24GB vs New RTX 5070 Ti 16GB for Local AI →</a>
+        <a href="/hardware/mac-mini-m4-16gb-vs-24gb-local-ai/" class="rounded-xl border border-slate-800 bg-slate-950/75 hover:border-emerald-500/50 p-3.5 text-emerald-300 font-semibold">Mac Mini M4 16GB vs 24GB: The Hidden MLX Memory Trap →</a>
+        <a href="/hardware/rtx-5070-ti-vs-rtx-5080-local-ai/" class="rounded-xl border border-slate-800 bg-slate-950/75 hover:border-emerald-500/50 p-3.5 text-emerald-300 font-semibold">RTX 5070 Ti vs RTX 5080 (Both 16GB): Is the $250 Jump Worth It? →</a>
+      </div>
+    </section>
+
+    <script is:inline>
+      (function () {
+        let budget = "1100";
+        let task = "coding";
+
+        const BUILDS = {
+          silent_600: {
+            tag: "Entry Silent Apple Silicon",
+            name: "Mac Mini M4 (16GB Unified / 256GB SSD)",
+            cost: "$599",
+            vram: "16 GB Unified (~12 GB usable MLX)",
+            models: "Qwen 3.5 9B · Gemma 4 12B (MLX 4-bit)",
+            speed: "~20–30 tok/s (9B MLX)",
+            parts: ["Chip: Apple M4 (10-core CPU / 10-core GPU)", "Memory: 16 GB Unified (120 GB/s)", "Storage: 256GB + External USB4 NVMe", "Power Draw: ~22W under full AI load"],
+            why: "At $599 for a complete silent desktop, the base Mac Mini M4 beats any $600 x86 mini-PC for offline chat and coding. Stick strictly to native MLX 4-bit models under 11.5 GB to avoid macOS SSD swap.",
+            amz: "https://www.amazon.com/s?k=Mac+Mini+M4+16GB&tag=libreaideck-20",
+            bench: "/hardware/mac-mini-m4-16gb-vs-24gb-local-ai/"
+          },
+          silent_1100: {
+            tag: "Best Silent 24/7 AI Server",
+            name: "Mac Mini M4 (24GB Unified / 512GB SSD)",
+            cost: "$999",
+            vram: "24 GB Unified (~18 GB usable MLX)",
+            models: "DeepSeek-R1 14B · Gemma 4 26B-A4B MoE",
+            speed: "~16–42 tok/s (Dense vs MoE MLX)",
+            parts: ["Chip: Apple M4 (10-core GPU)", "Memory: 24 GB Unified (120 GB/s)", "Storage: 512 GB Internal NVMe", "Power Draw: ~25W silent desktop"],
+            why: "Upgrading from 16GB to 24GB unlocks 14B Q6_K and 20B–26B MoE models completely in memory while leaving room for VS Code, Docker, and browser tabs.",
+            amz: "https://www.amazon.com/s?k=Mac+Mini+M4+24GB&tag=libreaideck-20",
+            bench: "/hardware/mac-mini-m4-16gb-vs-24gb-local-ai/"
+          },
+          silent_1700: {
+            tag: "High-Bandwidth Unified Memory",
+            name: "Mac Mini M4 Pro (48GB Unified)",
+            cost: "$1,799",
+            vram: "48 GB Unified (~36 GB usable MLX)",
+            models: "Qwen 3.6 35B MoE · DeepSeek-R1 32B Q6_K",
+            speed: "~35–65 tok/s (273 GB/s bandwidth)",
+            parts: ["Chip: Apple M4 Pro (16-core GPU)", "Memory: 48 GB Unified (273 GB/s)", "Storage: 512 GB / 1 TB NVMe", "Noise: Whisper-quiet under 50W"],
+            why: "The M4 Pro more than doubles memory bandwidth over the base M4 (273 vs 120 GB/s), making 32B dense and 35B MoE models genuinely snappy for daily local coding agents.",
+            amz: "https://www.amazon.com/s?k=Mac+Mini+M4+Pro+48GB&tag=libreaideck-20",
+            bench: "/vram-calculator/"
+          },
+          silent_2500: {
+            tag: "70B Local LLM Powerhouse",
+            name: "Mac Studio M4 Max (64GB–128GB Unified)",
+            cost: "$2,499+",
+            vram: "64 GB Unified (~48 GB usable MLX)",
+            models: "Llama 3.3 70B Q4 · Qwen 3.8 27B Q8_0",
+            speed: "~14–90 tok/s (400+ GB/s bandwidth)",
+            parts: ["Chip: Apple M4 Max (400–546 GB/s)", "Memory: 64 GB Unified RAM", "Storage: 1 TB NVMe SSD", "Ideal for: OpenCode + 70B local agents"],
+            why: "Running 70B LLMs on NVIDIA requires dual RTX 3090s drawing 700W. A 64GB Mac Studio fits 70B 4-bit models cleanly inside a tiny, quiet desktop enclosure.",
+            amz: "https://www.amazon.com/s?k=Mac+Studio+64GB&tag=libreaideck-20",
+            bench: "/vram-calculator/"
+          },
+          pc_600: {
+            tag: "Budget 12GB CUDA Starter",
+            name: "RTX 3060 12GB + Ryzen 5 5600 / 32GB DDR4",
+            cost: "~$650",
+            vram: "12 GB GDDR6 (11.3 GB usable · 360 GB/s)",
+            models: "Gemma 4 12B · DeepSeek-R1 14B · FLUX.1 Q4",
+            speed: "~30–48 tok/s (12B–14B Q4_K_M)",
+            parts: ["GPU: NVIDIA RTX 3060 12GB ($260)", "CPU: AMD Ryzen 5 5600 + B550 ($180)", "RAM: 32 GB DDR4-3200 ($55)", "SSD + PSU: 1TB NVMe + 650W Bronze ($155)"],
+            why: "The RTX 3060 12GB remains the undefeated budget king under $700. Its 12GB VRAM runs 14B reasoning LLMs and FLUX.1 Dev GGUF completely inside GPU memory where 8GB cards choke.",
+            amz: "https://www.amazon.com/s?k=RTX+3060+12GB&tag=libreaideck-20",
+            bench: "/vram/12gb/"
+          },
+          pc_1100: {
+            tag: "2026 Sweet-Spot 16GB CUDA Rig",
+            name: "RTX 5060 Ti 16GB + Ryzen 5 7600 / 32GB DDR5",
+            cost: "~$1,080",
+            vram: "16 GB GDDR7 (15.2 GB usable · 448 GB/s)",
+            models: "DeepSeek-R1 14B Q6_K · GPT-OSS-20B · FLUX.1",
+            speed: "~42–65 tok/s (14B–20B Q4_K_M)",
+            parts: ["GPU: NVIDIA RTX 5060 Ti 16GB ($429)", "CPU: AMD Ryzen 5 7600 + B650 ($290)", "RAM: 32 GB DDR5-6000 ($95)", "SSD + PSU: 2TB Gen4 NVMe + 750W Gold ($266)"],
+            why: "With 16GB of fast GDDR7 and Blackwell FP4 Tensor Cores, the RTX 5060 Ti 16GB is the smartest new-parts build around $1,000 for both local coding agents and ComfyUI image/video workflows.",
+            amz: "https://www.amazon.com/s?k=RTX+5060+Ti+16GB&tag=libreaideck-20",
+            bench: "/hardware/rtx-5060-ti-16gb-vs-rtx-4060-ti-16gb/"
+          },
+          pc_1700: {
+            tag: "Best Performance-Per-Dollar 24GB Rig",
+            name: "Used RTX 3090 24GB (or RTX 5070 Ti 16GB) + 64GB DDR5",
+            cost: "~$1,650",
+            vram: "24 GB GDDR6X (23.0 GB usable · 936 GB/s)",
+            models: "Qwen 3.6 35B MoE · Qwen 3.8 27B · Wan 2.2 14B",
+            speed: "~48–115 tok/s (32B Dense / 35B MoE)",
+            parts: ["GPU: Used RTX 3090 24GB ($720) or New RTX 5070 Ti ($749)", "CPU: Ryzen 7 7700 + B650 ($380)", "RAM: 64 GB DDR5-6000 ($185)", "SSD + PSU: 2TB NVMe + 850W/1000W Gold ($365)"],
+            why: "24GB VRAM + 936 GB/s bandwidth unlocks the 32B–35B LLM tier and native Wan 2.2 14B video generation. Choose the used RTX 3090 for 24GB capacity, or the new RTX 5070 Ti if you want warranty + lower 300W power draw.",
+            amz: "https://www.amazon.com/s?k=RTX+5070+Ti+16GB&tag=libreaideck-20",
+            bench: "/hardware/rtx-3090-24gb-vs-rtx-5070-ti-16gb/"
+          },
+          pc_2500: {
+            tag: "Flagship Local AI Workstation",
+            name: "RTX 4090 24GB / RTX 5090 32GB (or Dual RTX 3090 48GB)",
+            cost: "$2,450+",
+            vram: "24–48 GB VRAM (936–1,792 GB/s)",
+            models: "Qwen 3.8 27B Q6_K · Llama 3.3 70B · Full Wan 2.2",
+            speed: "~80–160+ tok/s (32B–35B) / 25+ tok/s (70B)",
+            parts: ["GPU: Dual Used RTX 3090 (48GB) or Single RTX 5090 32GB", "CPU: Ryzen 9 9900X + Dual-x8 PCIe Board", "RAM: 64–128 GB DDR5", "PSU: 1200W–1600W Platinum + High-Airflow Case"],
+            why: "For heavy local coding agents, LoRA fine-tuning, and zero-compromise 720p video diffusion, 32GB–48GB of high-bandwidth NVIDIA VRAM eliminates every bottleneck.",
+            amz: "https://www.amazon.com/s?k=RTX+5090+32GB&tag=libreaideck-20",
+            bench: "/vram/24gb/"
+          }
+        };
+
+        function render() {
+          const key = (task === "silent" ? "silent_" : "pc_") + budget;
+          const b = BUILDS[key] || BUILDS.pc_1100;
+          document.getElementById("pb-tag").textContent = b.tag + (task === "media" && task !== "silent" ? " · CUDA Media Optimized" : "");
+          document.getElementById("pb-name").textContent = b.name;
+          document.getElementById("pb-cost").textContent = b.cost;
+          document.getElementById("pb-vram").textContent = b.vram;
+          document.getElementById("pb-models").textContent = b.models;
+          document.getElementById("pb-speed").textContent = b.speed;
+          document.getElementById("pb-why").textContent = b.why;
+          document.getElementById("pb-parts").innerHTML = b.parts.map((p) => `<li class="rounded-lg bg-slate-900 border border-slate-800 px-3 py-2">${p}</li>`).join("");
+          document.getElementById("pb-amz").setAttribute("href", b.amz);
+          document.getElementById("pb-bench").setAttribute("href", b.bench);
+        }
+
+        document.querySelectorAll(".pb-b-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            budget = btn.getAttribute("data-budget") || "1100";
+            document.querySelectorAll(".pb-b-btn").forEach((x) => {
+              x.className = "pb-b-btn px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white cursor-pointer";
+            });
+            btn.className = "pb-b-btn px-3 py-2 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 cursor-pointer";
+            render();
+          });
+        });
+
+        document.querySelectorAll(".pb-t-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            task = btn.getAttribute("data-task") || "coding";
+            document.querySelectorAll(".pb-t-btn").forEach((x) => {
+              x.className = "pb-t-btn px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white cursor-pointer";
+            });
+            btn.className = "pb-t-btn px-3 py-2 rounded-lg text-xs font-bold bg-sky-400 text-slate-950 cursor-pointer";
+            render();
+          });
+        });
+
+        render();
+      })();
+    </script>
+  </main>
+</BaseLayout>

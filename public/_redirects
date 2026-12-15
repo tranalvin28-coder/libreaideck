@@ -44,3 +44,30 @@
 /tool/:slug// /tool/:slug/ 301
 /vram/:tier// /vram/:tier/ 301
 /compare/:slug// /compare/:slug/ 301
+/alternatives/dall-e/ /alternatives/dall-e-3/ 301
+/alternatives/kling/ /alternatives/kling-ai/ 301
+/alternatives/tripo/ /alternatives/tripo-ai/ 301
+
+# Llama 3.3 has no 8B model: old slug -> Llama 3.1 8B
+/can/rtx-3060-12gb-run-llama-3-3-8b/ /can/rtx-3060-12gb-run-llama-3-1-8b/ 301
+/can/rtx-3060-12gb-run-llama-3-3-8b /can/rtx-3060-12gb-run-llama-3-1-8b/ 301
+/can/rtx-4060-8gb-run-llama-3-3-8b/ /can/rtx-4060-8gb-run-llama-3-1-8b/ 301
+/can/rtx-4060-8gb-run-llama-3-3-8b /can/rtx-4060-8gb-run-llama-3-1-8b/ 301
+/can/rtx-4060-ti-16gb-run-llama-3-3-8b/ /can/rtx-4060-ti-16gb-run-llama-3-1-8b/ 301
+/can/rtx-4060-ti-16gb-run-llama-3-3-8b /can/rtx-4060-ti-16gb-run-llama-3-1-8b/ 301
+/can/rtx-4070-12gb-run-llama-3-3-8b/ /can/rtx-4070-12gb-run-llama-3-1-8b/ 301
+/can/rtx-4070-12gb-run-llama-3-3-8b /can/rtx-4070-12gb-run-llama-3-1-8b/ 301
+/can/rtx-5060-8gb-run-llama-3-3-8b/ /can/rtx-5060-8gb-run-llama-3-1-8b/ 301
+/can/rtx-5060-8gb-run-llama-3-3-8b /can/rtx-5060-8gb-run-llama-3-1-8b/ 301
+/can/rtx-3090-24gb-run-llama-3-3-8b/ /can/rtx-3090-24gb-run-llama-3-1-8b/ 301
+/can/rtx-3090-24gb-run-llama-3-3-8b /can/rtx-3090-24gb-run-llama-3-1-8b/ 301
+/can/rtx-4090-24gb-run-llama-3-3-8b/ /can/rtx-4090-24gb-run-llama-3-1-8b/ 301
+/can/rtx-4090-24gb-run-llama-3-3-8b /can/rtx-4090-24gb-run-llama-3-1-8b/ 301
+/can/macbook-air-8gb-run-llama-3-3-8b/ /can/macbook-air-8gb-run-llama-3-1-8b/ 301
+/can/macbook-air-8gb-run-llama-3-3-8b /can/macbook-air-8gb-run-llama-3-1-8b/ 301
+/can/macbook-16gb-run-llama-3-3-8b/ /can/macbook-16gb-run-llama-3-1-8b/ 301
+/can/macbook-16gb-run-llama-3-3-8b /can/macbook-16gb-run-llama-3-1-8b/ 301
+/can/macbook-pro-24gb-run-llama-3-3-8b/ /can/macbook-pro-24gb-run-llama-3-1-8b/ 301
+/can/macbook-pro-24gb-run-llama-3-3-8b /can/macbook-pro-24gb-run-llama-3-1-8b/ 301
+/can/cpu-only-16gb-ram-run-llama-3-3-8b/ /can/cpu-only-16gb-ram-run-llama-3-1-8b/ 301
+/can/cpu-only-16gb-ram-run-llama-3-3-8b /can/cpu-only-16gb-ram-run-llama-3-1-8b/ 301
