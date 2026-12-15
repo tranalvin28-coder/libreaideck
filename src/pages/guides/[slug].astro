@@ -124,6 +124,28 @@ const others = GUIDES_2026.filter((g) => g.slug !== guide.slug);
       ))}
     </div>
 
+    <section class="rounded-2xl border border-indigo-500/35 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/30 p-5 md:p-6 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-300">Still Hitting VRAM Limits?</span>
+        <span class="text-xs font-mono text-slate-400">24GB–80GB Cloud GPU or Local Upgrade</span>
+      </div>
+      <h2 class="text-lg font-bold text-white">Run Heavy Models Without OOM Crashes</h2>
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        If your workflow still exceeds local GPU memory after enabling <code class="text-emerald-300">q8_0</code> KV cache and <code class="text-emerald-300">--lowvram</code>, spin up an on-demand 24GB RTX 4090 or 48GB L40S container by the minute—or compare 16GB–24GB local GPU upgrades.
+      </p>
+      <div class="flex flex-wrap gap-2.5 pt-1">
+        <a href="https://runpod.io?ref=xhjwok0s" target="_blank" rel="nofollow sponsored noopener" class="px-4 py-2 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition">
+          Launch 24GB–80GB GPU on RunPod →
+        </a>
+        <a href="https://www.amazon.com/s?k=RTX+4060+Ti+16GB+GPU&tag=libreaideck-20" target="_blank" rel="nofollow sponsored noopener" class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition">
+          Compare 16GB / 24GB GPUs on Amazon →
+        </a>
+        <a href="/vram-calculator/" class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-950 hover:bg-slate-800 text-emerald-300 border border-slate-700 transition">
+          Check Exact GGUF VRAM →
+        </a>
+      </div>
+    </section>
+
     <section class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 space-y-4">
       <h2 class="text-base font-bold text-white">Related Tools &amp; Benchmarks</h2>
       <div class="flex flex-wrap gap-2.5 text-xs">
