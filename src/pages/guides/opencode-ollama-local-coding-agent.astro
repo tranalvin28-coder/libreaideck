@@ -30,7 +30,7 @@ const faqSchema = {
 
 <BaseLayout title={title} description={description}>
   <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
-  <main class="max-w-4xl mx-auto px-4 py-10 text-slate-200 space-y-9">
+  <div class="max-w-4xl mx-auto px-4 py-10 text-slate-200 space-y-9">
     <nav class="text-xs text-slate-400 flex items-center gap-2">
       <a href="/" class="hover:text-white">Home</a>
       <span>/</span>
@@ -231,5 +231,5 @@ const faqSchema = {
       </div>
     </section>
 
-  </main>
+  </div>
 </BaseLayout>

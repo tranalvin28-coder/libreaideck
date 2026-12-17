@@ -31,7 +31,7 @@ const schema = {
   canonical="https://libreaideck.com/alternatives/"
 >
   <script type="application/ld+json" set:html={JSON.stringify(schema)} />
-  <main class="max-w-5xl mx-auto px-4 py-10">
+  <div class="max-w-5xl mx-auto px-4 py-10">
     <nav class="text-xs text-slate-400 mb-4">
       <a href="/" class="hover:text-white">Home</a> <span class="mx-1">/</span> <span class="text-slate-200">Alternatives</span>
     </nav>
@@ -43,7 +43,7 @@ const schema = {
         <a href={`/alternatives/${alt.slug}/`} class="rounded-xl border border-slate-800 bg-slate-900/70 hover:border-emerald-500/50 p-4 transition flex items-center justify-between">
           <span>
             <span class="block font-semibold text-white">{alt.name} {alt.count === 1 ? "Alternative" : "Alternatives"}</span>
-            <span class="block text-xs text-slate-400 mt-1">{alt.tools.slice(0, 3).join(", ")} · {alt.minVram === 0 ? "runs on CPU" : `from ${alt.minVram}GB VRAM`}</span>
+            <span class="block text-xs text-slate-400 mt-1">{alt.tools.slice(0, 3).join(", ")}{alt.count > 3 ? ` +${alt.count - 3} more` : ""} · {alt.minVram === 0 ? "runs on CPU" : `from ${alt.minVram}GB VRAM`}</span>
           </span>
           <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0 ml-3">{alt.count} {alt.count === 1 ? "tool" : "tools"}</span>
         </a>
@@ -137,5 +137,5 @@ const schema = {
     </script>
   </section>
 
-  </main>
+  </div>
 </BaseLayout>

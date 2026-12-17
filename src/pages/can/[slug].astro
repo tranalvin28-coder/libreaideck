@@ -138,7 +138,7 @@ const barColor =
   <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
   <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
 
-  <main class="max-w-5xl mx-auto px-4 py-10 text-slate-100">
+  <div class="max-w-5xl mx-auto px-4 py-10 text-slate-100">
     <nav class="text-xs text-slate-400 mb-5 flex flex-wrap items-center justify-between gap-2">
       <div class="flex flex-wrap gap-1.5">
         <a href="/" class="hover:text-emerald-400">Home</a>
@@ -304,13 +304,16 @@ const barColor =
               : `${model.shortName} exceeds ${hw.shortName}'s limits. Rent a 24GB+ NVIDIA GPU by the hour on RunPod or step up your VRAM tier:`}
           </p>
           <a href="https://runpod.io?ref=xhjwok0s" target="_blank" rel="nofollow sponsored noopener" class="block w-full text-center px-4 py-2.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition">
-            {q4.totalGB > 22 ? "Rent 48GB+ GPU on RunPod →" : "Rent RTX 3090 24GB on RunPod (~$0.22/hr) →"}
+            {q4.totalGB > 22 ? "Rent 48GB+ GPU on RunPod →" : "Rent RTX 3090 24GB on RunPod (~$0.26/hr) →"}
           </a>
           <a href={`https://www.amazon.com/s?k=${hw.amazonQuery}&tag=libreaideck-20`} target="_blank" rel="nofollow sponsored noopener" class="block w-full text-center px-4 py-2.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition">
-            Check {hw.shortName} Prices on Amazon →
+            {hw.amazonQuery === "MacBook+Air+16GB+M3" ? "Check MacBook Air M3 16GB Upgrade Prices on Amazon →" : hw.amazonQuery === "MacBook+Pro+24GB+M4" ? "Check MacBook Pro M4 24GB Upgrade Prices on Amazon →" : hw.amazonQuery && hw.amazonQuery.includes("RTX+3060") && !hw.shortName.includes("3060") ? "Check RTX 3060 12GB Upgrade Prices on Amazon →" : `Check ${hw.shortName} Prices on Amazon →`}
           </a>
           <a href="/can-i-run-it/" class="block w-full text-center text-[11px] text-emerald-400 hover:underline pt-1">
             Open Full VRAM &amp; KV Cache Simulator →
+          </a>
+          <a href="/gpu-vs-runpod-calculator/" class="block w-full text-center text-[11px] text-indigo-300 hover:text-indigo-200 hover:underline pt-0.5">
+            Buy GPU vs. Rent RunPod Break-Even Calc →
           </a>
         </aside>
       </div>
@@ -476,7 +479,7 @@ const barColor =
         </ul>
       </div>
     </section>
-  </main>
+  </div>
 
   <script is:inline>
     document.querySelectorAll(".copy-btn").forEach((btn) => {

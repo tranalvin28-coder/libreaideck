@@ -34,10 +34,10 @@ const schema = {
 >
   <script type="application/ld+json" set:html={JSON.stringify(schema)} />
 
-  <main class="max-w-6xl mx-auto px-4 py-10 text-slate-100">
+  <div class="max-w-6xl mx-auto px-4 py-10 text-slate-100">
     <header class="mb-8">
       <span class="inline-block px-3 py-1 text-xs font-semibold uppercase tracking-wider rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 mb-3">
-        VRAM &amp; KV Cache Simulator + 62-Tool Hardware Filter
+        VRAM &amp; KV Cache Simulator + {toolsData.length}-Tool Hardware Filter
       </span>
       <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight mb-3">
         Can I Run It? Local AI VRAM &amp; Hardware Calculator
@@ -215,7 +215,7 @@ const schema = {
               rel="nofollow sponsored noopener"
               class="block w-full text-center px-4 py-2.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition"
             >
-              Rent RTX 3090 24GB on RunPod (~$0.22/hr) →
+              Rent RTX 3090 24GB on RunPod (~$0.26/hr) →
             </a>
             <a
               id="amazon-cta"
@@ -225,6 +225,9 @@ const schema = {
               class="block w-full text-center px-4 py-2.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition"
             >
               Compare 12GB–16GB GPUs on Amazon →
+            </a>
+            <a href="/gpu-vs-runpod-calculator/" class="block w-full text-center text-[11px] text-indigo-300 hover:text-indigo-200 hover:underline pt-1">
+              Buy GPU vs. Rent RunPod Break-Even Calc →
             </a>
           </div>
         </div>
@@ -296,7 +299,7 @@ const schema = {
         ))}
       </div>
     </section>
-  </main>
+  </div>
 
   <script is:inline>
     (function () {
@@ -411,7 +414,7 @@ const schema = {
           desc.innerHTML = `This pipeline relies on CUDA-specific kernels and FP8/flash-attention paths not supported natively on ${hw.label}. Total footprint is <strong>${totalGB} GB VRAM</strong>.`;
           actionHeading.textContent = "Run on Cloud CUDA GPU Instead";
           actionSubtext.textContent = `Spin up an on-demand NVIDIA GPU on RunPod for pennies per hour instead of buying new hardware:`;
-          runpodCta.textContent = totalGB > 15 ? "Rent RTX 3090 24GB on RunPod (~$0.22/hr) →" : "Rent RTX 4060 Ti / A4000 16GB on RunPod →";
+          runpodCta.textContent = totalGB > 15 ? "Rent RTX 3090 24GB on RunPod (~$0.26/hr) →" : "Rent RTX 4060 Ti / A4000 16GB on RunPod →";
           amazonCta.href = "https://www.amazon.com/s?k=RTX+3060+12GB+GPU&tag=libreaideck-20";
           amazonCta.textContent = "Check RTX 3060 12GB CUDA GPUs on Amazon →";
         } else if (fitsCleanly) {
@@ -433,7 +436,7 @@ const schema = {
           desc.innerHTML = `Total footprint is <strong>${totalGB} GB</strong>. It will load via partial RAM/swap offloading, but expect ~3–5× slower generation. Drop to <strong>Q4_K_M</strong> or <strong>4K context</strong> to keep everything in fast memory.`;
           actionHeading.textContent = "Avoid Slow Offloading";
           actionSubtext.textContent = `You are ${(totalGB - hw.usable).toFixed(1)} GB short of full-speed execution. Rent a 24GB GPU on RunPod or step up your VRAM tier:`;
-          runpodCta.textContent = "Rent RTX 3090 24GB on RunPod (~$0.22/hr) →";
+          runpodCta.textContent = "Rent RTX 3090 24GB on RunPod (~$0.26/hr) →";
           amazonCta.href = totalGB > 12 ? "https://www.amazon.com/s?k=RTX+4060+Ti+16GB+GPU&tag=libreaideck-20" : "https://www.amazon.com/s?k=RTX+3060+12GB+GPU&tag=libreaideck-20";
           amazonCta.textContent = totalGB > 12 ? "See RTX 4060 Ti 16GB Cards on Amazon →" : "See RTX 3060 12GB Cards on Amazon →";
         } else {
@@ -444,7 +447,7 @@ const schema = {
           desc.innerHTML = `Requires <strong>${totalGB} GB</strong> vs. your <strong>${hw.usable} GB</strong> usable ceiling (short by <strong>${(totalGB - hw.usable).toFixed(1)} GB</strong>). Running this locally will trigger CUDA Out-of-Memory errors or severe macOS swap freezing.`;
           actionHeading.textContent = "Recommended Fix: Run on 24GB+ Cloud GPU";
           actionSubtext.textContent = `Instead of buying an expensive 24GB workstation card, rent an RTX 3090/4090 on RunPod only for the minutes you need:`;
-          runpodCta.textContent = totalGB > 23 ? "Rent A100 / Dual-GPU 48GB+ on RunPod →" : "Rent RTX 3090 24GB on RunPod (~$0.22/hr) →";
+          runpodCta.textContent = totalGB > 23 ? "Rent A100 / Dual-GPU 48GB+ on RunPod →" : "Rent RTX 3090 24GB on RunPod (~$0.26/hr) →";
           amazonCta.href = "https://www.amazon.com/s?k=RTX+4060+Ti+16GB+GPU&tag=libreaideck-20";
           amazonCta.textContent = "Compare 16GB Local AI GPUs on Amazon →";
         }

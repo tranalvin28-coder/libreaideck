@@ -7,7 +7,7 @@ import { HARDWARE_LIST, MODEL_LIST, evaluatePair } from "../../data/canMatrix";
   title={`Local AI Hardware × Model Compatibility Matrix (${HARDWARE_LIST.length * MODEL_LIST.length} Pairs) | LibreAIDeck`}
   description={`Browse ${HARDWARE_LIST.length * MODEL_LIST.length} estimated VRAM, KV Cache, and token speed breakdowns across RTX 3060, RTX 4060, RTX 3090, and Apple Silicon MacBooks.`}
 >
-  <main class="max-w-6xl mx-auto px-4 py-10 text-slate-100">
+  <div class="max-w-6xl mx-auto px-4 py-10 text-slate-100">
     <header class="mb-8">
       <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight mb-3">
         Local AI Hardware × Model Compatibility Matrix
@@ -52,5 +52,5 @@ import { HARDWARE_LIST, MODEL_LIST, evaluatePair } from "../../data/canMatrix";
         </section>
       ))}
     </div>
-  </main>
+  </div>
 </BaseLayout>

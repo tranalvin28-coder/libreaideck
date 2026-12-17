@@ -89,7 +89,7 @@ const related = MODEL_LIST.filter((m) => m.slug !== model.slug && m.type === mod
 
 <BaseLayout title={title} description={description}>
   <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
-  <main class="max-w-5xl mx-auto px-4 py-10 text-slate-100">
+  <div class="max-w-5xl mx-auto px-4 py-10 text-slate-100">
     <nav class="text-xs text-slate-400 mb-5 flex flex-wrap gap-1.5">
       <a href="/" class="hover:text-emerald-400">Home</a><span>/</span>
       <a href="/vram-requirements/" class="hover:text-emerald-400">Model VRAM Requirements</a><span>/</span>
@@ -250,5 +250,5 @@ const related = MODEL_LIST.filter((m) => m.slug !== model.slug && m.type === mod
         ))}
       </div>
     </section>
-  </main>
+  </div>
 </BaseLayout>

@@ -72,7 +72,7 @@ const ArticleContent = article?.Content;
 ---
 <BaseLayout title={article?.frontmatter.title ?? pageTitle} description={article?.frontmatter.description ?? pageDesc}>
   <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
-  <main class="max-w-5xl mx-auto px-4 py-10">
+  <div class="max-w-5xl mx-auto px-4 py-10">
     <nav class="text-xs text-slate-400 mb-6 flex gap-2"><a href="/">Home</a><span>/</span><a href="/compare/">Compare</a>
         <a href="/best-offline-ai-tools/" class="text-sm font-medium text-slate-300 hover:text-white transition">All Tools</a><span>/</span><span>{toolA.name} vs {toolB.name}</span></nav>
     <h1 class="text-3xl md:text-4xl font-extrabold mb-3">{toolA.name} vs {toolB.name}: Local VRAM &amp; Speed Comparison</h1>
@@ -621,5 +621,5 @@ const ArticleContent = article?.Content;
     </section>
   )}
 
-  </main>
+  </div>
 </BaseLayout>

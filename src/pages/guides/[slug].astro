@@ -19,7 +19,7 @@ const others = GUIDES_2026.filter((g) => g.slug !== guide.slug);
 ---
 
 <BaseLayout title={guide.metaTitle} description={guide.metaDesc}>
-  <main class="max-w-4xl mx-auto px-4 py-10 text-slate-200 space-y-8">
+  <div class="max-w-4xl mx-auto px-4 py-10 text-slate-200 space-y-8">
     <nav class="text-xs text-slate-400 flex items-center gap-2">
       <a href="/" class="hover:text-white">Home</a>
       <span>/</span>
@@ -175,5 +175,5 @@ const others = GUIDES_2026.filter((g) => g.slug !== guide.slug);
         });
       });
     </script>
-  </main>
+  </div>
 </BaseLayout>

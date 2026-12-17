@@ -190,7 +190,7 @@ const jsonLd = {
 
 <BaseLayout title={pageTitle} description={pageDesc}>
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-  <main class="max-w-5xl mx-auto px-4 py-10 space-y-10">
+  <div class="max-w-5xl mx-auto px-4 py-10 space-y-10">
     <nav class="text-xs text-slate-400 flex items-center gap-2" aria-label="Breadcrumb">
       <a href="/" class="hover:text-emerald-400">Home</a>
       <span>/</span>
@@ -369,5 +369,5 @@ const jsonLd = {
         ))}
       </div>
     </section>
-  </main>
+  </div>
 </BaseLayout>

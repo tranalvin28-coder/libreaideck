@@ -19,7 +19,7 @@
   "vram_note": "Officially about 10GB for shape generation, 21GB for texture generation and 29GB for both in one run. Low-VRAM mode offloads to system RAM so smaller cards can finish, more slowly.",
   "alternative_to": [
     "Meshy",
-    "Tripo"
+    "Tripo AI"
   ],
   "official_url": "https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1",
   "github_repo": "Tencent-Hunyuan/Hunyuan3D-2.1",

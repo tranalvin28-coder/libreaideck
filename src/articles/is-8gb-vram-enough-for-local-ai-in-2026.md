@@ -69,4 +69,4 @@ Choosing the right GGUF quantization level determines whether an LLM stays compl
 Yes. Distilled **7B and 8B models** (`deepseek-r1:7b`, `deepseek-r1:8b`, `qwen3:8b`) at `Q4_K_M` require **~5.2GB–5.8GB VRAM**, running smoothly at full GPU speed on 8GB cards.
 
 ### Is an 8GB laptop GPU identical to an 8GB desktop GPU for local AI?
-Memory capacity is identical (~7.0–7.3GB usable), so the exact same models fit. However, thin-and-light laptops with lower wattage limits (45W–65W) run longer diffusion renders slightly slower than 115W+ desktop cards due to lower boost clocks. Browse all [8GB VRAM AI tools](/vram/8gb/) or see our [Best Offline AI for 8GB VRAM](/best-offline-ai-for-8gb-vram/) shortlist.
+Memory capacity is identical (~7.0–7.3GB usable), so the exact same models fit. However, thin-and-light laptops with lower wattage limits (45W–65W) run longer diffusion renders slightly slower than 115W+ desktop cards due to lower boost clocks. Browse all [8GB VRAM AI tools](/vram/8gb/).

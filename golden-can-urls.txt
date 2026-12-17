@@ -149,3 +149,9 @@ https://libreaideck.com/can/rtx-4090-24gb-run-qwen-3-8-27b/
 https://libreaideck.com/can/macbook-pro-24gb-run-qwen-3-8-27b/
 https://libreaideck.com/can/rtx-4090-24gb-run-inkling-2-mini/
 https://libreaideck.com/can/rtx-5090-32gb-run-inkling-2-mini/
+https://libreaideck.com/can/rtx-4060-8gb-run-nanbeige-4-3-3b/
+https://libreaideck.com/can/rtx-5060-8gb-run-nanbeige-4-3-3b/
+https://libreaideck.com/can/rtx-3060-12gb-run-nanbeige-4-3-3b/
+https://libreaideck.com/can/macbook-air-8gb-run-nanbeige-4-3-3b/
+https://libreaideck.com/can/macbook-16gb-run-nanbeige-4-3-3b/
+https://libreaideck.com/can/cpu-only-16gb-ram-run-nanbeige-4-3-3b/

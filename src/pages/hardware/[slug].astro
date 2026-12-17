@@ -30,7 +30,7 @@ const faqSchema = {
 
 <BaseLayout title={item.metaTitle} description={item.metaDesc}>
   <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
-  <main class="max-w-4xl mx-auto px-4 py-10 text-slate-200 space-y-9">
+  <div class="max-w-4xl mx-auto px-4 py-10 text-slate-200 space-y-9">
     <nav class="text-xs text-slate-400 flex items-center gap-2">
       <a href="/" class="hover:text-white">Home</a>
       <span>/</span>
@@ -126,6 +126,7 @@ const faqSchema = {
       <div class="flex flex-wrap gap-3 pt-1 text-xs">
         <a href={item.amazonLeft} target="_blank" rel="nofollow sponsored noopener" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition">Check {item.leftName} Price →</a>
         <a href={item.amazonRight} target="_blank" rel="nofollow sponsored noopener" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold transition">Check {item.rightName} Price →</a>
+        <a href="/gpu-vs-runpod-calculator/" class="px-4 py-2 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/40 font-semibold transition">Buy vs. Rent on RunPod →</a>
       </div>
     </section>
 
@@ -170,5 +171,5 @@ const faqSchema = {
         </div>
       </div>
     </section>
-  </main>
+  </div>
 </BaseLayout>

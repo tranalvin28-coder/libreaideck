@@ -1,7 +1,7 @@
 {
   "name": "DeepSeek-R1",
   "slug": "deepseek-r1",
-  "tagline": "Open-weight reasoning LLM runnable locally via distilled 7B and 8B checkpoints",
+  "tagline": "Open-weight reasoning LLM runnable locally via distilled checkpoints from 1.5B to 70B",
   "category": "LLM",
   "pricing_model": "Open-Source (Free)",
   "license": "MIT",

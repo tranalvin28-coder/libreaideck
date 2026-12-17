@@ -1,0 +1,141 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getCollection } from "astro:content";
+const allTools = (await getCollection("tools")).map((e) => e.data);
+
+const altMap = new Map<string, { name: string; slug: string; count: number; tools: string[]; minVram: number }>();
+for (const tool of allTools) {
+  for (const alt of tool.alternative_to || []) {
+    const slug = String(alt).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    if (!slug) continue;
+    if (!altMap.has(slug)) altMap.set(slug, { name: String(alt), slug, count: 0, tools: [], minVram: 99 });
+    const e = altMap.get(slug)!;
+    e.count++;
+    e.tools.push(tool.name);
+    e.minVram = Math.min(e.minVram, tool.min_vram_gb);
+  }
+}
+const alternatives = Array.from(altMap.values()).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "Best Free & Open-Source AI Alternatives (2026)",
+  "description": "Directory of free, offline, and open-source alternatives to paid AI subscriptions like Midjourney, ChatGPT, ElevenLabs, and Sora.",
+  "url": "https://libreaideck.com/alternatives/"
+};
+---
+<BaseLayout
+  title="Free & Open-Source Alternatives to Paid AI Tools (2026)"
+  description="Browse free, offline, and open-source alternatives to Midjourney, ChatGPT, ElevenLabs, Sora, and 20+ paid AI subscriptions."
+  canonical="https://libreaideck.com/alternatives/"
+>
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  <div class="max-w-5xl mx-auto px-4 py-10">
+    <nav class="text-xs text-slate-400 mb-4">
+      <a href="/" class="hover:text-white">Home</a> <span class="mx-1">/</span> <span class="text-slate-200">Alternatives</span>
+    </nav>
+    <h1 class="text-3xl font-bold text-white mb-3">Open-Source Alternatives to Paid AI Tools (2026)</h1>
+    <p class="text-slate-400 mb-4">Replace monthly AI subscriptions with local, private, open-source software sorted by VRAM and hardware requirements.</p>
+    <p class="text-slate-400 mb-8">Each page below lists the open-source tools that can stand in for one paid AI product, sorted from the lowest GPU requirement up. Every tool runs on your own computer: no account, no monthly credits, and your prompts and files never leave your machine. Pick the paid tool you use today, then check the VRAM and RAM column against your hardware, or use <a href="/can-i-run-it/" class="text-emerald-400 underline">Can I Run It?</a> to filter by your exact GPU.</p>
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+      {alternatives.map((alt) => (
+        <a href={`/alternatives/${alt.slug}/`} class="rounded-xl border border-slate-800 bg-slate-900/70 hover:border-emerald-500/50 p-4 transition flex items-center justify-between">
+          <span>
+            <span class="block font-semibold text-white">{alt.name} {alt.count === 1 ? "Alternative" : "Alternatives"}</span>
+            <span class="block text-xs text-slate-400 mt-1">{alt.tools.slice(0, 3).join(", ")} · {alt.minVram === 0 ? "runs on CPU" : `from ${alt.minVram}GB VRAM`}</span>
+          </span>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0 ml-3">{alt.count} {alt.count === 1 ? "tool" : "tools"}</span>
+        </a>
+      ))}
+    </div>
+  
+    <section class="mt-12 rounded-2xl border border-slate-800 bg-slate-900/70 p-6 space-y-4">
+      <h2 class="text-xl font-bold text-white">How to Choose an Open-Source Alternative by Hardware</h2>
+      <p class="text-sm text-slate-300 leading-relaxed">
+        Unlike cloud AI tools billed per seat or token, self-hosted alternatives scale with your local GPU VRAM and system RAM. Use the hardware tiers below to jump directly to models verified on your setup:
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+        <a href="/vram/cpu-only/" class="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5 hover:border-emerald-500/50 transition">
+          <span class="block font-bold text-emerald-400">0 GB VRAM (CPU Only)</span>
+          <span class="block text-slate-400 mt-1">Ollama 3B–4B, Whisper.cpp, Kokoro TTS, n8n, Dify</span>
+        </a>
+        <a href="/best-offline-ai-for-4gb-vram/" class="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5 hover:border-emerald-500/50 transition">
+          <span class="block font-bold text-emerald-400">4 GB VRAM Tier</span>
+          <span class="block text-slate-400 mt-1">Quantized 7B LLMs, SD 1.5, Marker &amp; Surya OCR</span>
+        </a>
+        <a href="/vram/6gb/" class="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5 hover:border-emerald-500/50 transition">
+          <span class="block font-bold text-emerald-400">6 GB VRAM Tier</span>
+          <span class="block text-slate-400 mt-1">8B Q4_K_M LLMs, TripoSR 3D, FramePack Video</span>
+        </a>
+        <a href="/vram/8gb/" class="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5 hover:border-emerald-500/50 transition">
+          <span class="block font-bold text-emerald-400">8 GB+ VRAM Tier</span>
+          <span class="block text-slate-400 mt-1">SDXL, FLUX.1 Schnell NF4, Wan2.1 1.3B, ExLlamaV2</span>
+        </a>
+      </div>
+    </section>
+  <!-- 2026_ALT_HUB_BUNDLE_CALC -->
+  <section class="mt-10 rounded-2xl border border-emerald-500/40 bg-slate-900/90 p-5 md:p-6 shadow-lg space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-mono text-emerald-300 mb-2">
+          2026 AI Subscription Audit
+        </span>
+        <h2 class="text-xl font-extrabold text-white">
+          Calculate Your Total Annual AI Subscription Savings
+        </h2>
+        <p class="text-sm text-slate-300 mt-1">
+          Check the paid AI subscriptions you currently pay for to see how much running open-source models locally saves per year.
+        </p>
+      </div>
+      <div class="rounded-xl border border-emerald-500/40 bg-emerald-950/30 px-4 py-2.5 text-right">
+        <div class="text-[11px] uppercase text-emerald-300 font-semibold">Annual Savings</div>
+        <div id="hub-total-save" class="text-2xl font-extrabold text-white">$840 / yr</div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+      <label class="flex items-center gap-2.5 bg-slate-950/80 border border-slate-800 rounded-xl p-3 cursor-pointer hover:border-emerald-500/50">
+        <input type="checkbox" class="hub-sub accent-emerald-500" data-mo="20" checked />
+        <span><strong class="text-white block">ChatGPT Plus / Claude</strong><span class="text-slate-400">$20/mo → Qwen 3.5 / DeepSeek</span></span>
+      </label>
+      <label class="flex items-center gap-2.5 bg-slate-950/80 border border-slate-800 rounded-xl p-3 cursor-pointer hover:border-emerald-500/50">
+        <input type="checkbox" class="hub-sub accent-emerald-500" data-mo="20" checked />
+        <span><strong class="text-white block">Cursor Pro / Copilot</strong><span class="text-slate-400">$20/mo → Aider + Qwen Coder</span></span>
+      </label>
+      <label class="flex items-center gap-2.5 bg-slate-950/80 border border-slate-800 rounded-xl p-3 cursor-pointer hover:border-emerald-500/50">
+        <input type="checkbox" class="hub-sub accent-emerald-500" data-mo="30" checked />
+        <span><strong class="text-white block">Midjourney / Runway</strong><span class="text-slate-400">$30/mo → FLUX.1 / Wan 2.2</span></span>
+      </label>
+      <label class="flex items-center gap-2.5 bg-slate-950/80 border border-slate-800 rounded-xl p-3 cursor-pointer hover:border-emerald-500/50">
+        <input type="checkbox" class="hub-sub accent-emerald-500" data-mo="22" />
+        <span><strong class="text-white block">ElevenLabs Creator</strong><span class="text-slate-400">$22/mo → Kokoro / Chatterbox</span></span>
+      </label>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800 text-xs">
+      <span class="text-slate-400">Not sure if your PC or MacBook can run these locally?</span>
+      <div class="flex flex-wrap gap-3">
+        <a href="/can/" class="text-emerald-400 hover:underline font-semibold">Open Hardware × Model Matrix →</a>
+        <a href="/vram/8gb/" class="text-sky-400 hover:underline">8GB VRAM Guide →</a>
+        <a href="/vram/12gb/" class="text-sky-400 hover:underline">12GB VRAM Guide →</a>
+      </div>
+    </div>
+
+    <script is:inline>
+      (function () {
+        const boxes = document.querySelectorAll(".hub-sub");
+        const out = document.getElementById("hub-total-save");
+        function updateHub() {
+          let mo = 0;
+          boxes.forEach((b) => { if (b.checked) mo += parseFloat(b.getAttribute("data-mo") || "0"); });
+          if (out) out.textContent = "$" + (mo * 12).toLocaleString() + " / yr";
+        }
+        boxes.forEach((b) => b.addEventListener("change", updateHub));
+        updateHub();
+      })();
+    </script>
+  </section>
+
+  </div>
+</BaseLayout>

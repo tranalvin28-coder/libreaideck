@@ -1,0 +1,680 @@
+export interface HardwareSpec {
+  slug: string;
+  name: string;
+  shortName: string;
+  vramGB: number;
+  usableGB: number;
+  bandwidthGBs: number;
+  os: "cuda" | "mac" | "cpu";
+  amazonQuery: string;
+  archNote: string;
+  bottleneckNote: string;
+  tuningTip: string;
+  neighbors: string[];
+}
+
+export interface ModelSpec {
+  slug: string;
+  name: string;
+  shortName: string;
+  paramsB: number;
+  activeParamsB?: number;
+  kvPer1kGB: number;
+  type: "llm" | "img" | "vid";
+  cudaOnly: boolean;
+  ollamaCmd: string;
+  mlxCmd?: string;
+  family: string;
+  useCase: string;
+  quantNote: string;
+}
+
+export const GOLDEN_SLUGS = new Set<string>([
+  // --- RADAR 2026 BATCH 1 (HIGH-DEMAND GGUF PAIRS) ---
+  "rtx-4060-8gb-run-qwen-3-5-4b",
+  "macbook-air-8gb-run-qwen-3-5-4b",
+  "cpu-only-16gb-ram-run-qwen-3-5-4b",
+  "macbook-air-8gb-run-gemma-4-e2b",
+  "cpu-only-16gb-ram-run-gemma-4-e2b",
+  "rtx-4060-8gb-run-gemma-4-e4b",
+  "rtx-5060-8gb-run-gemma-4-e4b",
+  "macbook-air-8gb-run-gemma-4-e4b",
+  "rtx-4060-8gb-run-qwen-3-vl-8b",
+  "rtx-3060-12gb-run-qwen-3-vl-8b",
+  "macbook-16gb-run-qwen-3-vl-8b",
+  "rtx-4060-8gb-run-ornith-1-5-9b",
+  "rtx-3060-12gb-run-ornith-1-5-9b",
+  "rtx-4060-8gb-run-qwen-image-2-1-turbo",
+  "rtx-3060-12gb-run-qwen-image-2-1-turbo",
+  "rtx-5060-8gb-run-qwen-image-2-1-turbo",
+  "rtx-4060-ti-16gb-run-qwen-3-8-27b",
+  "rtx-5070-ti-16gb-run-qwen-3-8-27b",
+  "rtx-4090-24gb-run-qwen-3-8-27b",
+  "macbook-pro-24gb-run-qwen-3-8-27b",
+  "rtx-4090-24gb-run-inkling-2-mini",
+  "rtx-5090-32gb-run-inkling-2-mini",
+  // --- 2026 BREAKOUT MODELS (18 HIGH-INTENT PAIRS) ---
+  // Qwen 3.5 9B (7)
+  "rtx-3060-12gb-run-qwen-3-5-9b",
+  "rtx-4060-8gb-run-qwen-3-5-9b",
+  "rtx-5060-8gb-run-qwen-3-5-9b",
+  "rtx-4070-12gb-run-qwen-3-5-9b",
+  "macbook-air-8gb-run-qwen-3-5-9b",
+  "macbook-16gb-run-qwen-3-5-9b",
+  "cpu-only-16gb-ram-run-qwen-3-5-9b",
+  // Gemma 4 12B (6)
+  "rtx-3060-12gb-run-gemma-4-12b",
+  "rtx-4060-8gb-run-gemma-4-12b",
+  "rtx-4060-ti-16gb-run-gemma-4-12b",
+  "rtx-4070-12gb-run-gemma-4-12b",
+  "macbook-16gb-run-gemma-4-12b",
+  "macbook-pro-24gb-run-gemma-4-12b",
+  // Qwen 3.6 35B-A3B MoE (5)
+  "rtx-3090-24gb-run-qwen-3-6-35b-a3b",
+  "rtx-4090-24gb-run-qwen-3-6-35b-a3b",
+  "rtx-4060-ti-16gb-run-qwen-3-6-35b-a3b",
+  "rtx-3060-12gb-run-qwen-3-6-35b-a3b",
+  "macbook-pro-24gb-run-qwen-3-6-35b-a3b",
+
+  // --- EXISTING 58 GOLDEN PAIRS ---
+  // RTX 3060 12GB (8)
+  "rtx-3060-12gb-run-deepseek-r1-7b",
+  "rtx-3060-12gb-run-deepseek-r1-14b",
+  "rtx-3060-12gb-run-deepseek-r1-32b",
+  "rtx-3060-12gb-run-qwen-2-5-14b",
+  "rtx-3060-12gb-run-flux-1-schnell",
+  "rtx-3060-12gb-run-flux-1-dev",
+  "rtx-3060-12gb-run-wan-2-2-1-3b",
+  "rtx-3060-12gb-run-wan-2-2-14b",
+  // RTX 4060 8GB (8)
+  "rtx-4060-8gb-run-deepseek-r1-7b",
+  "rtx-4060-8gb-run-deepseek-r1-8b",
+  "rtx-4060-8gb-run-deepseek-r1-14b",
+  "rtx-4060-8gb-run-qwen-2-5-7b",
+  "rtx-4060-8gb-run-llama-3-1-8b",
+  "rtx-4060-8gb-run-flux-1-schnell",
+  "rtx-4060-8gb-run-flux-1-dev",
+  "rtx-4060-8gb-run-wan-2-2-1-3b",
+  // RTX 4060 Ti 16GB (5)
+  "rtx-4060-ti-16gb-run-deepseek-r1-14b",
+  "rtx-4060-ti-16gb-run-deepseek-r1-32b",
+  "rtx-4060-ti-16gb-run-qwen-2-5-14b",
+  "rtx-4060-ti-16gb-run-flux-1-dev",
+  "rtx-4060-ti-16gb-run-wan-2-2-14b",
+  // RTX 4070 12GB (4)
+  "rtx-4070-12gb-run-deepseek-r1-14b",
+  "rtx-4070-12gb-run-qwen-2-5-14b",
+  "rtx-4070-12gb-run-flux-1-dev",
+  "rtx-4070-12gb-run-wan-2-2-1-3b",
+  // RTX 5060 8GB (5)
+  "rtx-5060-8gb-run-deepseek-r1-7b",
+  "rtx-5060-8gb-run-deepseek-r1-14b",
+  "rtx-5060-8gb-run-qwen-2-5-7b",
+  "rtx-5060-8gb-run-flux-1-schnell",
+  "rtx-5060-8gb-run-wan-2-2-1-3b",
+  // RTX 3090 24GB (6)
+  "rtx-3090-24gb-run-deepseek-r1-32b",
+  "rtx-3090-24gb-run-deepseek-r1-70b",
+  "rtx-3090-24gb-run-qwen-2-5-32b",
+  "rtx-3090-24gb-run-llama-3-3-70b",
+  "rtx-3090-24gb-run-flux-1-dev",
+  "rtx-3090-24gb-run-wan-2-2-14b",
+  // RTX 4090 24GB (5)
+  "rtx-4090-24gb-run-deepseek-r1-32b",
+  "rtx-4090-24gb-run-deepseek-r1-70b",
+  "rtx-4090-24gb-run-qwen-2-5-32b",
+  "rtx-4090-24gb-run-flux-1-dev",
+  "rtx-4090-24gb-run-wan-2-2-14b",
+  // MacBook Air 8GB (5)
+  "macbook-air-8gb-run-deepseek-r1-7b",
+  "macbook-air-8gb-run-deepseek-r1-8b",
+  "macbook-air-8gb-run-deepseek-r1-14b",
+  "macbook-air-8gb-run-qwen-2-5-7b",
+  "macbook-air-8gb-run-llama-3-1-8b",
+  // MacBook 16GB (5)
+  "macbook-16gb-run-deepseek-r1-7b",
+  "macbook-16gb-run-deepseek-r1-14b",
+  "macbook-16gb-run-qwen-2-5-14b",
+  "macbook-16gb-run-llama-3-1-8b",
+  "macbook-16gb-run-flux-1-schnell",
+  // MacBook Pro 24GB (4)
+  "macbook-pro-24gb-run-deepseek-r1-14b",
+  "macbook-pro-24gb-run-deepseek-r1-32b",
+  "macbook-pro-24gb-run-qwen-2-5-32b",
+  "macbook-pro-24gb-run-flux-1-dev",
+  // CPU-Only 16GB RAM (3)
+  "cpu-only-16gb-ram-run-deepseek-r1-7b",
+  "cpu-only-16gb-ram-run-qwen-2-5-7b",
+  "cpu-only-16gb-ram-run-llama-3-1-8b",
+  // --- DEC 2026 EXPANSION: RTX 50-series, RTX 3080, Gemma 4 31B/26B, GPT-OSS-20B, Qwen 3.6 27B ---
+  "rtx-5060-ti-16gb-run-qwen-3-5-9b",
+  "rtx-5060-ti-16gb-run-gemma-4-12b",
+  "rtx-5060-ti-16gb-run-gpt-oss-20b",
+  "rtx-5060-ti-16gb-run-gemma-4-26b-a4b",
+  "rtx-5060-ti-16gb-run-deepseek-r1-14b",
+  "rtx-5060-ti-16gb-run-qwen-3-6-35b-a3b",
+  "rtx-5060-ti-16gb-run-flux-1-dev",
+  "rtx-5070-12gb-run-qwen-3-5-9b",
+  "rtx-5070-12gb-run-gemma-4-12b",
+  "rtx-5070-12gb-run-gpt-oss-20b",
+  "rtx-5070-12gb-run-deepseek-r1-14b",
+  "rtx-5070-12gb-run-flux-1-dev",
+  "rtx-5070-ti-16gb-run-gpt-oss-20b",
+  "rtx-5070-ti-16gb-run-gemma-4-26b-a4b",
+  "rtx-5070-ti-16gb-run-qwen-3-6-27b",
+  "rtx-5070-ti-16gb-run-deepseek-r1-14b",
+  "rtx-5070-ti-16gb-run-flux-1-dev",
+  "rtx-5090-32gb-run-qwen-3-6-35b-a3b",
+  "rtx-5090-32gb-run-gemma-4-31b",
+  "rtx-5090-32gb-run-qwen-3-6-27b",
+  "rtx-5090-32gb-run-deepseek-r1-32b",
+  "rtx-5090-32gb-run-deepseek-r1-70b",
+  "rtx-5090-32gb-run-llama-3-3-70b",
+  "rtx-5090-32gb-run-wan-2-2-14b",
+  "rtx-5090-32gb-run-flux-1-dev",
+  "rtx-3080-10gb-run-qwen-3-5-9b",
+  "rtx-3080-10gb-run-gemma-4-12b",
+  "rtx-3080-10gb-run-deepseek-r1-14b",
+  "rtx-3080-10gb-run-llama-3-1-8b",
+  "rtx-3060-12gb-run-gpt-oss-20b",
+  "rtx-4060-8gb-run-gpt-oss-20b",
+  "rtx-4060-ti-16gb-run-gpt-oss-20b",
+  "rtx-4060-ti-16gb-run-gemma-4-26b-a4b",
+  "rtx-3090-24gb-run-gemma-4-31b",
+  "rtx-3090-24gb-run-gemma-4-26b-a4b",
+  "rtx-3090-24gb-run-qwen-3-6-27b",
+  "rtx-3090-24gb-run-gpt-oss-20b",
+  "rtx-4090-24gb-run-gemma-4-31b",
+  "rtx-4090-24gb-run-gemma-4-26b-a4b",
+  "rtx-4090-24gb-run-qwen-3-6-27b",
+  "rtx-4090-24gb-run-gpt-oss-20b",
+  "macbook-16gb-run-gpt-oss-20b",
+  "macbook-pro-24gb-run-gemma-4-26b-a4b",
+  "macbook-pro-24gb-run-gpt-oss-20b",
+  "macbook-pro-24gb-run-qwen-3-6-27b",
+  // Qwen4 35B-A3B MoE (Dec 2026)
+  "rtx-3090-24gb-run-qwen-4-35b-a3b",
+  "rtx-4090-24gb-run-qwen-4-35b-a3b",
+  "rtx-5090-32gb-run-qwen-4-35b-a3b",
+  "rtx-4060-ti-16gb-run-qwen-4-35b-a3b",
+  "rtx-5060-ti-16gb-run-qwen-4-35b-a3b",
+  "rtx-3060-12gb-run-qwen-4-35b-a3b",
+  "macbook-pro-24gb-run-qwen-4-35b-a3b",
+  // Nanbeige4.3 3B (Dec 2026)
+  "rtx-4060-8gb-run-nanbeige-4-3-3b",
+  "rtx-5060-8gb-run-nanbeige-4-3-3b",
+  "rtx-3060-12gb-run-nanbeige-4-3-3b",
+  "macbook-air-8gb-run-nanbeige-4-3-3b",
+  "macbook-16gb-run-nanbeige-4-3-3b",
+  "cpu-only-16gb-ram-run-nanbeige-4-3-3b",
+]);
+
+export function isGoldenPair(hwSlug: string, modelSlug: string): boolean {
+  return GOLDEN_SLUGS.has(`${hwSlug}-run-${modelSlug}`);
+}
+
+export const HARDWARE_LIST: HardwareSpec[] = [
+  {
+    slug: "rtx-3060-12gb",
+    name: "RTX 3060 12GB",
+    shortName: "RTX 3060 12GB",
+    vramGB: 12,
+    usableGB: 11.3,
+    bandwidthGBs: 360,
+    os: "cuda",
+    amazonQuery: "RTX+3060+12GB+GPU",
+    archNote: "192-bit GDDR6 bus with 12GB VRAM makes it the budget local AI sweet spot.",
+    bottleneckNote: "360 GB/s bandwidth beats the newer RTX 4060 (272 GB/s) on 7B–14B token speed, while 12GB VRAM prevents OOM on 12B–14B Q4 models.",
+    tuningTip: "Enable Flash Attention + Q8_0 KV Cache in Ollama to push 12B–14B models from 8K up to 16K context without spilling into system RAM.",
+    neighbors: ["rtx-4060-8gb", "rtx-4070-12gb", "rtx-4060-ti-16gb"],
+  },
+  {
+    slug: "rtx-4060-8gb",
+    name: "RTX 4060 8GB",
+    shortName: "RTX 4060 8GB",
+    vramGB: 8,
+    usableGB: 7.4,
+    bandwidthGBs: 272,
+    os: "cuda",
+    amazonQuery: "RTX+4060+8GB+GPU",
+    archNote: "Ada Lovelace FP8 support, but the 8GB VRAM cap forces Q4 quantization on 8B–9B models.",
+    bottleneckNote: "The 128-bit bus (272 GB/s) and 7.4 GB usable VRAM ceiling mean any dense model above 9B parameters immediately spills over PCIe to slow system RAM.",
+    tuningTip: "Keep Windows display apps closed (saves ~0.6 GB VRAM) and lock Ollama context to 4096–8192 tokens with Q8_0 KV Cache.",
+    neighbors: ["rtx-5060-8gb", "rtx-3060-12gb", "rtx-4060-ti-16gb"],
+  },
+  {
+    slug: "rtx-4060-ti-16gb",
+    name: "RTX 4060 Ti 16GB",
+    shortName: "RTX 4060 Ti 16GB",
+    vramGB: 16,
+    usableGB: 15.2,
+    bandwidthGBs: 288,
+    os: "cuda",
+    amazonQuery: "RTX+4060+Ti+16GB+GPU",
+    archNote: "16GB VRAM fits 12B–22B models and FLUX.1 cleanly, though 288 GB/s limits peak token speed.",
+    bottleneckNote: "Capacity is its superpower: it runs Gemma 4 12B Q8, 14B Q5/Q6, and FLUX.1 FP8 without offloading, even though its 288 GB/s bus is slower per token than an RTX 3060 or 4070.",
+    tuningTip: "Use Q5_K_M or Q6_K on 12B–14B models to maximize reasoning accuracy while staying safely under the 15.2 GB usable ceiling.",
+    neighbors: ["rtx-3060-12gb", "rtx-4070-12gb", "rtx-3090-24gb"],
+  },
+  {
+    slug: "rtx-4070-12gb",
+    name: "RTX 4070 12GB",
+    shortName: "RTX 4070 12GB",
+    vramGB: 12,
+    usableGB: 11.3,
+    bandwidthGBs: 504,
+    os: "cuda",
+    amazonQuery: "RTX+4070+12GB+GPU",
+    archNote: "504 GB/s GDDR6X bandwidth delivers ~40% faster token generation than the RTX 3060 12GB.",
+    bottleneckNote: "You get fast interactive speeds on 7B–14B models, but the 12GB VRAM cap still blocks 32B–35B models from running fully on GPU.",
+    tuningTip: "Pair Q4_K_M weights with OLLAMA_FLASH_ATTENTION=1 to keep 12B–14B reasoning models above 40 tokens/sec.",
+    neighbors: ["rtx-3060-12gb", "rtx-4060-ti-16gb", "rtx-3090-24gb"],
+  },
+  {
+    slug: "rtx-5060-8gb",
+    name: "RTX 5060 8GB",
+    shortName: "RTX 5060 8GB",
+    vramGB: 8,
+    usableGB: 7.4,
+    bandwidthGBs: 448,
+    os: "cuda",
+    amazonQuery: "RTX+5060+8GB+GPU",
+    archNote: "High GDDR7 bandwidth speeds up 7B–9B models, but 8GB VRAM still caps larger 12B–14B+ weights.",
+    bottleneckNote: "448 GB/s GDDR7 makes 7B–9B models like Qwen 3.5 9B feel instantaneous, yet the hard 7.4 GB usable VRAM wall forces heavy PCIe offloading on 12B+ models.",
+    tuningTip: "Stick to 7B–9B Q4_K_M models to stay 100% inside GDDR7; if testing 12B–14B, offload ~10–12 layers to CPU RAM.",
+    neighbors: ["rtx-4060-8gb", "rtx-3060-12gb", "rtx-5060-ti-16gb"],
+  },
+  {
+    slug: "rtx-3090-24gb",
+    name: "RTX 3090 24GB",
+    shortName: "RTX 3090 24GB",
+    vramGB: 24,
+    usableGB: 23.0,
+    bandwidthGBs: 936,
+    os: "cuda",
+    amazonQuery: "RTX+3090+24GB+GPU",
+    archNote: "936 GB/s bandwidth and 24GB VRAM handle 32B–35B Q4 reasoning/MoE models and video diffusion natively.",
+    bottleneckNote: "Only 70B+ models exceed its 23 GB usable VRAM; everything from 7B to 35B-A3B MoE runs at blazing speed without CPU offload.",
+    tuningTip: "For 32B–35B models with 16K–32K context, set OLLAMA_KV_CACHE_TYPE=q8_0 to save ~2–3 GB of VRAM with negligible quality loss.",
+    neighbors: ["rtx-4060-ti-16gb", "rtx-4090-24gb", "macbook-pro-24gb"],
+  },
+  {
+    slug: "rtx-4090-24gb",
+    name: "RTX 4090 24GB",
+    shortName: "RTX 4090 24GB",
+    vramGB: 24,
+    usableGB: 23.0,
+    bandwidthGBs: 1008,
+    os: "cuda",
+    amazonQuery: "RTX+4090+24GB+GPU",
+    archNote: "1,008 GB/s memory bandwidth and native FP8 Tensor Cores set the consumer benchmark.",
+    bottleneckNote: "Compute and bandwidth are rarely the limit; only 70B+ parameter weights hit the 24GB VRAM ceiling.",
+    tuningTip: "Use FP8 weights for FLUX.1 / Wan 2.2 and Q4_K_M + Flash Attention for 32B–35B MoE LLMs to maximize throughput.",
+    neighbors: ["rtx-3090-24gb", "rtx-4070-12gb", "macbook-pro-24gb"],
+  },
+  {
+    slug: "macbook-air-8gb",
+    name: "MacBook Air 8GB (M1/M2/M3)",
+    shortName: "MacBook Air 8GB",
+    vramGB: 8,
+    usableGB: 5.5,
+    bandwidthGBs: 100,
+    os: "mac",
+    amazonQuery: "MacBook+Air+16GB+M3",
+    archNote: "macOS reserves ~2.5GB of unified memory, leaving ~5.5GB usable before SSD swap thrashing begins.",
+    bottleneckNote: "Once total footprint crosses ~5.5 GB, macOS starts swapping aggressively to the SSD—causing severe lag, thermal throttling, and extra SSD wear.",
+    tuningTip: "Switch from GGUF/Ollama to Apple MLX (mlx-lm) for up to 1.5x–2.5x faster token speed on Apple Silicon, quit browser tabs, and cap context at 4096 tokens.",
+    neighbors: ["macbook-16gb", "rtx-4060-8gb", "cpu-only-16gb-ram"],
+  },
+  {
+    slug: "macbook-16gb",
+    name: "MacBook 16GB Unified (M2/M3/M4)",
+    shortName: "MacBook 16GB",
+    vramGB: 16,
+    usableGB: 12.5,
+    bandwidthGBs: 100,
+    os: "mac",
+    amazonQuery: "MacBook+Pro+24GB+M4",
+    archNote: "~12.5GB usable Metal/MLX memory runs 7B–14B Q4 models (including Gemma 4 12B & Qwen 3.5 9B) smoothly without swap lag.",
+    bottleneckNote: "Capacity beats 8GB NVIDIA cards, but 100 GB/s (M2/M3) to 120 GB/s (M4) unified bandwidth means 12B–14B models generate at a steady reading pace (~10–15 tok/s) rather than discrete GPU speeds.",
+    tuningTip: "Prefer Apple MLX (mlx-lm or Ollama :mlx tags) over standard GGUF on macOS for lower overhead and faster prompt processing.",
+    neighbors: ["macbook-air-8gb", "macbook-pro-24gb", "rtx-3060-12gb"],
+  },
+  {
+    slug: "macbook-pro-24gb",
+    name: "MacBook Pro 24GB (M4 Pro)",
+    shortName: "MacBook Pro 24GB",
+    vramGB: 24,
+    usableGB: 19.5,
+    bandwidthGBs: 273,
+    os: "mac",
+    amazonQuery: "MacBook+Pro+M4+Pro+24GB",
+    archNote: "273 GB/s unified memory bandwidth and ~19.5GB usable ceiling rival mid-range discrete GPUs.",
+    bottleneckNote: "Can load 12B–32B models that crash 12GB–16GB NVIDIA cards, though 273 GB/s bandwidth is roughly 3.4x slower than an RTX 3090 on dense models.",
+    tuningTip: "Use Apple MLX for best speed. For 32B–35B Q4 models (~20–22 GB), raise the Metal wired limit temporarily: sudo sysctl iogpu.wired_limit_mb=20480",
+    neighbors: ["macbook-16gb", "rtx-4060-ti-16gb", "rtx-3090-24gb"],
+  },
+  {
+    slug: "cpu-only-16gb-ram",
+    name: "CPU-Only PC (16GB DDR4/DDR5 RAM)",
+    shortName: "CPU-Only 16GB RAM",
+    vramGB: 0,
+    usableGB: 11.5,
+    bandwidthGBs: 55,
+    os: "cpu",
+    amazonQuery: "RTX+3060+12GB+GPU",
+    archNote: "System RAM bandwidth (~50–60 GB/s) allows loading 7B–12B GGUF models, but generation is slow.",
+    bottleneckNote: "Dual-channel DDR4/DDR5 memory bandwidth is 6x–15x slower than GPU VRAM, making prompt evaluation and long reasoning chains noticeably slow.",
+    tuningTip: "Set physical CPU core count explicitly in llama.cpp (-t) rather than hyperthreads, and stick to Q4_K_M models under 9B for usable speed.",
+    neighbors: ["macbook-air-8gb", "rtx-4060-8gb", "rtx-3060-12gb"],
+  },
+  {
+    slug: "rtx-3080-10gb",
+    name: "RTX 3080 10GB",
+    shortName: "RTX 3080 10GB",
+    vramGB: 10,
+    usableGB: 9.4,
+    bandwidthGBs: 760,
+    os: "cuda",
+    amazonQuery: "RTX+3080+10GB+GPU",
+    archNote: "760 GB/s GDDR6X makes it fast on anything that fits, but the 10GB VRAM ceiling is awkward for 12B–14B models.",
+    bottleneckNote: "Token speed on 7B–9B models beats an RTX 4070, yet 9.4 GB usable VRAM means 12B–14B Q4 models need a short context or partial offload.",
+    tuningTip: "Run 7B–9B models at Q5_K_M for quality, and drop 12B–14B models to 4K context with Q8_0 KV Cache to keep them on the GPU.",
+    neighbors: ["rtx-3060-12gb", "rtx-4070-12gb", "rtx-5070-12gb"],
+  },
+  {
+    slug: "rtx-5060-ti-16gb",
+    name: "RTX 5060 Ti 16GB",
+    shortName: "RTX 5060 Ti 16GB",
+    vramGB: 16,
+    usableGB: 15.2,
+    bandwidthGBs: 448,
+    os: "cuda",
+    amazonQuery: "RTX+5060+Ti+16GB+GPU",
+    archNote: "16GB of GDDR7 on a 128-bit bus: the cheapest new card that fits 20B-class models fully on the GPU.",
+    bottleneckNote: "448 GB/s is ~55% more bandwidth than the RTX 4060 Ti 16GB, so the same 12B–20B models generate noticeably faster at the same capacity.",
+    tuningTip: "Use Q4_K_M for 20B–26B MoE models and Q5_K_M/Q6_K for 9B–14B dense models to use the full 15 GB without spilling.",
+    neighbors: ["rtx-4060-ti-16gb", "rtx-5070-12gb", "rtx-5070-ti-16gb"],
+  },
+  {
+    slug: "rtx-5070-12gb",
+    name: "RTX 5070 12GB",
+    shortName: "RTX 5070 12GB",
+    vramGB: 12,
+    usableGB: 11.3,
+    bandwidthGBs: 672,
+    os: "cuda",
+    amazonQuery: "RTX+5070+12GB+GPU",
+    archNote: "672 GB/s GDDR7 on a 192-bit bus: very fast per token, but capped at 12GB like the RTX 3060 and 4070.",
+    bottleneckNote: "Speed is excellent on 7B–14B models; capacity, not compute, blocks 20B+ models from running fully on the GPU.",
+    tuningTip: "Pair Q4_K_M weights with Flash Attention; for 20B MoE models, offload a few expert layers to system RAM instead of dropping to Q3.",
+    neighbors: ["rtx-4070-12gb", "rtx-5060-ti-16gb", "rtx-5070-ti-16gb"],
+  },
+  {
+    slug: "rtx-5070-ti-16gb",
+    name: "RTX 5070 Ti 16GB",
+    shortName: "RTX 5070 Ti 16GB",
+    vramGB: 16,
+    usableGB: 15.2,
+    bandwidthGBs: 896,
+    os: "cuda",
+    amazonQuery: "RTX+5070+Ti+16GB+GPU",
+    archNote: "896 GB/s GDDR7 on a 256-bit bus gives 16GB cards near-RTX 3090 token speed.",
+    bottleneckNote: "Bandwidth rivals a 3090, but 15.2 GB usable VRAM still stops 27B–32B dense models at Q4 from fitting with a useful context.",
+    tuningTip: "For 26B–27B models use IQ4_XS or Q3_K_M with 8K context; for 20B MoE models keep Q4_K_M and enable Q8_0 KV Cache.",
+    neighbors: ["rtx-5060-ti-16gb", "rtx-3090-24gb", "rtx-5090-32gb"],
+  },
+  {
+    slug: "rtx-5090-32gb",
+    name: "RTX 5090 32GB",
+    shortName: "RTX 5090 32GB",
+    vramGB: 32,
+    usableGB: 30.8,
+    bandwidthGBs: 1792,
+    os: "cuda",
+    amazonQuery: "RTX+5090+32GB+GPU",
+    archNote: "32GB of GDDR7 at 1,792 GB/s: the only consumer card that fits 27B–35B models at Q4 with long context.",
+    bottleneckNote: "Everything up to ~35B runs fully on the GPU at very high speed; 70B models still need ~45 GB at Q4 and must offload or drop to ~2-bit.",
+    tuningTip: "Run 27B–35B models at Q5_K_M/Q6_K for higher quality, and use 32K+ context with Q8_0 KV Cache.",
+    neighbors: ["rtx-4090-24gb", "rtx-3090-24gb", "rtx-5070-ti-16gb"],
+  },
+];
+
+export const MODEL_LIST: ModelSpec[] = [
+  // --- NEW 2026 BREAKOUT MODELS ---
+  {
+    slug: "qwen-3-5-9b",
+    name: "Qwen 3.5 9B (Multimodal + Thinking)",
+    shortName: "Qwen 3.5 9B",
+    paramsB: 8.95,
+    kvPer1kGB: 0.065,
+    type: "llm",
+    cudaOnly: false,
+    ollamaCmd: "ollama run qwen3.5:9b",
+    mlxCmd: "mlx_lm.generate --model mlx-community/Qwen3.5-9B-4bit --prompt 'Explain KV cache'",
+    family: "Qwen 3.5",
+    useCase: "2026's best all-round 8GB VRAM model: native vision, tool calling, and thinking mode",
+    quantNote: "At Q4_K_M (~5.3–5.6 GB weights + ~0.5 GB 8K KV Cache), Qwen 3.5 9B fits comfortably inside 8GB NVIDIA GPUs and 16GB Macs.",
+  },
+  {
+    slug: "gemma-4-12b",
+    name: "Gemma 4 12B (Unified Multimodal)",
+    shortName: "Gemma 4 12B",
+    paramsB: 12.0,
+    kvPer1kGB: 0.075,
+    type: "llm",
+    cudaOnly: false,
+    ollamaCmd: "ollama run gemma4:12b",
+    mlxCmd: "ollama run gemma4:12b-mlx",
+    family: "Gemma 4",
+    useCase: "Encoder-free text + vision + audio model with 256K context and strong local coding (72% LiveCodeBench)",
+    quantNote: "Needs ~7.7–8.5 GB total at Q4_K_M (8K context): runs natively on 12GB GPUs and 16GB Macs, but spills over on 8GB cards without partial offload.",
+  },
+  {
+    slug: "qwen-3-6-35b-a3b",
+    name: "Qwen 3.6 35B-A3B (MoE · 3B Active)",
+    shortName: "Qwen 3.6 35B-A3B",
+    paramsB: 35.0,
+    activeParamsB: 3.0,
+    kvPer1kGB: 0.095,
+    type: "llm",
+    cudaOnly: false,
+    ollamaCmd: "ollama run qwen3.6:35b-a3b",
+    mlxCmd: "mlx_lm.generate --model mlx-community/Qwen3.6-35B-A3B-4bit --prompt 'Write a FastAPI route'",
+    family: "Qwen 3.6",
+    useCase: "Blazing-fast Mixture-of-Experts coding & reasoning (35B knowledge at 3B token speed)",
+    quantNote: "Mixture-of-Experts loads all 35B weights (~21–22 GB at Q4_K_M, needing a 24GB GPU or 24GB–32GB Mac), but only activates 3B parameters per token—delivering 4x–6x higher tok/s than dense 32B models.",
+  },
+  // --- EXISTING CORE MODELS ---
+  { slug: "deepseek-r1-7b", name: "DeepSeek-R1 Distill Qwen 7B", shortName: "DeepSeek-R1 7B", paramsB: 7.6, kvPer1kGB: 0.055, type: "llm", cudaOnly: false, ollamaCmd: "ollama run deepseek-r1:7b", mlxCmd: "mlx_lm.generate --model mlx-community/DeepSeek-R1-Distill-Qwen-7B-4bit --prompt 'Solve x^2=16'", family: "DeepSeek-R1", useCase: "Fast local chain-of-thought reasoning & math on 6GB–8GB hardware", quantNote: "Q4_K_M retains strong math/logic accuracy while fitting inside ~5.7 GB total memory." },
+  { slug: "deepseek-r1-8b", name: "DeepSeek-R1 Distill Llama 8B", shortName: "DeepSeek-R1 8B", paramsB: 8.0, kvPer1kGB: 0.125, type: "llm", cudaOnly: false, ollamaCmd: "ollama run deepseek-r1:8b", mlxCmd: "mlx_lm.generate --model mlx-community/DeepSeek-R1-Distill-Llama-8B-4bit --prompt 'Hello'", family: "DeepSeek-R1", useCase: "General reasoning & coding distilled onto Llama 3.1 8B", quantNote: "Uses ~2x more KV Cache per 1K tokens than the Qwen 7B distill—watch context size on 8GB GPUs." },
+  { slug: "deepseek-r1-14b", name: "DeepSeek-R1 Distill Qwen 14B", shortName: "DeepSeek-R1 14B", paramsB: 14.8, kvPer1kGB: 0.085, type: "llm", cudaOnly: false, ollamaCmd: "ollama run deepseek-r1:14b", mlxCmd: "mlx_lm.generate --model mlx-community/DeepSeek-R1-Distill-Qwen-14B-4bit --prompt 'Hello'", family: "DeepSeek-R1", useCase: "Best quality-to-VRAM sweet spot for local coding and multi-step reasoning", quantNote: "Requires ~10.2 GB at Q4_K_M (8K context)—ideal for 12GB GPUs and 16GB Macs, but too large for 8GB cards." },
+  { slug: "deepseek-r1-32b", name: "DeepSeek-R1 Distill Qwen 32B", shortName: "DeepSeek-R1 32B", paramsB: 32.8, kvPer1kGB: 0.125, type: "llm", cudaOnly: false, ollamaCmd: "ollama run deepseek-r1:32b", mlxCmd: "mlx_lm.generate --model mlx-community/DeepSeek-R1-Distill-Qwen-32B-4bit --prompt 'Hello'", family: "DeepSeek-R1", useCase: "Near-frontier local reasoning and complex code refactoring", quantNote: "Needs ~21.2 GB at Q4_K_M (8K context), making 24GB VRAM GPUs or 24GB–32GB Macs the realistic entry point." },
+  { slug: "deepseek-r1-70b", name: "DeepSeek-R1 Distill Llama 70B", shortName: "DeepSeek-R1 70B", paramsB: 70.6, kvPer1kGB: 0.31, type: "llm", cudaOnly: false, ollamaCmd: "ollama run deepseek-r1:70b", family: "DeepSeek-R1", useCase: "Heavyweight enterprise-grade offline reasoning", quantNote: "Exceeds every single 24GB consumer GPU (~45 GB at Q4_K_M); requires dual 24GB GPUs, 64GB+ Mac, or cloud A100/H100." },
+  { slug: "qwen-2-5-7b", name: "Qwen 2.5 / Coder 7B", shortName: "Qwen 2.5 7B", paramsB: 7.6, kvPer1kGB: 0.055, type: "llm", cudaOnly: false, ollamaCmd: "ollama run qwen2.5-coder:7b", mlxCmd: "mlx_lm.generate --model mlx-community/Qwen2.5-Coder-7B-Instruct-4bit --prompt 'Hello'", family: "Qwen 2.5", useCase: "Fast IDE autocomplete, Python/JS debugging, and local chat", quantNote: "Lean GQA architecture keeps KV Cache tiny (~0.44 GB at 8K), making it a proven pick for 8GB GPUs and 8GB Macs." },
+  { slug: "qwen-2-5-14b", name: "Qwen 2.5 / Coder 14B", shortName: "Qwen 2.5 14B", paramsB: 14.8, kvPer1kGB: 0.085, type: "llm", cudaOnly: false, ollamaCmd: "ollama run qwen2.5-coder:14b", mlxCmd: "mlx_lm.generate --model mlx-community/Qwen2.5-Coder-14B-Instruct-4bit --prompt 'Hello'", family: "Qwen 2.5", useCase: "Full-file code generation, SQL, and technical writing", quantNote: "Fits comfortably on 12GB VRAM GPUs at Q4_K_M (~10.2 GB total) and shines at Q5_K_M on 16GB cards." },
+  { slug: "qwen-2-5-32b", name: "Qwen 2.5 / QwQ 32B", shortName: "Qwen 2.5 32B", paramsB: 32.8, kvPer1kGB: 0.125, type: "llm", cudaOnly: false, ollamaCmd: "ollama run qwq:32b", mlxCmd: "mlx_lm.generate --model mlx-community/QwQ-32B-4bit --prompt 'Hello'", family: "Qwen 2.5", useCase: "Production-grade local coding assistant rivaling cloud APIs", quantNote: "Requires ~21.2 GB at Q4_K_M; fits natively on RTX 3090/4090 24GB with room for 8K–16K context." },
+  { slug: "llama-3-1-8b", name: "Llama 3.1 8B Instruct", shortName: "Llama 3.1 8B", paramsB: 8.0, kvPer1kGB: 0.125, type: "llm", cudaOnly: false, ollamaCmd: "ollama run llama3.1:8b", mlxCmd: "mlx_lm.generate --model mlx-community/Meta-Llama-3.1-8B-Instruct-4bit --prompt 'Hello'", family: "Llama", useCase: "General-purpose offline chat, summarization, and tool calling", quantNote: "Very reliable at Q4_K_M (~6.5 GB at 8K context), fitting cleanly inside 8GB VRAM GPUs." },
+  { slug: "llama-3-3-70b", name: "Llama 3.3 70B Instruct", shortName: "Llama 3.3 70B", paramsB: 70.6, kvPer1kGB: 0.31, type: "llm", cudaOnly: false, ollamaCmd: "ollama run llama3.3:70b", family: "Llama", useCase: "High-accuracy general assistant and long-form synthesis", quantNote: "Needs ~45 GB at Q4_K_M; impractical on single consumer GPUs without cloud rental or 64GB+ unified memory." },
+  { slug: "flux-1-schnell", name: "FLUX.1 Schnell (12B Image)", shortName: "FLUX.1 Schnell", paramsB: 12.0, kvPer1kGB: 0, type: "img", cudaOnly: false, ollamaCmd: "ComfyUI / Draw Things -> flux1-schnell-fp8.safetensors", family: "FLUX.1", useCase: "4-step photorealistic local image generation with accurate text rendering", quantNote: "Includes ~2.8 GB for T5-XXL/CLIP text encoders alongside the 12B transformer; a Q4 GGUF (or NF4) build brings total footprint to ~10.7 GB." },
+  { slug: "flux-1-dev", name: "FLUX.1 Dev (12B Image)", shortName: "FLUX.1 Dev", paramsB: 12.0, kvPer1kGB: 0, type: "img", cudaOnly: false, ollamaCmd: "ComfyUI -> flux1-dev-Q4_K_S.gguf + t5xxl_fp8", family: "FLUX.1", useCase: "High-detail 20–28 step image synthesis and LoRA workflows", quantNote: "Needs ~10.7 GB in Q4 GGUF or ~16.3 GB in FP8; on 8GB GPUs, offload T5-XXL to CPU RAM in ComfyUI." },
+  { slug: "wan-2-2-1-3b", name: "Wan 2.2 1.3B Video", shortName: "Wan 2.2 1.3B", paramsB: 1.3, kvPer1kGB: 0, type: "vid", cudaOnly: true, ollamaCmd: "python generate.py --task t2v-1.3B --offload_model True", family: "Wan 2.2", useCase: "Fast 480p local text-to-video on consumer NVIDIA GPUs", quantNote: "Even though the diffusion backbone is 1.3B, T5 text encoding + video VAE activations push total VRAM to ~6.4 GB with offloading." },
+  { slug: "wan-2-2-14b", name: "Wan 2.2 14B Cinema Video", shortName: "Wan 2.2 14B", paramsB: 14.0, kvPer1kGB: 0, type: "vid", cudaOnly: true, ollamaCmd: "python generate.py --task t2v-14B --offload_model True --t5_cpu", family: "Wan 2.2", useCase: "High-fidelity 480p/720p local video generation", quantNote: "Heavy temporal activations require ~11.5 GB in Q4/GGUF with aggressive --offload_model True --t5_cpu flags, or 24GB+ for smooth native runs." },
+  // --- DEC 2026 EXPANSION ---
+  { slug: "gpt-oss-20b", name: "GPT-OSS-20B (OpenAI Open-Weight MoE)", shortName: "GPT-OSS-20B", paramsB: 21.0, activeParamsB: 3.6, kvPer1kGB: 0.05, type: "llm", cudaOnly: false, ollamaCmd: "ollama run gpt-oss:20b", family: "GPT-OSS", useCase: "OpenAI's open-weight reasoning model with tool use, built for 16GB machines", quantNote: "Ships natively in 4-bit MXFP4 (~13 GB of weights), so a 16GB GPU or a 16GB–24GB Mac is the realistic floor; only ~3.6B parameters are active per token." },
+  { slug: "gemma-4-26b-a4b", name: "Gemma 4 26B-A4B (MoE · 4B Active)", shortName: "Gemma 4 26B-A4B", paramsB: 26.0, activeParamsB: 4.0, kvPer1kGB: 0.08, type: "llm", cudaOnly: false, ollamaCmd: "ollama run gemma4:26b", family: "Gemma 4", useCase: "Fast Mixture-of-Experts chat, vision and coding with 26B-class knowledge", quantNote: "All 26B weights must sit in memory (~15–16 GB at Q4), but only ~4B are active per token, so it generates far faster than a dense 26B model." },
+  { slug: "gemma-4-31b", name: "Gemma 4 31B (Dense Multimodal)", shortName: "Gemma 4 31B", paramsB: 31.0, kvPer1kGB: 0.12, type: "llm", cudaOnly: false, ollamaCmd: "ollama run gemma4:31b", family: "Gemma 4", useCase: "Google's strongest open Gemma 4 model for local reasoning and long documents", quantNote: "Needs ~19–20 GB at Q4_K_M (8K context): a 24GB GPU or 32GB Mac is the entry point, and 16GB cards must offload heavily." },
+  { slug: "qwen-3-6-27b", name: "Qwen 3.6 27B (Dense)", shortName: "Qwen 3.6 27B", paramsB: 27.0, kvPer1kGB: 0.1, type: "llm", cudaOnly: false, ollamaCmd: "ollama run qwen3.6:27b", family: "Qwen 3.6", useCase: "Dense 27B coding and agent model for 24GB GPUs", quantNote: "Around 17–18 GB total at Q4_K_M with 8K context, so it fits 24GB cards with room for 16K+ context but not 16GB cards." },
+  { slug: "qwen-4-35b-a3b", name: "Qwen4 35B-A3B (MoE · 3B Active + 20B N-gram Embeddings)", shortName: "Qwen4 35B-A3B", paramsB: 57.0, activeParamsB: 3.0, kvPer1kGB: 0.025, type: "llm", cudaOnly: false, ollamaCmd: "ollama run qwen4:35b-a3b", mlxCmd: "ollama run qwen4:35b-a3b-nvfp4", family: "Qwen4", useCase: "Alibaba's first open-weight Qwen4 model: fast MoE coding, agents and image input with a native 1M-token context", quantNote: "Despite the 35B-A3B name, the checkpoint stores ~57B parameters (35B MoE + 20B n-gram embeddings + 2B MTP head), so the 4-bit Ollama build is ~36–37 GB: a 48GB GPU or 64GB Mac is the realistic floor, and 24GB–32GB cards must offload. Only ~3B parameters are active per token, and 30 of its 40 layers use linear attention, so the KV cache stays small even at long context." },
+  // --- STEP 3 HIGH-INTENT MODELS ---
+  { slug: "phi-4-14b", name: "Microsoft Phi-4 14B", shortName: "Phi-4 14B", paramsB: 14.7, kvPer1kGB: 0.16, type: "llm", cudaOnly: false, ollamaCmd: "ollama run phi4:14b", mlxCmd: "mlx_lm.generate --model mlx-community/phi-4-4bit --prompt 'Hello'", family: "Phi-4", useCase: "Compact STEM, math, and structured reasoning on 12GB–16GB consumer GPUs", quantNote: "Needs ~9.9 GB at Q4_K_M with 8K context, making it one of the sharpest 14B models for RTX 3060 12GB and RTX 4070 cards." },
+  { slug: "qwen-2-5-coder-32b", name: "Qwen 2.5 Coder 32B Instruct", shortName: "Qwen 2.5 Coder 32B", paramsB: 32.8, kvPer1kGB: 0.125, type: "llm", cudaOnly: false, ollamaCmd: "ollama run qwen2.5-coder:32b", mlxCmd: "mlx_lm.generate --model mlx-community/Qwen2.5-Coder-32B-Instruct-4bit --prompt 'Hello'", family: "Qwen 2.5", useCase: "Dedicated local code generation, refactoring, and IDE autocomplete", quantNote: "Uses ~21.2 GB at Q4_K_M (8K context); fits 100% inside a 24GB RTX 3090/4090 or 32GB+ Apple Silicon Mac." },
+  { slug: "mistral-small-3-1-24b", name: "Mistral Small 3.1 24B (Vision)", shortName: "Mistral Small 3.1 24B", paramsB: 24.0, kvPer1kGB: 0.11, type: "llm", cudaOnly: false, ollamaCmd: "ollama run mistral-small3.1:24b", mlxCmd: "mlx_lm.generate --model mlx-community/Mistral-Small-3.1-24B-Instruct-2503-4bit --prompt 'Hello'", family: "Mistral", useCase: "Fast 24B multimodal assistant with strong function calling and vision", quantNote: "Requires ~15.8 GB at Q4_K_M; sits right on the edge of 16GB GPUs (use 4K–8K context + Q8_0 KV Cache) and runs effortlessly on 24GB cards." },
+  { slug: "gemma-3-27b", name: "Gemma 3 27B Instruct (Multimodal)", shortName: "Gemma 3 27B", paramsB: 27.4, kvPer1kGB: 0.12, type: "llm", cudaOnly: false, ollamaCmd: "ollama run gemma3:27b", mlxCmd: "mlx_lm.generate --model mlx-community/gemma-3-27b-it-4bit --prompt 'Hello'", family: "Gemma 3", useCase: "High-quality single-GPU writing, vision understanding, and 128K context", quantNote: "Takes ~17.8 GB at Q4_K_M with 8K context; a 24GB GPU or 32GB Mac is recommended for smooth native speed." },
+  { slug: "sd-3-5-large", name: "Stable Diffusion 3.5 Large (8B Image)", shortName: "SD 3.5 Large", paramsB: 8.1, kvPer1kGB: 0, type: "img", cudaOnly: false, ollamaCmd: "ComfyUI -> sd3.5_large_fp8_scaled.safetensors", family: "Stable Diffusion", useCase: "High-resolution local text-to-image with strong prompt adherence and typography", quantNote: "With T5-XXL + dual CLIP text encoders, FP8 runs around ~11–12 GB VRAM; offload T5 to CPU RAM on 8GB cards." },
+  { slug: "hunyuan-video-13b", name: "HunyuanVideo 13B (Cinema Video)", shortName: "HunyuanVideo 13B", paramsB: 13.0, kvPer1kGB: 0, type: "vid", cudaOnly: true, ollamaCmd: "ComfyUI -> hunyuan_video_t2v_720p_bf16 / fp8 + block swap", family: "HunyuanVideo", useCase: "Open-source 720p cinematic text-to-video generation on NVIDIA GPUs", quantNote: "Heavy temporal attention requires ~14–16 GB in FP8/GGUF with ComfyUI block swapping, or 24GB VRAM for clean 720p runs." },
+  { slug: "ltx-video", name: "LTX-Video 2B (Fast Local Video)", shortName: "LTX-Video 2B", paramsB: 2.0, kvPer1kGB: 0, type: "vid", cudaOnly: true, ollamaCmd: "ComfyUI -> ltx-video-2b-v0.9.5.safetensors", family: "LTX-Video", useCase: "Near real-time local text-to-video and image-to-video on 8GB–12GB GPUs", quantNote: "Compact 2B DiT backbone fits in ~6.5–8 GB VRAM when paired with FP8 T5 text-encoder offloading." },
+  { slug: "cogvideox-5b", name: "CogVideoX-5B (Text & Image-to-Video)", shortName: "CogVideoX-5B", paramsB: 5.0, kvPer1kGB: 0, type: "vid", cudaOnly: true, ollamaCmd: "ComfyUI / Diffusers -> THUDM/CogVideoX-5b (INT8 / CPU offload)", family: "CogVideoX", useCase: "Coherent 6-second 480p video clips on midrange 12GB–16GB NVIDIA cards", quantNote: "Needs ~10–12 GB VRAM with sequential CPU offloading and VAE slicing, or 16GB–24GB for faster generation." },
+  // --- RADAR 2026 BATCH 1 (11 VERIFIED HF GGUF MODELS) ---
+  { slug: "qwen-3-5-4b", name: "Qwen 3.5 4B Instruct", shortName: "Qwen 3.5 4B", paramsB: 4.2, kvPer1kGB: 0.045, type: "llm", cudaOnly: false, ollamaCmd: "ollama run qwen3.5:4b", mlxCmd: "mlx_lm.generate --model mlx-community/Qwen3.5-4B-4bit --prompt 'Hello'", family: "Qwen 3.5", useCase: "Ultra-lightweight local chat, extraction, and coding for 4GB–6GB GPUs and 8GB Macs", quantNote: "Verified Q4_K_M GGUF weights take 2.55 GiB (IQ4_XS 2.31 GiB, Q8_0 4.17 GiB) with 256K native context, fitting comfortably inside 4GB–6GB VRAM GPUs and 8GB unified memory Macs." },
+  { slug: "gemma-4-e2b", name: "Gemma 4 E2B (Edge Multimodal)", shortName: "Gemma 4 E2B", paramsB: 4.6, activeParamsB: 2.3, kvPer1kGB: 0.04, type: "llm", cudaOnly: false, ollamaCmd: "ollama run gemma4:e2b", family: "Gemma 4", useCase: "Fast on-device multimodal assistant built for 4GB VRAM laptops and 8GB Macs", quantNote: "Stores 4.6B total parameters with ~2.3B effective active weights; 3-bit/4-bit GGUF builds sit around 2.1–2.7 GiB, leaving room for 8K–16K context on 4GB–6GB cards." },
+  { slug: "gemma-4-e4b", name: "Gemma 4 E4B (Edge Multimodal)", shortName: "Gemma 4 E4B", paramsB: 7.5, activeParamsB: 4.5, kvPer1kGB: 0.06, type: "llm", cudaOnly: false, ollamaCmd: "ollama run gemma4:e4b", family: "Gemma 4", useCase: "Compact local reasoning, vision, and audio-capable assistant for 6GB–8GB GPUs", quantNote: "7.5B total parameters (~4.5B effective); Q4_0 GGUF weighs 3.93 GiB, running cleanly on 6GB–8GB VRAM GPUs and 8GB–16GB Macs without CPU offload." },
+  { slug: "qwen-3-vl-8b", name: "Qwen3-VL 8B Instruct (Vision)", shortName: "Qwen3-VL 8B", paramsB: 8.2, kvPer1kGB: 0.075, type: "llm", cudaOnly: false, ollamaCmd: "ollama run qwen3-vl:8b", family: "Qwen 3", useCase: "Local OCR, screenshot analysis, and document vision on consumer 8GB–12GB GPUs", quantNote: "Verified Q4_K_M GGUF weights are 4.68 GiB (Q8_0 8.11 GiB) plus ~0.8 GiB for the mmproj vision encoder; fits 8GB GPUs at 4K–8K context and 12GB GPUs with full headroom." },
+  { slug: "ornith-1-5-9b", name: "Ornith 1.5 9B", shortName: "Ornith 1.5 9B", paramsB: 9.2, kvPer1kGB: 0.065, type: "llm", cudaOnly: false, ollamaCmd: "llama-cli -hf ornith-ai/Ornith-1.5-9B-GGUF:Q4_K_M", family: "Ornith 1.5", useCase: "High-throughput 9B general assistant and coding model for 8GB–12GB VRAM", quantNote: "Verified Q4_K_M GGUF takes 5.38 GiB (Q5_K_M 6.19 GiB, Q8_0 9.11 GiB) with 256K native context; runs smoothly on RTX 4060 8GB at 8K context or RTX 3060 12GB at Q5_K_M." },
+  { slug: "qwen-image-2-1-turbo", name: "Qwen-Image 2.1 Turbo (7B Image)", shortName: "Qwen-Image 2.1 Turbo", paramsB: 7.1, kvPer1kGB: 0, type: "img", cudaOnly: false, ollamaCmd: "ComfyUI -> Qwen-Image-2.1-Turbo-Q4_K_M.gguf", family: "Qwen Image", useCase: "Fast few-step local text-to-image with crisp typography on 8GB–12GB GPUs", quantNote: "Verified 7.1B DiT backbone is 3.91 GiB in Q4_K_M (7.12 GiB in Q8_0); with text encoder and VAE loaded, 12GB GPUs run natively while 8GB cards need CPU text-encoder offload." },
+  { slug: "inkling-2-mini", name: "Inkling 2 Mini 26B", shortName: "Inkling 2 Mini", paramsB: 26.1, kvPer1kGB: 0.09, type: "llm", cudaOnly: false, ollamaCmd: "llama-cli -hf unsloth/Inkling-2-Mini-GGUF:UD-Q4_K_M", family: "Inkling 2", useCase: "Long-context (1M native) local writing, analysis, and agent tasks on 24GB GPUs", quantNote: "Verified UD-Q4_K_M is 15.47 GiB (UD-IQ4_XS 14.65 GiB, UD-Q3_K_XL 12.70 GiB); 16GB cards require Q3_K_XL or partial offload, while 24GB GPUs run Q4_K_M natively." },
+  { slug: "qwen-3-8-27b", name: "Qwen 3.8 27B (Dense)", shortName: "Qwen 3.8 27B", paramsB: 27.3, kvPer1kGB: 0.1, type: "llm", cudaOnly: false, ollamaCmd: "llama-cli -hf unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M", family: "Qwen 3.8", useCase: "Flagship single-GPU 27B coding, reasoning, and 256K-context workflows", quantNote: "Verified UD-Q4_K_M weighs 15.43 GiB (UD-IQ4_XS 13.37 GiB, Q8_0 27.05 GiB); fits cleanly on RTX 3090/4090 24GB and 32GB Macs, while 16GB GPUs must drop to IQ4_XS/Q3_K_XL." },
+  { slug: "artemis-31b", name: "Artemis 31B v1.2", shortName: "Artemis 31B", paramsB: 30.7, kvPer1kGB: 0.11, type: "llm", cudaOnly: false, ollamaCmd: "llama-cli -hf bartowski/TheDrummer_Artemis-31B-v1.2-GGUF:Q4_K_M", family: "Artemis", useCase: "Creative long-form writing and roleplay on 24GB consumer GPUs", quantNote: "Verified Q4_K_M GGUF is 18.18 GiB (IQ4_XS 16.05 GiB, Q5_K_M 21.89 GiB); built for 24GB GPUs or 32GB Macs at 8K–16K context with Q8_0 KV cache." },
+  { slug: "ornith-1-5-35b-a3b", name: "Ornith 1.5 35B-A3B (MoE · 3B Active)", shortName: "Ornith 1.5 35B-A3B", paramsB: 35.5, activeParamsB: 3.0, kvPer1kGB: 0.05, type: "llm", cudaOnly: false, ollamaCmd: "llama-cli -hf ornith-ai/Ornith-1.5-35B-A3B-GGUF:Q4_K_M", family: "Ornith 1.5", useCase: "High-speed sparse MoE coding and chat with 35B knowledge on 24GB GPUs", quantNote: "Verified Q4_K_M is 20.22 GiB (Q5_K_M 23.61 GiB) with only ~3B active parameters per token—fits 24GB GPUs at 8K context and generates at small-model speed." },
+  { slug: "qwen-3-8-flash-next", name: "Qwen 3.8 Flash Next (177B MoE)", shortName: "Qwen 3.8 Flash Next", paramsB: 176.9, activeParamsB: 12.0, kvPer1kGB: 0.08, type: "llm", cudaOnly: false, ollamaCmd: "llama-cli -hf ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF:IQ2_XS", family: "Qwen 3.8", useCase: "Frontier-scale 177B open-weight MoE for multi-GPU rigs, 128GB Macs, or Cloud GPUs", quantNote: "Full 176.9B checkpoint needs ~104 GB at standard Q4 or 61.9–70.6 GiB in 2-bit/3-bit GSQ quants; impossible on single consumer cards—use dual/quad 24GB–32GB GPUs or rent Cloud A100/H100." },
+  { slug: "nanbeige-4-3-3b", name: "Nanbeige4.3 3B (Looped Agent Model)", shortName: "Nanbeige4.3 3B", paramsB: 4.17, kvPer1kGB: 0.06, type: "llm", cudaOnly: false, ollamaCmd: "llama-cli -hf Nanbeige/Nanbeige4.3-3B-GGUF:Q4_K_M --jinja -ngl 99 -fa on", family: "Nanbeige 4.3", useCase: "Small Apache-2.0 agent model for coding, tool use and deep research with a 512K native context on 8GB GPUs and 8GB Macs", quantNote: "3B non-embedding parameters (~4.2B stored with embeddings) in a looped Transformer; the official GGUF lists Q4_K_M at 2.60 GiB, Q6_K at 3.47 GiB and Q8_0 at 4.13 GiB, so even 8GB cards and 8GB Macs keep it fully in memory. The KV figure here is an estimate—very long contexts (64K+) grow memory quickly." },
+];
+
+export const QUANT_OPTIONS = [
+  { key: "Q4_K_M", label: "Q4_K_M (4-bit)", mult: 0.59 },
+  { key: "Q5_K_M", label: "Q5_K_M (5-bit)", mult: 0.72 },
+  { key: "Q8_0", label: "Q8_0 (8-bit)", mult: 1.06 },
+  { key: "FP16", label: "FP16 / BF16 (16-bit)", mult: 2.02 },
+] as const;
+
+export function calcFootprint(model: ModelSpec, mult: number, ctxTokens = 8192) {
+  let weightsGB = +(model.paramsB * mult).toFixed(1);
+  if (model.type === "vid" && model.paramsB === 14.0) weightsGB = +(weightsGB + 2.4).toFixed(1);
+  else if (model.type === "vid" && model.paramsB === 1.3) weightsGB = +(weightsGB + 4.8).toFixed(1);
+  else if (model.type === "img") weightsGB = +(weightsGB + 2.8).toFixed(1);
+
+  const kvGB = model.type === "llm" ? +((ctxTokens / 1000) * model.kvPer1kGB).toFixed(2) : 0;
+  const overheadGB = 0.8;
+  const totalGB = +(weightsGB + kvGB + overheadGB).toFixed(1);
+  return { weightsGB, kvGB, overheadGB, totalGB };
+}
+
+export function evaluatePair(hw: HardwareSpec, model: ModelSpec) {
+  const q4 = calcFootprint(model, 0.59, 8192);
+  const cudaBlocked = model.cudaOnly && hw.os !== "cuda";
+  const fitsCleanly = !cudaBlocked && q4.totalGB <= hw.usableGB;
+  const borderline = !cudaBlocked && !fitsCleanly && q4.totalGB <= hw.usableGB * 1.45;
+
+  let verdict: "smooth" | "tight" | "oom" | "cuda_only" = "oom";
+  if (cudaBlocked) verdict = "cuda_only";
+  else if (fitsCleanly) verdict = "smooth";
+  else if (borderline) verdict = "tight";
+
+  let speedLabel = "";
+  if (cudaBlocked) {
+    speedLabel = "Unsupported (Requires NVIDIA CUDA)";
+  } else if (model.type === "llm") {
+    // For MoE models, token speed depends on active weights (plus small routing overhead), not total weights
+    const activeWeightsGB = model.activeParamsB
+      ? Math.max(1.8, +(model.activeParamsB * 0.59 * 1.35).toFixed(1))
+      : Math.max(1.5, q4.weightsGB);
+    const rawTps = Math.min(180, Math.max(2, Math.round((hw.bandwidthGBs * 0.72) / activeWeightsGB)));
+    const tps = fitsCleanly ? rawTps : borderline ? Math.max(2, Math.round(rawTps * 0.22)) : 1;
+    speedLabel = fitsCleanly ? `~${tps} tokens/sec` : `~${tps} tok/s (Offload/Swap)`;
+  } else if (model.type === "img") {
+    const sec = fitsCleanly
+      ? Math.max(3, Math.round((q4.weightsGB * 140) / hw.bandwidthGBs))
+      : Math.round((q4.weightsGB * 480) / hw.bandwidthGBs);
+    speedLabel = fitsCleanly ? `~${sec}s per image` : `~${sec}s (Heavy offload)`;
+  } else {
+    speedLabel = fitsCleanly ? "~45–90s per 5s clip" : "High OOM risk on 5s clip";
+  }
+
+  const quantRows = QUANT_OPTIONS.map((q) => {
+    const fp = calcFootprint(model, q.mult, 8192);
+    const ok = !cudaBlocked && fp.totalGB <= hw.usableGB;
+    const tight = !cudaBlocked && !ok && fp.totalGB <= hw.usableGB * 1.45;
+    return {
+      ...q,
+      ...fp,
+      status: cudaBlocked ? "CUDA Only" : ok ? "Fits Cleanly" : tight ? "Partial Offload" : "OOM",
+    };
+  });
+
+  const ctxRows =
+    model.type === "llm"
+      ? [4096, 8192, 16384, 32768].map((ctx) => {
+          const fp = calcFootprint(model, 0.59, ctx);
+          return {
+            ctxLabel: `${ctx / 1024}K`,
+            ...fp,
+            fits: !cudaBlocked && fp.totalGB <= hw.usableGB,
+          };
+        })
+      : [];
+
+  return { q4, verdict, speedLabel, quantRows, ctxRows };
+}
+
+export function getAlternatives(hw: HardwareSpec, currentModel: ModelSpec) {
+  const candidates = MODEL_LIST.filter((m) => m.slug !== currentModel.slug)
+    .map((m) => ({ model: m, ev: evaluatePair(hw, m) }))
+    .filter((x) => x.ev.verdict === "smooth");
+
+  const sameType = candidates.filter((x) => x.model.type === currentModel.type);
+  const picked = (sameType.length >= 3 ? sameType : candidates)
+    .sort((a, b) => b.model.paramsB - a.model.paramsB)
+    .slice(0, 3);
+  return picked;
+}
+
+export function getNeighborComparisons(hw: HardwareSpec, model: ModelSpec) {
+  const list = [hw, ...hw.neighbors.map((s) => HARDWARE_LIST.find((h) => h.slug === s)).filter(Boolean) as HardwareSpec[]];
+  return list.map((h) => ({ hw: h, ev: evaluatePair(h, model), isCurrent: h.slug === hw.slug }));
+}
+
+export function getActionPlan(hw: HardwareSpec, model: ModelSpec, verdict: "smooth" | "tight" | "oom" | "cuda_only", totalGB: number) {
+  const deficit = +(totalGB - hw.usableGB).toFixed(1);
+  if (verdict === "cuda_only") {
+    return {
+      title: `Why ${model.shortName} Fails on ${hw.shortName} & How to Run It`,
+      steps: [
+        `${model.shortName} relies on NVIDIA CUDA kernels and FlashAttention paths that do not execute natively on ${hw.os === "mac" ? "Apple Silicon Metal" : "CPU-only systems"}.`,
+        `Option A (Fastest): Rent an on-demand RTX 3090 (24GB) or RTX 4090 on RunPod for ~$0.26–$0.39/hr with pre-built ComfyUI/Wan templates.`,
+        `Option B (Local Alternative): Switch to a Metal/CPU-compatible model listed below, or upgrade to a discrete NVIDIA 12GB–16GB GPU.`,
+      ],
+      envCmd: "# RunPod / Linux CUDA Server Quickstart\npip install torch --index-url https://download.pytorch.org/whl/cu124\n" + model.ollamaCmd,
+    };
+  }
+  if (verdict === "smooth") {
+    return {
+      title: `Optimal Setup for ${model.shortName} on ${hw.shortName}`,
+      steps: [
+        `Your ${hw.shortName} has ${(hw.usableGB - totalGB).toFixed(1)} GB of free headroom at Q4_K_M (8K context), keeping 100% of layers in fast memory.`,
+        hw.tuningTip,
+        model.type === "llm"
+          ? `Enable Flash Attention and Q8_0 KV Cache to expand context length without triggering system RAM spill.`
+          : `Keep background browser tabs or hardware-accelerated apps closed during batch renders to preserve VRAM stability.`,
+      ],
+      envCmd: model.type === "llm"
+        ? `OLLAMA_FLASH_ATTENTION=1 OLLAMA_KV_CACHE_TYPE=q8_0 ${model.ollamaCmd}`
+        : model.ollamaCmd,
+    };
+  }
+  if (verdict === "tight") {
+    return {
+      title: `How to Fix Tight Memory (+${deficit} GB Over) on ${hw.shortName}`,
+      steps: [
+        `At 8K context, ${model.shortName} exceeds your ${hw.usableGB} GB usable ceiling by ${deficit} GB, forcing partial CPU/RAM offloading (~3–5x slower).`,
+        model.type === "llm"
+          ? `Drop context to 4,096 tokens and enable Q8_0 KV Cache—this immediately cuts ~0.5–1.5 GB of memory overhead.`
+          : `Enable --lowvram and offload the T5 text encoder to system RAM (--t5_cpu) so only the diffusion UNet stays in VRAM.`,
+        hw.os === "mac"
+          ? `Close all Chromium/Electron apps on macOS and test Apple MLX (mlx-lm) so unified memory stays out of SSD swap.`
+          : `Ensure you have at least 16GB–32GB of system RAM to absorb offloaded layers without crashing.`,
+      ],
+      envCmd: model.type === "llm"
+        ? `OLLAMA_FLASH_ATTENTION=1 OLLAMA_KV_CACHE_TYPE=q8_0 ${model.ollamaCmd} # set /set parameter num_ctx 4096`
+        : `${model.ollamaCmd} --lowvram`,
+    };
+  }
+  return {
+    title: `Out of Memory (+${deficit} GB Short): Realistic Workarounds`,
+    steps: [
+      `${model.shortName} requires ${totalGB} GB at Q4_K_M, which is ${deficit} GB above ${hw.shortName}'s ${hw.usableGB} GB usable limit. Forcing it locally causes CUDA OOM crashes or severe SSD swap freezing.`,
+      `Workaround 1 (Best Local Choice): Drop down one parameter tier using the compatible models listed below—they run at full native speed on your ${hw.shortName}.`,
+      `Workaround 2 (Cloud Burst): Rent a 24GB–48GB GPU on RunPod for pennies per hour only when you specifically need ${model.shortName}.`,
+    ],
+    envCmd: `# Do not force ${model.shortName} locally on ${hw.usableGB} GB.\n# Instead, test a smaller tier or run on a 24GB+ cloud GPU.`,
+  };
+}

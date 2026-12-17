@@ -128,7 +128,7 @@ const faqList = [
   },
   {
     q: `Can ${tool.name} run on MacBook Apple Silicon or an RTX 3060 12GB?`,
-    a: `${tool.platforms.includes("macOS") ? "Apple Silicon Macs (M1–M4) are supported" : "There is no native macOS build, so Apple Silicon is not a good fit"}. ${tool.min_vram_gb <= 12 ? `An RTX 3060 12GB clears the ${tool.min_vram_gb === 0 ? "CPU-only" : tool.min_vram_gb + " GB VRAM"} minimum.` : `An RTX 3060 12GB is below the ${tool.min_vram_gb} GB VRAM minimum, so plan on a 16GB–24GB card or a rented cloud GPU.`}`,
+    a: `${tool.platforms.includes("macOS") ? "Apple Silicon Macs (M1–M4) are supported" : "There is no native macOS build, so Apple Silicon is not a good fit"}. ${tool.min_vram_gb <= 12 ? `${tool.min_vram_gb === 0 ? `It does not need a GPU, but an RTX 3060 12GB makes GPU-supported runs much faster.` : `An RTX 3060 12GB clears the ${tool.min_vram_gb} GB VRAM minimum.`}` : `An RTX 3060 12GB is below the ${tool.min_vram_gb} GB VRAM minimum, so plan on a 16GB–24GB card or a rented cloud GPU.`}`,
   },
 ];
 
@@ -315,8 +315,8 @@ const workflowProfile = getToolWorkflowProfile({
       <div class="text-sm">
         <div class="font-semibold text-white mb-0.5">
           {tool.min_vram_gb === 0
-            ? `Hardware Setup: Runs on CPU (${tool.min_ram_gb}GB+ System RAM)`
-            : `Hardware Setup: Requires ${tool.min_vram_gb}GB+ VRAM`}
+            ? "No GPU needed. Want it faster?"
+            : "Short on VRAM?"}
         </div>
         <p class="text-xs text-slate-400">
           {tool.min_vram_gb === 0
@@ -369,8 +369,8 @@ const workflowProfile = getToolWorkflowProfile({
             <h2 class="text-lg font-semibold text-white mb-3">Which GPUs Can Run {tool.name}?</h2>
             <p class="text-sm text-slate-300 mb-3">
               {tool.min_vram_gb === 0
-                ? `${tool.name} runs on the CPU, so no dedicated GPU is required; a GPU only makes it faster. Plan for at least ${tool.min_ram_gb} GB of system RAM.`
-                : `${tool.name} needs at least ${tool.min_vram_gb} GB of VRAM and ${tool.min_ram_gb} GB of system RAM.${tool.platforms.includes("macOS") ? ` On Apple Silicon Macs it uses unified memory, so a Mac with ${Math.max(16, tool.min_ram_gb)} GB or more is the comfortable minimum.` : " It does not officially support macOS."}`}
+                ? `No dedicated GPU is required; any GPU in this table only makes ${tool.name} faster.${tool.recommended_vram_gb ? ` Cards below ${tool.recommended_vram_gb} GB still work, but stick to smaller models.` : ""}`
+                : `Green rows meet the VRAM minimum listed above.${tool.platforms.includes("macOS") ? ` On Apple Silicon Macs ${tool.name} uses unified memory, so a Mac with ${Math.max(16, tool.min_ram_gb)} GB or more is comfortable.` : " There is no official macOS build."}`}
             </p>
             <div class="overflow-x-auto">
               <table class="w-full text-sm">
@@ -380,7 +380,7 @@ const workflowProfile = getToolWorkflowProfile({
                     <tr class="border-b border-slate-800/60">
                       <td class="py-2 pr-3 text-slate-200">{t.vram} GB</td>
                       <td class="py-2 pr-3 text-slate-400">{t.gpus}</td>
-                      <td class={`py-2 ${fits(t.vram) ? "text-emerald-400" : "text-rose-400"}`}>{fits(t.vram) ? (t.vram === tool.min_vram_gb ? "Yes (minimum)" : "Yes") : "Not enough VRAM"}</td>
+                      <td class={`py-2 ${fits(t.vram) ? "text-emerald-400" : "text-rose-400"}`}>{fits(t.vram) ? (tool.recommended_vram_gb && t.vram < tool.recommended_vram_gb ? "Yes (smaller models)" : t.vram === tool.min_vram_gb ? "Yes (minimum)" : "Yes") : "Not enough VRAM"}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -496,13 +496,7 @@ const workflowProfile = getToolWorkflowProfile({
 
   
     <section class="space-y-4 pt-6 border-t border-slate-800">
-      <h2 class="text-xl font-bold text-white">Hardware Sizing &amp; Local Deployment Notes for {tool.name}</h2>
-      <p class="text-sm text-slate-300 leading-relaxed">
-        {tool.min_vram_gb === 0
-          ? `${tool.name} executes directly on system CPU and RAM (${tool.min_ram_gb}GB minimum), making it viable on ultrabooks, MacBooks, and headless Linux servers without a discrete GPU.`
-          : `${tool.name} targets GPU acceleration starting at ${tool.min_vram_gb}GB VRAM and ${tool.min_ram_gb}GB system RAM. Keeping weights inside dedicated VRAM avoids PCIe bus bottlenecks during inference.`}
-        {tool.vram_note ? ` ${tool.vram_note}` : ""}
-      </p>
+      <h2 class="text-xl font-bold text-white">Hardware Guides &amp; Paid Apps {tool.name} Replaces</h2>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
         <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-1.5">
           <p class="font-semibold text-white text-sm">Compatible Hardware Guides</p>
@@ -548,22 +542,6 @@ const workflowProfile = getToolWorkflowProfile({
       </div>
     </section>
   
-    <!-- LIBREAIDECK_TOOL_OPTIMIZATION_GUIDE -->
-    <section class="space-y-3 pt-6 border-t border-slate-800">
-      <h2 class="text-xl font-bold text-white">{tool.name} Setup Checklist &amp; Performance Tuning (2026)</h2>
-      <ul class="list-disc list-inside text-sm text-slate-300 space-y-2 leading-relaxed">
-        <li>
-          <strong>Memory Budget:</strong> Allocate at least {tool.min_ram_gb}GB system RAM{tool.min_vram_gb > 0 ? ` and ${tool.min_vram_gb}GB dedicated VRAM${tool.platforms.includes("macOS") ? " (or Apple Silicon unified memory)" : ""}` : " (runs on CPU without a dedicated GPU)"} so {tool.name} avoids disk swap slowdowns.
-        </li>
-        <li>
-          <strong>Offline Verification:</strong> {tool.runs_offline ? `Download model weights once, then disconnect network access to run ${tool.name} 100% air-gapped with zero telemetry or API keys.` : `Self-host ${tool.name} locally and point its model provider to a local Ollama or llama.cpp endpoint for offline inference.`}
-        </li>
-        <li>
-          <strong>Best Fit Category:</strong> Ideal for users searching for a free, {tool.license}-licensed {tool.category.toLowerCase()} solution on {tool.platforms.join(", ")}.
-        </li>
-      </ul>
-    </section>
-  
     <!-- LIBREAIDECK_DEEP_TRADEOFFS_CTR -->
     <section class="space-y-4 pt-6 border-t border-slate-800">
       <h2 class="text-xl font-bold text-white">When to Choose {tool.name} vs. When to Skip It</h2>
@@ -572,7 +550,7 @@ const workflowProfile = getToolWorkflowProfile({
           <h3 class="font-semibold text-emerald-400">Best Fit Scenarios</h3>
           <ul class="list-disc list-inside text-xs text-slate-300 space-y-1.5 leading-relaxed">
             <li>You want a <strong>$0, {tool.license}-licensed</strong> local alternative to {primaryAlt || "cloud AI subscriptions"} without per-token or credit limits.</li>
-            <li>Your machine meets the <strong>{vramText}</strong> and <strong>{tool.min_ram_gb}GB RAM</strong> baseline for {tool.platforms.join(" / ")}.</li>
+            <li>You use {tool.platforms.join(", ")} and your hardware passes the spec above (not sure? try <a href="/can-i-run-it/" class="text-emerald-400 hover:underline">Can I Run It?</a>).</li>
             <li>Data privacy or air-gapped offline execution is mandatory for your prompts, documents, audio, or media files.</li>
           </ul>
         </div>
@@ -592,7 +570,7 @@ const workflowProfile = getToolWorkflowProfile({
       <section class="space-y-3 pt-6 border-t border-slate-800">
         <h2 class="text-xl font-bold text-white">Practical Setup &amp; Tuning Steps for {tool.name}</h2>
         <ol class="list-decimal list-inside text-sm text-slate-300 space-y-2 leading-relaxed bg-slate-950/60 border border-slate-800 rounded-xl p-4">
-          {tool.setup_checklist.map((step: string) => (
+          {tool.setup_checklist.filter((step: string) => !/^(Verify at least \d+GB|Confirm \d+GB\+ VRAM)/i.test(step)).map((step: string) => (
             <li>{step}</li>
           ))}
         </ol>

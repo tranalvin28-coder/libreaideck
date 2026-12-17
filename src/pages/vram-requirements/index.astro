@@ -24,7 +24,7 @@ const groups = [
   title="Local AI Model VRAM Requirements (2026): Qwen, Gemma 4, GPT-OSS, DeepSeek, FLUX"
   description={`Estimated Q4 VRAM for ${MODEL_LIST.length} popular local AI models and the smallest GPU that runs each one fully in memory. Each model page adds Q5, Q8 and FP16.`}
 >
-  <main class="max-w-5xl mx-auto px-4 py-10 text-slate-100">
+  <div class="max-w-5xl mx-auto px-4 py-10 text-slate-100">
     <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight mb-3">Local AI Model VRAM Requirements</h1>
     <p class="text-slate-300 max-w-3xl mb-8">
       How much VRAM each popular open model needs at Q4_K_M (8K context for LLMs), and the smallest NVIDIA card in our list that keeps it fully on the GPU (open a model for Q5, Q8 and FP16). Figures are estimates; see the <a href="/methodology/" class="text-emerald-400 hover:underline">methodology</a>.
@@ -83,5 +83,5 @@ const groups = [
         </div>
       </div>
     </section>
-  </main>
+  </div>
 </BaseLayout>

@@ -19,7 +19,7 @@
   "vram_note": "FLUX.2 [dev] is a 32B model: about 19GB as GGUF Q4 (fits a 24GB card) and about 32GB in FP8. The smaller FLUX.2 [klein] 4B is the realistic choice for 16GB cards.",
   "alternative_to": [
     "Midjourney",
-    "DALL-E"
+    "DALL-E 3"
   ],
   "official_url": "https://bfl.ai",
   "github_repo": "black-forest-labs/flux2",
