@@ -11,7 +11,7 @@ const compatibleTools = allTools
 const exclusive12GbTools = compatibleTools.filter((t) => (t.data.min_vram_gb ?? 0) > 8);
 const under8GbTools = compatibleTools.filter((t) => (t.data.min_vram_gb ?? 0) <= 8);
 
-const title = 'Best Offline AI for RTX 3060 12GB (2026): Qwen 3.5, Gemma 4 & FLUX';
+const title = 'Best Offline AI for RTX 3060 12GB (2026): Qwen 3.5 & FLUX';
 const description = `${compatibleTools.length} tested offline AI tools & 2026 GGUF models for RTX 3060 12GB: Qwen 3.5 9B, Qwen3-VL 8B, Gemma 4 12B, FLUX.1 & Wan 2.2 with exact VRAM budgets.`;
 
 const itemListSchema = {

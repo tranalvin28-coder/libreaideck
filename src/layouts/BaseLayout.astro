@@ -21,23 +21,24 @@ const _trimWord = (str: string, max: number) => {
   if (clean.length <= max) return clean;
   const cut = clean.slice(0, max - 1);
   const sp = cut.lastIndexOf(" ");
-  return (sp > max * 0.6 ? cut.slice(0, sp) : cut).replace(/[\s\-|,:;]+$/, "") + "…";
+  const trimmed = (sp > max * 0.6 ? cut.slice(0, sp) : cut).replace(/\s*\([^)]*$/, "");
+  return trimmed.replace(/[\s\-|,:;&+(]+$/, "") + "…";
 };
-const safeTitle = _trimWord(title, 62);
-const safeDescription = _trimWord(description, 152);
+const safeTitle = _trimWord(title, 66);
+const safeDescription = _trimWord(description, 158);
 
 ---
 
 <!doctype html>
 <html lang="en" class="overflow-x-hidden">
   <head>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TQPTL76R"></script>
-<script>
+<!-- Google Tag Manager -->
+<script is:inline>
   window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+  window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
 </script>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TQPTL76R"></script>
+<!-- End Google Tag Manager -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1165575823628186" crossorigin="anonymous"></script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -110,5 +111,30 @@ const safeDescription = _trimWord(description, 152);
         LibreAIDeck.com — Local &amp; Open-Source AI Directory<br /><span class="text-[11px] text-slate-500 mt-1 inline-block">As an Amazon Associate I earn from qualifying purchases.</span>
       </div>
     </footer>
+    <script is:inline>
+      document.addEventListener('click', function (e) {
+        var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!a) return;
+        var href = a.getAttribute('href') || '';
+        var text = (a.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+        window.dataLayer = window.dataLayer || [];
+        if (/runpod\.io/i.test(href) || /amazon\.com|amzn\.to/i.test(href)) {
+          window.dataLayer.push({
+            event: 'affiliate_click',
+            affiliate_partner: /runpod\.io/i.test(href) ? 'runpod' : 'amazon',
+            link_url: href,
+            link_text: text,
+            page_path: window.location.pathname
+          });
+        } else if (/^\/(gpu-vs-runpod-calculator|vram-calculator|can-i-run-it|local-ai-pc-builder)\/?$/.test(href)) {
+          window.dataLayer.push({
+            event: 'calculator_click',
+            target_tool: href,
+            link_text: text,
+            page_path: window.location.pathname
+          });
+        }
+      }, true);
+    </script>
   </body>
 </html>

@@ -97,12 +97,19 @@ const seoTitle = USE_CTR_TITLES && customCtrTitles[tool.slug] ? fit([customCtrTi
       `${tool.name} Requirements (${vramShort})`,
     ], TITLE_MAX);
 
+const vramRange = tool.recommended_vram_gb && tool.recommended_vram_gb > tool.min_vram_gb
+  ? `${tool.min_vram_gb}GB min, ${tool.recommended_vram_gb}GB rec VRAM`
+  : `${tool.min_vram_gb}GB+ VRAM`;
 const seoDescription = tool.slug === "perplexica"
   ? "Perplexica setup guide and VRAM benchmarks (2026). Run a private, $0/mo Perplexity Pro alternative with Docker, SearXNG and local Ollama models."
-  : fit([
-      primaryAlt ? `${tool.name} needs ${reqText} and runs fully offline. ${tagSentence} Free ${primaryAlt} alternative.` : "",
-      `${tool.name} needs ${reqText} and runs fully offline. ${tagSentence}`,
-      `${tool.name} needs ${reqText} and runs fully offline (${tool.license}).${primaryAlt ? ` Free ${primaryAlt} alternative.` : ""}`,
+  : fit(tool.min_vram_gb === 0 ? [
+      primaryAlt ? `Run ${tool.name} offline (${reqText}): check recommended RAM/GPU specs, OS support & local setup. Free ${primaryAlt} alternative.` : "",
+      `Run ${tool.name} offline (${reqText}): check recommended RAM/GPU specs, OS support, and step-by-step local setup.`,
+      `${tool.name} offline setup (${reqText}): recommended hardware specs, OS support, and local install guide.`,
+    ] : [
+      primaryAlt ? `Check ${tool.name} VRAM & RAM specs (${vramRange}), compatible GPUs, and step-by-step offline setup. Free ${primaryAlt} alternative.` : "",
+      `Check ${tool.name} VRAM & RAM specs (${vramRange}), compatible GPUs, and step-by-step offline setup without cloud fees.`,
+      `${tool.name} hardware guide (${vramRange}): compatible GPUs, RAM requirements, and local offline setup.`,
     ], DESC_MAX);
 
 const faqList = [
@@ -286,6 +293,24 @@ const workflowProfile = getToolWorkflowProfile({
     </section>
 
 
+    {(tool.slug === "wan2-2" || tool.slug === "wan2-1" || tool.slug === "comfyui") && (
+      <div class="rounded-xl border border-indigo-500/35 bg-indigo-950/25 px-4 py-3 text-sm flex flex-wrap items-center justify-between gap-2">
+        <span class="text-slate-200">Running video generation on a 12GB GPU? See exact Wan 2.2 GGUF/FP8 VRAM math &amp; ComfyUI OOM fixes.</span>
+        <a href="/can-an-rtx-3060-12gb-run-wan-2-2/" class="text-indigo-300 hover:text-indigo-200 font-semibold whitespace-nowrap">Can RTX 3060 12GB Run Wan 2.2? &rarr;</a>
+      </div>
+    )}
+    {tool.slug === "hunyuan3d-2" && (
+      <div class="rounded-xl border border-indigo-500/35 bg-indigo-950/25 px-4 py-3 text-sm flex flex-wrap items-center justify-between gap-2">
+        <span class="text-slate-200">Choosing between Hunyuan3D 2.0 and 2.1 PBR? Compare 6GB–24GB+ VRAM requirements side by side.</span>
+        <a href="/compare/hunyuan3d-2-1-vs-hunyuan3d-2/" class="text-indigo-300 hover:text-indigo-200 font-semibold whitespace-nowrap">Hunyuan3D 2.1 vs 2.0 Guide &rarr;</a>
+      </div>
+    )}
+    {tool.slug === "comfyui" && (
+      <div class="rounded-xl border border-emerald-500/35 bg-emerald-950/20 px-4 py-3 text-sm flex flex-wrap items-center justify-between gap-2">
+        <span class="text-slate-200">Hitting OOM on 4GB, 8GB, or 12GB GPUs? Tune <code>--reserve-vram</code>, <code>--lowvram</code> &amp; headroom flags.</span>
+        <a href="/guides/comfyui-limit-vram-reserve-vram/" class="text-emerald-300 hover:text-emerald-200 font-semibold whitespace-nowrap">ComfyUI VRAM Limit Guide &rarr;</a>
+      </div>
+    )}
     <section class="grid grid-cols-2 sm:grid-cols-4 gap-4">
       <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
         <div class="text-xs text-slate-400 mb-1">Min VRAM{tool.recommended_vram_gb ? " / Recommended" : ""}</div>
@@ -311,6 +336,77 @@ const workflowProfile = getToolWorkflowProfile({
       <p class="mt-3 text-xs text-slate-400 leading-relaxed"><strong class="text-slate-300">VRAM assumptions:</strong> {tool.vram_note} <a href="/methodology/" class="text-emerald-400 hover:underline">How we measure VRAM</a></p>
     )}
 
+    {({
+      "flux-1-schnell": "Weights: ~6.8 GB (GGUF Q4_K_S) to ~12.7 GB (GGUF Q8_0) or ~23.8 GB (BF16). Add ~3.5–5.5 GB disk for quantized T5-XXL + CLIP-L + VAE (~11–19 GB total).",
+      "wan2-2": "TI2V-5B FP16 (wan2.2_ti2v_5b_fp16.safetensors) is ~10 GB (~17–22 GB total with UMT5-XXL + VAE). A14B MoE dual-expert weights take ~16–20 GB (GGUF Q4_K_M) or ~28–30 GB (FP8).",
+      "llama-cpp": "Compiled binary is only ~50–150 MB (CPU/CUDA/Metal). Total disk usage depends on GGUF models (~2.5 GB for 4B Q4_K_M, ~4.9 GB for 8B Q4_K_M, ~9 GB for 14B Q4_K_M).",
+      "paddleocr": "Python package & runtime take ~200–400 MB. PP-OCRv4/v5 mobile models are ~15–25 MB per language (~100–200 MB for server models), keeping standalone Windows/Linux installs under 1 GB.",
+      "lm-studio": "Desktop installer is ~450–600 MB (~1.2–1.5 GB installed with runtime backends). Reserve 10–50 GB of free SSD space for downloaded GGUF models.",
+      "ollama": "App and runtime binary take ~500 MB–1.2 GB depending on OS/CUDA libraries; downloaded models sit separately (~2.5–5 GB for 4B–8B Q4_K_M, ~9–20 GB for 14B–32B)."
+    } as Record<string, string>)[tool.slug] && (
+      <section class="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-sm space-y-1">
+        <h2 class="text-sm font-semibold text-white">Download &amp; Disk Size ({tool.name})</h2>
+        <p class="text-slate-300">{({
+          "flux-1-schnell": "Weights: ~6.8 GB (GGUF Q4_K_S) to ~12.7 GB (GGUF Q8_0) or ~23.8 GB (BF16). Add ~3.5–5.5 GB disk for quantized T5-XXL + CLIP-L + VAE (~11–19 GB total).",
+          "wan2-2": "TI2V-5B FP16 (wan2.2_ti2v_5b_fp16.safetensors) is ~10 GB (~17–22 GB total with UMT5-XXL + VAE). A14B MoE dual-expert weights take ~16–20 GB (GGUF Q4_K_M) or ~28–30 GB (FP8).",
+          "llama-cpp": "Compiled binary is only ~50–150 MB (CPU/CUDA/Metal). Total disk usage depends on GGUF models (~2.5 GB for 4B Q4_K_M, ~4.9 GB for 8B Q4_K_M, ~9 GB for 14B Q4_K_M).",
+          "paddleocr": "Python package & runtime take ~200–400 MB. PP-OCRv4/v5 mobile models are ~15–25 MB per language (~100–200 MB for server models), keeping standalone Windows/Linux installs under 1 GB.",
+          "lm-studio": "Desktop installer is ~450–600 MB (~1.2–1.5 GB installed with runtime backends). Reserve 10–50 GB of free SSD space for downloaded GGUF models.",
+          "ollama": "App and runtime binary take ~500 MB–1.2 GB depending on OS/CUDA libraries; downloaded models sit separately (~2.5–5 GB for 4B–8B Q4_K_M, ~9–20 GB for 14B–32B)."
+        } as Record<string, string>)[tool.slug]}</p>
+      </section>
+    )}
+    {tool.slug === "flux-1-schnell" && (
+      <section class="rounded-xl border border-slate-800 bg-slate-950/70 p-5 space-y-4">
+        <div class="space-y-1">
+          <h2 class="text-lg font-bold text-white">FLUX.1 Schnell VRAM Requirements by Quantization (BF16 vs FP8 vs GGUF Q8_0 / Q4)</h2>
+          <p class="text-sm text-slate-300">
+            The 12B FLUX.1 Schnell transformer requires <strong>~23.8 GB</strong> in full BF16, but quantized checkpoints run on 8GB–12GB GPUs when paired with a quantized T5-XXL encoder (<code>t5xxl_fp8_e4m3fn</code> ~4.9 GB or <code>t5-v1_1-xxl-encoder-Q4_K_M.gguf</code> ~2.9 GB) and ComfyUI RAM offloading.
+          </p>
+        </div>
+        <div class="overflow-x-auto rounded-lg border border-slate-800">
+          <table class="w-full text-xs sm:text-sm text-left">
+            <thead class="bg-slate-900 text-slate-300 border-b border-slate-800">
+              <tr>
+                <th class="px-3 py-2.5">Quant / Format</th>
+                <th class="px-3 py-2.5">UNET File Size</th>
+                <th class="px-3 py-2.5">Target GPU VRAM</th>
+                <th class="px-3 py-2.5">Recommended Setup Notes</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800 text-slate-200">
+              <tr>
+                <td class="px-3 py-2.5 font-semibold text-white">NF4 / GGUF Q4_K_S</td>
+                <td class="px-3 py-2.5">~6.5 – 6.8 GB</td>
+                <td class="px-3 py-2.5"><strong>8GB VRAM</strong> (+16GB RAM)</td>
+                <td class="px-3 py-2.5">Best fit for RTX 4060 / 3060 Ti; offload T5-XXL Q4/FP8 to RAM</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2.5 font-semibold text-white">FP8 (<code>e4m3fn</code>)</td>
+                <td class="px-3 py-2.5">~11.9 GB</td>
+                <td class="px-3 py-2.5"><strong>12GB – 16GB VRAM</strong></td>
+                <td class="px-3 py-2.5">Fits RTX 3060 12GB / 4070 with <code>--lowvram --reserve-vram 1.5</code></td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2.5 font-semibold text-white">GGUF Q8_0 (<code>flux1-schnell-Q8_0.gguf</code>)</td>
+                <td class="px-3 py-2.5">~12.7 GB</td>
+                <td class="px-3 py-2.5"><strong>16GB VRAM</strong> (12GB w/ offload)</td>
+                <td class="px-3 py-2.5">Near-lossless quality vs BF16; needs 32GB RAM if offloading on 12GB GPU</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2.5 font-semibold text-white">Full BF16 / FP16</td>
+                <td class="px-3 py-2.5">~23.8 GB</td>
+                <td class="px-3 py-2.5"><strong>24GB – 32GB VRAM</strong></td>
+                <td class="px-3 py-2.5">RTX 3090 / 4090 / 5090; keep T5-XXL in FP8 on 24GB cards</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-xs text-slate-400">
+          OOM on 8GB or 12GB? Check our <a href="/guides/comfyui-limit-vram-reserve-vram/" class="text-indigo-400 hover:underline">ComfyUI --reserve-vram &amp; --lowvram guide</a> or browse <a href="/vram/8gb/" class="text-indigo-400 hover:underline">8GB VRAM tools</a> and <a href="/best-offline-ai-for-rtx-3060-12gb/" class="text-indigo-400 hover:underline">RTX 3060 12GB benchmarks</a>.
+        </p>
+      </section>
+    )}
     <aside class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 my-6">
       <div class="text-sm">
         <div class="font-semibold text-white mb-0.5">
@@ -508,6 +604,7 @@ const workflowProfile = getToolWorkflowProfile({
               RTX 3060 12GB
             </a>
             {tool.platforms.includes("macOS") && (<a href="/best-offline-ai-for-mac/" class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-slate-200 hover:border-slate-500">Apple Silicon Mac</a>)}
+            {tool.min_vram_gb >= 6 && tool.min_vram_gb <= 8 && (<a href="/is-8gb-vram-enough-for-local-ai-in-2026/" class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-slate-200 hover:border-slate-500">Is 8GB VRAM Enough (2026)?</a>)}
             <a href="/can-i-run-it/" class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-slate-200 hover:border-slate-500">
               Can I Run It?
             </a>

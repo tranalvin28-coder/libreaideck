@@ -1,0 +1,241 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const title = "ComfyUI VRAM Limit & --reserve-vram Guide (4GB–12GB GPUs)";
+const description = "Control ComfyUI VRAM usage on 4GB, 8GB, and 12GB GPUs using --reserve-vram, --lowvram, and --disable-smart-memory. Exact headroom math & .bat flags.";
+const canonical = "https://libreaideck.com/guides/comfyui-limit-vram-reserve-vram/";
+
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": title,
+  "description": description,
+  "datePublished": "2026-12-17",
+  "dateModified": "2026-12-17",
+  "author": { "@type": "Organization", "name": "LibreAIDeck" },
+  "publisher": { "@type": "Organization", "name": "LibreAIDeck", "url": "https://libreaideck.com" },
+  "mainEntityOfPage": canonical
+};
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What does --reserve-vram do in ComfyUI?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The --reserve-vram flag tells ComfyUI's memory manager to leave a fixed amount of GPU memory (in GiB, such as 1.5 or 2.0) unallocated for your OS desktop compositor, browser, and display output. When active models exceed the remaining budget, ComfyUI streams layers from system RAM instead of crashing with CUDA Out of Memory or spilling into slow NVIDIA Shared GPU Memory."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What are the best ComfyUI flags for a 4GB VRAM GPU?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "On a 4GB GPU (GTX 1650, RTX 3050 4GB), launch ComfyUI with --lowvram --reserve-vram 0.8 --fp8_e4m3fn-unet. Stick to SD 1.5 or quantized SDXL workflows, use tiled VAE decoding, and ensure you have at least 16GB of system RAM for layer offloading."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Should I use --lowvram on a 12GB VRAM GPU like RTX 3060?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Only when running oversized models such as Wan 2.2 A14B or FLUX.1 FP8/Q8_0 alongside T5-XXL. For SDXL and smaller models, leave default auto-management on and add --reserve-vram 1.5 so Windows display overhead does not trigger sudden OOM spikes."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How much VRAM headroom does ComfyUI need on Windows 11?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Windows 11 DWM plus a Chromium browser with hardware acceleration typically consumes 0.8GB to 1.8GB of VRAM on a single 1080p–4K monitor. Setting --reserve-vram 1.5 on 8GB–12GB cards (or 0.8 on 4GB–6GB cards) prevents display lag and sudden allocation failures during VAE decode."
+      }
+    }
+  ]
+};
+---
+
+<BaseLayout title={title} description={description} ogType="article">
+  <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+
+  <article class="max-w-4xl mx-auto space-y-8 text-slate-200 leading-relaxed">
+    <nav class="text-xs text-slate-400 flex flex-wrap gap-2">
+      <a href="/" class="hover:text-white">Home</a> /
+      <a href="/guides/" class="hover:text-white">Guides</a> /
+      <span class="text-slate-300">ComfyUI VRAM Limit &amp; --reserve-vram</span>
+    </nav>
+
+    <header class="space-y-4 border-b border-slate-800 pb-6">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-950/60 border border-indigo-500/30 text-xs font-medium text-indigo-300">
+        ComfyUI Hardware Tuning • Updated Dec 2026
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+        How to Limit ComfyUI VRAM Usage: <code>--reserve-vram</code>, Headroom Math &amp; 4GB–12GB Flags
+      </h1>
+      <p class="text-slate-300 text-base sm:text-lg">
+        ComfyUI tries to keep as much of your UNET, text encoder, and VAE cached in GPU memory as possible. On 4GB, 8GB, and 12GB cards, that aggressive caching collides with Windows desktop memory, causing either hard <code>CUDA out of memory</code> crashes or a 10x slowdown when NVIDIA silently spills into Shared GPU Memory.
+      </p>
+      <div class="rounded-xl border border-emerald-800/50 bg-emerald-950/20 p-4 text-sm space-y-2">
+        <p class="font-semibold text-emerald-300">Quick Copy-Paste Presets (add to <code>run_nvidia_gpu.bat</code> or CLI):</p>
+        <ul class="list-disc pl-5 space-y-1 text-slate-200">
+          <li><strong>4GB VRAM (GTX 1650 / RTX 3050 4GB):</strong> <code>--lowvram --reserve-vram 0.8 --disable-smart-memory</code></li>
+          <li><strong>8GB VRAM (RTX 4060 / 3060 Ti / 3070):</strong> <code>--lowvram --reserve-vram 1.2 --fp8_e4m3fn-unet</code></li>
+          <li><strong>12GB VRAM (RTX 3060 12GB / RTX 4070):</strong> <code>--reserve-vram 1.5</code> (add <code>--lowvram</code> for Wan 2.2 A14B or FLUX Q8_0)</li>
+        </ul>
+      </div>
+    </header>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">1. Why ComfyUI Hits OOM Even When Model Size Fits Your GPU</h2>
+      <p>
+        A common mistake is comparing a checkpoint file size directly to your card's advertised VRAM. A 6.8 GB quantized <a href="/tool/flux-1-schnell/" class="text-indigo-400 hover:underline">FLUX.1 Schnell</a> or SDXL model rarely sits alone in memory. During a single generation in <a href="/tool/comfyui/" class="text-indigo-400 hover:underline">ComfyUI</a>, four separate pools compete for VRAM:
+      </p>
+      <ol class="list-decimal pl-5 space-y-2 text-slate-300">
+        <li><strong>OS &amp; Display Overhead (0.6–1.8 GB):</strong> Windows 11 Desktop Window Manager (DWM), multi-monitor framebuffers, and hardware-accelerated browser tabs (including the ComfyUI web UI itself) claim VRAM before PyTorch initializes.</li>
+        <li><strong>Text Encoders (0.5–9.8 GB):</strong> CLIP-L is tiny (~250 MB), but T5-XXL in FP16 consumes nearly 9.8 GB unless you switch to FP8 (~4.9 GB) or GGUF Q4_K_M (~2.9 GB) and offload it to system RAM.</li>
+        <li><strong>Sampling Activations &amp; Attention Buffers (1.0–3.5 GB):</strong> Higher resolutions (1024×1024, 1280×720 video frames) and batch sizes above 1 spike temporary activation memory far beyond static weight size.</li>
+        <li><strong>VAE Decode Peak (0.8–2.5 GB):</strong> Turning latents back into pixels often causes the final-step crash at 100% progress. Switching to a <strong>VAE Decode (Tiled)</strong> node cuts this peak sharply.</li>
+      </ol>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">2. Recommended ComfyUI Launch Flags by GPU VRAM Tier</h2>
+      <p>
+        Rather than guessing flags, match your launch arguments to your usable VRAM budget and the heaviest workflow you run:
+      </p>
+      <div class="overflow-x-auto rounded-xl border border-slate-800">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-900 text-slate-300 border-b border-slate-800">
+            <tr>
+              <th class="px-4 py-3">GPU VRAM Tier</th>
+              <th class="px-4 py-3">Usable Budget (Win 11)</th>
+              <th class="px-4 py-3">Recommended Flags</th>
+              <th class="px-4 py-3">Best Workflows</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800 bg-slate-950/60">
+            <tr>
+              <td class="px-4 py-3 font-semibold text-white"><a href="/best-offline-ai-for-4gb-vram/" class="text-indigo-400 hover:underline">4GB VRAM</a></td>
+              <td class="px-4 py-3">~3.0–3.3 GB</td>
+              <td class="px-4 py-3"><code>--lowvram --reserve-vram 0.8 --disable-smart-memory</code></td>
+              <td class="px-4 py-3">SD 1.5, SDXL Lightning (tiled VAE), Real-ESRGAN</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-semibold text-white"><a href="/vram/6gb/" class="text-indigo-400 hover:underline">6GB VRAM</a></td>
+              <td class="px-4 py-3">~4.6–5.0 GB</td>
+              <td class="px-4 py-3"><code>--lowvram --reserve-vram 1.0</code></td>
+              <td class="px-4 py-3">SDXL + LoRAs, TripoSR, FramePack</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-semibold text-white"><a href="/vram/8gb/" class="text-indigo-400 hover:underline">8GB VRAM</a></td>
+              <td class="px-4 py-3">~6.5–7.0 GB</td>
+              <td class="px-4 py-3"><code>--lowvram --reserve-vram 1.2 --fp8_e4m3fn-unet</code></td>
+              <td class="px-4 py-3">FLUX.1 Q4/NF4, SDXL + ControlNet, LTX-Video</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-semibold text-white"><a href="/best-offline-ai-for-rtx-3060-12gb/" class="text-indigo-400 hover:underline">12GB VRAM</a></td>
+              <td class="px-4 py-3">~10.3–11.0 GB</td>
+              <td class="px-4 py-3"><code>--reserve-vram 1.5</code> (add <code>--lowvram</code> for 14B video)</td>
+              <td class="px-4 py-3">FLUX.1 FP8/Q8_0, Wan 2.2 TI2V-5B &amp; A14B offload</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-semibold text-white"><a href="/best-offline-ai-for-16gb-vram/" class="text-indigo-400 hover:underline">16GB+ VRAM</a></td>
+              <td class="px-4 py-3">~14.2–15.0 GB</td>
+              <td class="px-4 py-3"><code>--reserve-vram 1.5</code> (leave auto memory mode)</td>
+              <td class="px-4 py-3">FLUX.1 FP8 + T5 FP8, Hunyuan3D 2.0/2.1, Wan 2.2</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">3. How <code>--reserve-vram</code> Works (and How to Pick the Right Number)</h2>
+      <p>
+        Unlike <code>--lowvram</code>, which changes <em>how</em> ComfyUI splits layers, <code>--reserve-vram &lt;GB&gt;</code> sets a hard ceiling on how much VRAM ComfyUI is allowed to claim. The value accepts decimals in gigabytes (for example, <code>--reserve-vram 1.5</code> reserves 1.5 GB).
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-2">
+          <h3 class="font-semibold text-white">Headroom Formula</h3>
+          <p class="text-slate-300">
+            Open Task Manager → Performance → GPU (or run <code>nvidia-smi</code>) while idle with your browser open. Take your current idle Dedicated GPU Memory usage and add <strong>0.5 GB</strong> buffer:
+          </p>
+          <p class="font-mono text-xs bg-slate-950 p-2.5 rounded border border-slate-800 text-emerald-300">
+            reserve_vram = idle_vram_gb + 0.5
+          </p>
+          <p class="text-slate-400 text-xs">
+            Example: 1.0 GB idle on Windows 11 + 0.5 GB buffer → <code>--reserve-vram 1.5</code>.
+          </p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-2">
+          <h3 class="font-semibold text-white">When to Add <code>--disable-smart-memory</code></h3>
+          <p class="text-slate-300">
+            ComfyUI's smart memory keeps recently used models resident in VRAM so back-to-back generations run faster. That helps on 16GB–24GB cards, but on 4GB–8GB GPUs running multi-stage graphs (Diffusion → Upscaler → FaceDetailer), stale cached weights trigger OOM before the next node loads.
+          </p>
+          <p class="text-slate-400 text-xs">
+            Adding <code>--disable-smart-memory</code> forces immediate unload to RAM after every node finishes.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">4. Exact <code>run_nvidia_gpu.bat</code> &amp; Linux Setup</h2>
+      <p>
+        On Windows Portable ComfyUI, right-click <code>run_nvidia_gpu.bat</code>, select <strong>Edit</strong>, and append your flags to the end of the <code>python_embeded\python.exe</code> line:
+      </p>
+      <pre class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs sm:text-sm overflow-x-auto text-emerald-300"><code>.\python_embeded\python.exe -s ComfyUI\main.py --windows-standalone-build --lowvram --reserve-vram 1.2 --fp8_e4m3fn-unet</code></pre>
+      <p class="text-sm text-slate-300">
+        On Linux or a Python virtual environment, launch directly with:
+      </p>
+      <pre class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs sm:text-sm overflow-x-auto text-emerald-300"><code>python main.py --reserve-vram 1.5 --lowvram</code></pre>
+      <p class="text-sm text-slate-400">
+        Tip: If you use <code>--novram</code> on a 4GB card, expect 3x–6x slower sampling because weights stream across PCIe on every step. Always test <code>--lowvram</code> + quantized weights (GGUF Q4 / FP8) before dropping to <code>--novram</code>.
+      </p>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">5. Stop NVIDIA Shared GPU Memory Slowdowns</h2>
+      <p>
+        On Windows, NVIDIA drivers default to <strong>CUDA – Sysmem Fallback Policy: Prefer Sysmem Fallback</strong>. Instead of failing cleanly when ComfyUI crosses your VRAM ceiling, the driver silently moves tensors into system RAM over PCIe—dropping generation speed from 15 seconds to 4+ minutes without showing an error.
+      </p>
+      <ul class="list-disc pl-5 space-y-2 text-slate-300">
+        <li>Set <strong>NVIDIA Control Panel → Manage 3D Settings → CUDA - Sysmem Fallback Policy</strong> to <strong>Prefer No Sysmem Fallback</strong> for <code>python.exe</code> so ComfyUI's own asynchronous RAM offloader handles memory cleanly instead of the driver stalling.</li>
+        <li>Replace standard <strong>VAE Decode</strong> with <strong>VAE Decode (Tiled)</strong> (tile size <code>512</code>) on any 4GB–8GB workflow or 720p+ video graph.</li>
+        <li>Running Wan 2.2 on a 12GB card? Follow our dedicated <a href="/can-an-rtx-3060-12gb-run-wan-2-2/" class="text-indigo-400 hover:underline">RTX 3060 12GB Wan 2.2 VRAM &amp; OOM guide</a> for exact GGUF/FP8 block offload numbers.</li>
+      </ul>
+    </section>
+
+    <section class="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 space-y-4">
+      <h2 class="text-xl font-bold text-white">Frequently Asked Questions</h2>
+      <div class="space-y-4 text-sm">
+        <div>
+          <h3 class="font-semibold text-white">Does <code>--reserve-vram</code> reduce image quality?</h3>
+          <p class="text-slate-300 mt-1">No. It only changes how much VRAM ComfyUI leaves free for the OS and how early weights offload to system RAM. Output pixels are identical; only generation speed may dip slightly if extra layers offload.</p>
+        </div>
+        <div>
+          <h3 class="font-semibold text-white">What is the difference between <code>--lowvram</code> and <code>--normalvram</code>?</h3>
+          <p class="text-slate-300 mt-1"><code>--normalvram</code> keeps the active model fully loaded in VRAM until another model needs the space. <code>--lowvram</code> splits the active model into chunks and streams layers from RAM during each step, trading speed for lower peak VRAM.</p>
+        </div>
+        <div>
+          <h3 class="font-semibold text-white">How much system RAM do I need when limiting ComfyUI VRAM?</h3>
+          <p class="text-slate-300 mt-1">Plan for at least <strong>16GB RAM</strong> for SDXL and quantized FLUX.1, and <strong>32GB RAM</strong> if you offload FLUX.1 FP8/Q8_0, T5-XXL, or Wan 2.2 14B checkpoints with <code>--lowvram</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <aside class="rounded-2xl border border-indigo-500/30 bg-indigo-950/20 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <p class="font-semibold text-white">Still hitting VRAM limits on video or 12B+ diffusion models?</p>
+        <p class="text-sm text-slate-300">Compare upgrading to a 16GB–24GB card versus renting an RTX 3090/4090 by the hour.</p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a href="/gpu-vs-runpod-calculator/" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold">GPU vs. RunPod Calc &rarr;</a>
+        <a href="/tool/comfyui/" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm border border-slate-700">ComfyUI Specs</a>
+      </div>
+    </aside>
+  </article>
+</BaseLayout>

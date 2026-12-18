@@ -1,6 +1,6 @@
 ---
-title: "Can an RTX 3060 12GB Run Wan 2.2? VRAM Math, ComfyUI Setup & OOM Fixes"
-description: "Yes—an RTX 3060 12GB runs Wan 2.2 TI2V-5B natively in VRAM and Wan 2.2 A14B MoE via GGUF/FP8 + ComfyUI RAM offloading. Includes exact resolution tables & fixes."
+title: "Can RTX 3060 12GB Run Wan 2.2? VRAM, ComfyUI & OOM Fixes"
+description: "RTX 3060 12GB runs Wan 2.2 TI2V-5B natively and A14B MoE via GGUF/FP8 + RAM offload. Get exact ComfyUI settings, resolution tables & OOM fixes."
 ---
 
 > **Quick Takeaway:** **Yes.** An **RTX 3060 12GB** (~10.8–11.6GB usable VRAM after Windows or Linux display overhead) runs [Wan 2.2](/tool/wan2-2/) locally in two distinct ways: the **Wan 2.2 TI2V-5B** model fits entirely inside VRAM for 720p generation, while the larger **Wan 2.2 A14B Mixture-of-Experts (MoE)** release runs in [ComfyUI](/tool/comfyui/) using **GGUF Q4_K_M or FP8 weights** paired with **32GB+ of system RAM** for block offloading.
