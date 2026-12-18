@@ -121,7 +121,7 @@ const schema = {
             <optgroup label="Image &amp; Video Diffusion (CUDA / Metal)">
               <option value="flux-1-schnell">FLUX.1 Schnell (12B Image)</option>
               <option value="flux-1-dev">FLUX.1 Dev (12B Image)</option>
-              <option value="wan-2.2-1.3b">Wan 2.2 1.3B (Fast Local Video)</option>
+              <option value="wan-2.2-1.3b">Wan 2.1 1.3B (Fast Local Video)</option>
               <option value="wan-2.2-14b">Wan 2.2 14B (Cinema Video)</option>
             </optgroup>
           </select>
@@ -306,17 +306,17 @@ const schema = {
       const MODELS = {
         "deepseek-r1-7b":  { name: "DeepSeek-R1 Distill Qwen 7B",  params: 7.6,  kvPer1k: 0.055, type: "llm", cudaOnly: false, cmd: "ollama run deepseek-r1:7b" },
         "deepseek-r1-8b":  { name: "DeepSeek-R1 Distill Llama 8B", params: 8.0,  kvPer1k: 0.125, type: "llm", cudaOnly: false, cmd: "ollama run deepseek-r1:8b" },
-        "deepseek-r1-14b": { name: "DeepSeek-R1 Distill Qwen 14B", params: 14.8, kvPer1k: 0.085, type: "llm", cudaOnly: false, cmd: "ollama run deepseek-r1:14b" },
-        "deepseek-r1-32b": { name: "DeepSeek-R1 Distill Qwen 32B", params: 32.8, kvPer1k: 0.125, type: "llm", cudaOnly: false, cmd: "ollama run deepseek-r1:32b" },
+        "deepseek-r1-14b": { name: "DeepSeek-R1 Distill Qwen 14B", params: 14.8, kvPer1k: 0.188, type: "llm", cudaOnly: false, cmd: "ollama run deepseek-r1:14b" },
+        "deepseek-r1-32b": { name: "DeepSeek-R1 Distill Qwen 32B", params: 32.8, kvPer1k: 0.250, type: "llm", cudaOnly: false, cmd: "ollama run deepseek-r1:32b" },
         "deepseek-r1-70b": { name: "DeepSeek-R1 Distill Llama 70B",params: 70.6, kvPer1k: 0.310, type: "llm", cudaOnly: false, cmd: "ollama run deepseek-r1:70b" },
         "qwen-2.5-7b":     { name: "Qwen 2.5 / Coder 7B",          params: 7.6,  kvPer1k: 0.055, type: "llm", cudaOnly: false, cmd: "ollama run qwen2.5-coder:7b" },
-        "qwen-2.5-14b":    { name: "Qwen 2.5 / Coder 14B",         params: 14.8, kvPer1k: 0.085, type: "llm", cudaOnly: false, cmd: "ollama run qwen2.5-coder:14b" },
-        "qwen-2.5-32b":    { name: "Qwen 2.5 / QwQ 32B",           params: 32.8, kvPer1k: 0.125, type: "llm", cudaOnly: false, cmd: "ollama run qwq:32b" },
+        "qwen-2.5-14b":    { name: "Qwen 2.5 / Coder 14B",         params: 14.8, kvPer1k: 0.188, type: "llm", cudaOnly: false, cmd: "ollama run qwen2.5-coder:14b" },
+        "qwen-2.5-32b":    { name: "Qwen 2.5 / QwQ 32B",           params: 32.8, kvPer1k: 0.250, type: "llm", cudaOnly: false, cmd: "ollama run qwq:32b" },
         "llama-3.3-8b":    { name: "Llama 3.1 / 3.2 8B",           params: 8.0,  kvPer1k: 0.125, type: "llm", cudaOnly: false, cmd: "ollama run llama3.1:8b" },
         "llama-3.3-70b":   { name: "Llama 3.3 70B Instruct",       params: 70.6, kvPer1k: 0.310, type: "llm", cudaOnly: false, cmd: "ollama run llama3.3:70b" },
         "flux-1-schnell":  { name: "FLUX.1 Schnell (12B Image)",   params: 12.0, kvPer1k: 0,     type: "img", cudaOnly: false, cmd: "ComfyUI / Draw Things -> flux1-schnell-fp8.safetensors" },
         "flux-1-dev":      { name: "FLUX.1 Dev (12B Image)",       params: 12.0, kvPer1k: 0,     type: "img", cudaOnly: false, cmd: "ComfyUI -> flux1-dev-Q4_K_S.gguf + t5xxl_fp8" },
-        "wan-2.2-1.3b":    { name: "Wan 2.2 1.3B Video",           params: 1.3,  kvPer1k: 0,     type: "vid", cudaOnly: true,  cmd: "python generate.py --task t2v-1.3B --offload_model True" },
+        "wan-2.2-1.3b":    { name: "Wan 2.1 1.3B Video",           params: 1.3,  kvPer1k: 0,     type: "vid", cudaOnly: true,  cmd: "python generate.py --task t2v-1.3B --offload_model True" },
         "wan-2.2-14b":     { name: "Wan 2.2 14B Cinema Video",     params: 14.0, kvPer1k: 0,     type: "vid", cudaOnly: true,  cmd: "python generate.py --task t2v-14B --offload_model True --t5_cpu" }
       };
 
