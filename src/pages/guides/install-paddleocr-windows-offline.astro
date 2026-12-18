@@ -1,0 +1,187 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const title = "Install PaddleOCR Offline on Windows: CPU & GUI (2026)";
+const description = "Step-by-step guide to install and run PaddleOCR 100% offline on Windows (CPU or GPU), cache PP-OCR model weights locally, or use a standalone GUI with zero Python.";
+const canonical = "https://libreaideck.com/guides/install-paddleocr-windows-offline/";
+
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": title,
+  "description": description,
+  "datePublished": "2026-12-18",
+  "dateModified": "2026-12-18",
+  "author": { "@type": "Organization", "name": "LibreAIDeck" },
+  "publisher": { "@type": "Organization", "name": "LibreAIDeck", "url": "https://libreaideck.com" },
+  "mainEntityOfPage": canonical
+};
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Can PaddleOCR run completely offline on Windows without a GPU?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. PaddleOCR runs smoothly on Windows CPU-only machines with 4GB–8GB RAM using the lightweight PP-OCR mobile models (~15–25 MB per language). Once the detection, recognition, and angle-classifier weights are cached locally, you can disconnect from the internet completely."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is there a standalone Windows GUI for PaddleOCR without installing Python?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Open-source portable apps like Umi-OCR bundle the PaddleOCR engine into a standalone Windows .exe with a drag-and-drop GUI, screenshot OCR, and batch PDF/image extraction—no Python or CUDA setup required."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Where does PaddleOCR store downloaded models on Windows?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "By default, PaddleOCR downloads and caches its inference weights inside C:\\Users\\<YourUsername>\\.paddleocr\\whl\\ (or ~/.paddlex/ depending on version). You can copy this folder to an air-gapped Windows PC and point det_model_dir / rec_model_dir to it."
+      }
+    }
+  ]
+};
+---
+
+<BaseLayout title={title} description={description} ogType="article">
+  <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+
+  <article class="max-w-4xl mx-auto space-y-8 text-slate-200 leading-relaxed">
+    <nav class="text-xs text-slate-400 flex flex-wrap gap-2">
+      <a href="/" class="hover:text-white">Home</a> /
+      <a href="/guides/" class="hover:text-white">Guides</a> /
+      <span class="text-slate-300">Install PaddleOCR Offline on Windows</span>
+    </nav>
+
+    <header class="space-y-4 border-b border-slate-800 pb-6">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-950/60 border border-sky-500/30 text-xs font-medium text-sky-300">
+        Windows Offline OCR • CPU &amp; Standalone GUI
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+        Install PaddleOCR Offline on Windows: CPU Setup, Model Caching &amp; Standalone GUI
+      </h1>
+      <p class="text-slate-300 text-base sm:text-lg">
+        <a href="/tool/paddleocr/" class="text-indigo-400 hover:underline">PaddleOCR</a> is one of the fastest open-source OCR engines for invoices, screenshots, and multilingual PDFs—and it does <strong>not</strong> require an NVIDIA GPU. Below are the two cleanest ways to run it 100% offline on Windows: a lightweight Python CPU install, or a zero-code standalone GUI.
+      </p>
+      <div class="rounded-xl border border-emerald-800/50 bg-emerald-950/20 p-4 text-sm space-y-2">
+        <p class="font-semibold text-emerald-300">Choose Your Windows Setup Path:</p>
+        <ul class="list-disc pl-5 space-y-1 text-slate-200">
+          <li><strong>Want a standalone Windows GUI (.exe, no Python)?</strong> Use a portable PaddleOCR wrapper like <strong>Umi-OCR</strong> (~150–250 MB unpacked, runs straight from a folder or USB drive).</li>
+          <li><strong>Want CLI / Python automation?</strong> Install <code>paddlepaddle</code> (CPU) + <code>paddleocr</code> in a virtual environment (~450 MB total) and pre-cache the PP-OCR weights.</li>
+        </ul>
+      </div>
+    </header>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">1. Windows System Requirements &amp; Disk Footprint</h2>
+      <div class="overflow-x-auto rounded-xl border border-slate-800">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-900 text-slate-300 border-b border-slate-800">
+            <tr>
+              <th class="px-4 py-3">Setup Mode</th>
+              <th class="px-4 py-3">Min RAM / VRAM</th>
+              <th class="px-4 py-3">Disk Space</th>
+              <th class="px-4 py-3">Best For</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800 bg-slate-950/60">
+            <tr>
+              <td class="px-4 py-3 font-semibold text-white">Standalone GUI (Umi-OCR)</td>
+              <td class="px-4 py-3">4GB RAM (CPU-only)</td>
+              <td class="px-4 py-3">~200–300 MB</td>
+              <td class="px-4 py-3">Screenshot OCR, batch PDFs, non-developers</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-semibold text-white">Python CPU (PP-OCR Mobile)</td>
+              <td class="px-4 py-3">4GB–8GB RAM (CPU-only)</td>
+              <td class="px-4 py-3">~450–700 MB</td>
+              <td class="px-4 py-3">Scripting, offline batch pipelines, laptops without dGPU</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-semibold text-white">Python GPU (CUDA)</td>
+              <td class="px-4 py-3">4GB VRAM + 8GB RAM</td>
+              <td class="px-4 py-3">~2.5–3.5 GB</td>
+              <td class="px-4 py-3">High-volume document scanning &amp; server models</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">2. Install PaddleOCR on Windows (Python CPU-Only)</h2>
+      <p>
+        Use Python 3.10–3.12 on Windows 10/11. Always isolate PaddleOCR inside a virtual environment so its OpenCV and NumPy pins do not clash with other local AI tools:
+      </p>
+      <pre class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs sm:text-sm overflow-x-auto text-emerald-300"><code># 1. Create &amp; activate a clean venv (PowerShell)
+python -m venv paddle_env
+.\paddle_env\Scripts\Activate.ps1
+
+# 2. Install PaddlePaddle (CPU) + PaddleOCR
+pip install paddlepaddle paddleocr
+
+# 3. Verify install and trigger one-time model download
+paddleocr --image_dir test.png --use_angle_cls true --lang en</code></pre>
+      <p class="text-xs text-slate-400">
+        Note: On Windows, if you hit a missing DLL error (<code>MSVCP140.dll</code>), install the official Microsoft Visual C++ Redistributable (x64) and reopen PowerShell.
+      </p>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">3. Make PaddleOCR Run 100% Offline (Air-Gapped PCs)</h2>
+      <p>
+        On its first run, PaddleOCR downloads three small inference folders (Detection, Recognition, and Angle Classification) into your user profile directory (<code>C:\Users\&lt;User&gt;\.paddleocr\whl\</code>). To lock it offline or move it to a computer with zero internet access:
+      </p>
+      <ol class="list-decimal pl-5 space-y-2 text-slate-300">
+        <li>Copy the cached model folders (<code>det</code>, <code>rec</code>, <code>cls</code>) into a local project directory such as <code>C:\ocr_models\</code>.</li>
+        <li>Pass the local paths explicitly in Python so PaddleOCR never checks remote servers:</li>
+      </ol>
+      <pre class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs sm:text-sm overflow-x-auto text-emerald-300"><code>from paddleocr import PaddleOCR
+
+ocr = PaddleOCR(
+    use_angle_cls=True,
+    lang="en",
+    det_model_dir=r"C:\ocr_models\det",
+    rec_model_dir=r"C:\ocr_models\rec",
+    cls_model_dir=r"C:\ocr_models\cls",
+    use_gpu=False
+)
+result = ocr.ocr(r"C:\docs\invoice.png", cls=True)
+for line in result[0]:
+    print(line[1][0])</code></pre>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">4. Standalone Windows GUI Option (Zero Coding)</h2>
+      <p>
+        If you only want to extract text from screenshots, scanned PDFs, or folders of images without touching PowerShell, use an open-source standalone GUI that bundles PaddleOCR's C++/ONNX backend—most notably <strong>Umi-OCR</strong>:
+      </p>
+      <ul class="list-disc pl-5 space-y-1.5 text-slate-300">
+        <li>Unzips as a single portable Windows folder (no admin rights or Python required).</li>
+        <li>Runs 100% offline with built-in RapidOCR / PaddleOCR plugins for English, CJK, and European languages.</li>
+        <li>Supports hotkey screenshot capture, batch PDF-to-TXT/searchable-PDF export, and QR/barcode reading.</li>
+      </ul>
+      <p class="text-sm text-slate-400">
+        Need structured Markdown or table extraction from complex multi-column PDFs instead of raw OCR? Compare PaddleOCR against <a href="/tool/docling/" class="text-indigo-400 hover:underline">Docling</a> or browse our <a href="/vram/cpu-only/" class="text-indigo-400 hover:underline">CPU-only offline AI directory</a>.
+      </p>
+    </section>
+
+    <aside class="rounded-2xl border border-indigo-500/30 bg-indigo-950/20 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <p class="font-semibold text-white">Explore more CPU-friendly offline AI tools</p>
+        <p class="text-sm text-slate-300">Check hardware specs and disk sizes for OCR, Whisper, and local LLMs.</p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a href="/tool/paddleocr/" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold">PaddleOCR Specs &rarr;</a>
+        <a href="/vram/cpu-only/" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm border border-slate-700">CPU-Only AI Hub</a>
+      </div>
+    </aside>
+  </article>
+</BaseLayout>

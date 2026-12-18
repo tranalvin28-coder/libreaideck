@@ -204,7 +204,7 @@ const faqSchema = {
       </p>
       <ul class="list-disc pl-5 space-y-2 text-slate-300">
         <li>Set <strong>NVIDIA Control Panel → Manage 3D Settings → CUDA - Sysmem Fallback Policy</strong> to <strong>Prefer No Sysmem Fallback</strong> for <code>python.exe</code> so ComfyUI's own asynchronous RAM offloader handles memory cleanly instead of the driver stalling.</li>
-        <li>Replace standard <strong>VAE Decode</strong> with <strong>VAE Decode (Tiled)</strong> (tile size <code>512</code>) on any 4GB–8GB workflow or 720p+ video graph.</li>
+        <li>Replace standard <strong>VAE Decode</strong> with <a href="/guides/fix-comfyui-vae-decode-oom/" class="text-indigo-400 hover:underline font-semibold">VAE Decode (Tiled)</a> (tile size <code>512</code>, overlap <code>64</code>) on any 4GB–8GB workflow or 720p+ video graph.</li>
         <li>Running Wan 2.2 on a 12GB card? Follow our dedicated <a href="/can-an-rtx-3060-12gb-run-wan-2-2/" class="text-indigo-400 hover:underline">RTX 3060 12GB Wan 2.2 VRAM &amp; OOM guide</a> for exact GGUF/FP8 block offload numbers.</li>
       </ul>
     </section>

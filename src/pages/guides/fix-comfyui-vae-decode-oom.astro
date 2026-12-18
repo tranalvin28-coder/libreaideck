@@ -1,0 +1,165 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const title = "Fix ComfyUI VAE Decode OOM (100% Crash): Tiled VAE";
+const description = "Fix ComfyUI CUDA out of memory crashes at 100% during VAE Decode. Exact VAE Decode (Tiled) tile_size, overlap & temporal settings for 4GB–12GB GPUs.";
+const canonical = "https://libreaideck.com/guides/fix-comfyui-vae-decode-oom/";
+
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": title,
+  "description": description,
+  "datePublished": "2026-12-18",
+  "dateModified": "2026-12-18",
+  "author": { "@type": "Organization", "name": "LibreAIDeck" },
+  "publisher": { "@type": "Organization", "name": "LibreAIDeck", "url": "https://libreaideck.com" },
+  "mainEntityOfPage": canonical
+};
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why does ComfyUI crash with CUDA OOM at 100% progress?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "At 100% KSampler progress, ComfyUI hands the finished latent tensor to the VAE Decode node to convert it into full-resolution RGB pixels. Decoding an entire 1024x1024+ image or multi-frame video at once creates a sudden 1.5GB–4GB VRAM spike that pushes 4GB–12GB GPUs over the edge."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What tile_size should I use in ComfyUI VAE Decode (Tiled)?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Start with tile_size 512 and overlap 64 on 6GB–12GB GPUs. On 4GB VRAM cards or 4K upscales, drop tile_size to 256–384 with overlap 64. For video models like Wan 2.2 or LTX-Video, also lower temporal_size to 32–64."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does VAE Decode (Tiled) lower image quality or cause grid lines?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "With overlap set to 64 (or 1/8 of tile_size), tiled VAE decoding produces virtually identical pixels to standard VAE Decode with no visible seams. Visible grid lines only appear when overlap is too small (e.g., 16–32) or tile_size is set below 256."
+      }
+    }
+  ]
+};
+---
+
+<BaseLayout title={title} description={description} ogType="article">
+  <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+
+  <article class="max-w-4xl mx-auto space-y-8 text-slate-200 leading-relaxed">
+    <nav class="text-xs text-slate-400 flex flex-wrap gap-2">
+      <a href="/" class="hover:text-white">Home</a> /
+      <a href="/guides/" class="hover:text-white">Guides</a> /
+      <span class="text-slate-300">Fix ComfyUI VAE Decode OOM</span>
+    </nav>
+
+    <header class="space-y-4 border-b border-slate-800 pb-6">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-950/60 border border-rose-500/30 text-xs font-medium text-rose-300">
+        ComfyUI OOM Fix • Built-In Tiled VAE
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+        Fix ComfyUI <code>VAE Decode</code> OOM (Crash at 100%): Exact Tiled VAE Settings
+      </h1>
+      <p class="text-slate-300 text-base sm:text-lg">
+        If your <a href="/tool/comfyui/" class="text-indigo-400 hover:underline">ComfyUI</a> workflow finishes every KSampler step smoothly and then crashes with <code>CUDA out of memory</code> right at <strong>100%</strong>, the culprit is the standard <strong>VAE Decode</strong> node. Decoding a full high-res latent or video batch in one pass triggers a massive temporary VRAM spike.
+      </p>
+      <div class="rounded-xl border border-emerald-800/50 bg-emerald-950/20 p-4 text-sm space-y-2">
+        <p class="font-semibold text-emerald-300">Fastest 10-Second Fix (No Custom Nodes Needed):</p>
+        <ol class="list-decimal pl-5 space-y-1 text-slate-200">
+          <li>Delete the standard <strong>VAE Decode</strong> node in your graph.</li>
+          <li>Double-click the canvas → search and add <strong>VAE Decode (Tiled)</strong> (built into core ComfyUI).</li>
+          <li>Reconnect <code>samples</code> and <code>vae</code>, set <code>tile_size: 512</code> and <code>overlap: 64</code>, then re-run.</li>
+        </ol>
+      </div>
+    </header>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">1. Recommended <code>VAE Decode (Tiled)</code> Settings by GPU VRAM</h2>
+      <p>
+        Smaller tiles cut peak VRAM dramatically at the cost of a few extra seconds of decode time. Match your tile parameters to your GPU tier and workload:
+      </p>
+      <div class="overflow-x-auto rounded-xl border border-slate-800">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-900 text-slate-300 border-b border-slate-800">
+            <tr>
+              <th class="px-4 py-3">GPU VRAM Tier</th>
+              <th class="px-4 py-3"><code>tile_size</code></th>
+              <th class="px-4 py-3"><code>overlap</code></th>
+              <th class="px-4 py-3"><code>temporal_size</code> (Video)</th>
+              <th class="px-4 py-3">Target Workloads</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800 bg-slate-950/60">
+            <tr>
+              <td class="px-4 py-3 font-semibold text-white"><a href="/best-offline-ai-for-4gb-vram/" class="text-indigo-400 hover:underline">4GB VRAM</a></td>
+              <td class="px-4 py-3"><code>256</code> – <code>384</code></td>
+              <td class="px-4 py-3"><code>64</code></td>
+              <td class="px-4 py-3">N/A (images only)</td>
+              <td class="px-4 py-3">SD 1.5, SDXL 1024×1024, 2x hires fix</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-semibold text-white"><a href="/vram/6gb/" class="text-indigo-400 hover:underline">6GB VRAM</a></td>
+              <td class="px-4 py-3"><code>384</code> – <code>512</code></td>
+              <td class="px-4 py-3"><code>64</code></td>
+              <td class="px-4 py-3"><code>32</code></td>
+              <td class="px-4 py-3">SDXL + ControlNet, 1536px upscales</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-semibold text-white"><a href="/vram/8gb/" class="text-indigo-400 hover:underline">8GB VRAM</a></td>
+              <td class="px-4 py-3"><code>512</code></td>
+              <td class="px-4 py-3"><code>64</code></td>
+              <td class="px-4 py-3"><code>32</code> – <code>48</code></td>
+              <td class="px-4 py-3"><a href="/tool/flux-1-schnell/" class="text-indigo-400 hover:underline">FLUX.1 Q4/NF4</a>, LTX-Video 480p/540p</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-semibold text-white"><a href="/best-offline-ai-for-rtx-3060-12gb/" class="text-indigo-400 hover:underline">12GB VRAM</a></td>
+              <td class="px-4 py-3"><code>512</code> – <code>768</code></td>
+              <td class="px-4 py-3"><code>64</code></td>
+              <td class="px-4 py-3"><code>64</code> (<code>overlap: 8</code>)</td>
+              <td class="px-4 py-3">FLUX.1 FP8/Q8_0, <a href="/can-an-rtx-3060-12gb-run-wan-2-2/" class="text-indigo-400 hover:underline">Wan 2.2 720p video</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">2. How to Avoid Visible Seams &amp; Grid Lines</h2>
+      <p>
+        Tiled decoding splits your latent into overlapping patches and blends them back together. If you notice faint grid lines or color shifts across tiles:
+      </p>
+      <ul class="list-disc pl-5 space-y-2 text-slate-300 text-sm">
+        <li><strong>Keep <code>overlap</code> at 64 or higher:</strong> Never drop overlap below <code>64</code> on <code>512</code> tiles. A 12.5%–25% overlap gives the blending mask enough pixels to hide tile boundaries completely.</li>
+        <li><strong>Avoid <code>tile_size: 128</code> unless desperate:</strong> Very small tiles lose global color statistics, causing checkerboard brightness shifts in skies or skin tones.</li>
+        <li><strong>For video (Wan 2.2 / HunyuanVideo):</strong> Always keep <code>temporal_overlap</code> at <code>8</code> when setting <code>temporal_size: 64</code> so frame-to-frame transitions do not flicker.</li>
+      </ul>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">3. Still Crashing During VAE Decode? Check These 3 Things</h2>
+      <ol class="list-decimal pl-5 space-y-2 text-slate-300 text-sm">
+        <li><strong>Combine with <code>--reserve-vram</code>:</strong> If the diffusion UNET is still cached in VRAM when VAE Decode starts, ComfyUI may not free it fast enough. Add <code>--lowvram --reserve-vram 1.2</code> (or <code>1.5</code> on 12GB cards)—see our full <a href="/guides/comfyui-limit-vram-reserve-vram/" class="text-indigo-400 hover:underline">ComfyUI --reserve-vram &amp; headroom guide</a>.</li>
+        <li><strong>Swap <code>VAE Encode</code> to <code>VAE Encode (Tiled)</code> too:</strong> In img2img, ControlNet, or 4K Ultimate SD Upscale workflows, the initial encode step can also OOM before sampling even begins.</li>
+        <li><strong>Force FP16/BF16 VAE:</strong> If you launched ComfyUI with <code>--fp32-vae</code> to fix black images on old GTX 16-series cards, your VAE uses 2x the VRAM. Remove <code>--fp32-vae</code> on RTX 20/30/40/50 GPUs.</li>
+      </ol>
+    </section>
+
+    <aside class="rounded-2xl border border-indigo-500/30 bg-indigo-950/20 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <p class="font-semibold text-white">Pair Tiled VAE with exact launch flags</p>
+        <p class="text-sm text-slate-300">Stop Windows display overhead and NVIDIA Shared GPU Memory slowdowns.</p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a href="/guides/comfyui-limit-vram-reserve-vram/" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold">ComfyUI --reserve-vram Guide &rarr;</a>
+        <a href="/tool/comfyui/" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm border border-slate-700">ComfyUI Specs</a>
+      </div>
+    </aside>
+  </article>
+</BaseLayout>

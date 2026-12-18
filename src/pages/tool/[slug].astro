@@ -311,6 +311,30 @@ const workflowProfile = getToolWorkflowProfile({
         <a href="/guides/comfyui-limit-vram-reserve-vram/" class="text-emerald-300 hover:text-emerald-200 font-semibold whitespace-nowrap">ComfyUI VRAM Limit Guide &rarr;</a>
       </div>
     )}
+    {tool.slug === "ollama" && (
+      <div class="rounded-xl border border-rose-500/35 bg-rose-950/20 px-4 py-3 text-sm flex flex-wrap items-center justify-between gap-2">
+        <span class="text-slate-200">Hitting <code>key not found in model</code> when loading new GGUF weights?</span>
+        <a href="/guides/fix-ollama-key-not-found-in-model/" class="text-rose-300 hover:text-rose-200 font-semibold whitespace-nowrap">Fix GGUF Hyperparameter Error &rarr;</a>
+      </div>
+    )}
+    {tool.slug === "paddleocr" && (
+      <div class="rounded-xl border border-sky-500/35 bg-sky-950/20 px-4 py-3 text-sm flex flex-wrap items-center justify-between gap-2">
+        <span class="text-slate-200">Installing on Windows without a GPU or looking for a standalone GUI?</span>
+        <a href="/guides/install-paddleocr-windows-offline/" class="text-sky-300 hover:text-sky-200 font-semibold whitespace-nowrap">Windows Offline &amp; GUI Guide &rarr;</a>
+      </div>
+    )}
+    {tool.slug === "llama-cpp" && (
+      <div class="rounded-xl border border-amber-500/35 bg-amber-950/20 px-4 py-3 text-sm flex flex-wrap items-center justify-between gap-2">
+        <span class="text-slate-200">Running on a laptop or PC with no dedicated GPU? Get exact <code>-ngl 0</code> &amp; thread flags.</span>
+        <a href="/guides/llama-cpp-cpu-only-setup/" class="text-amber-300 hover:text-amber-200 font-semibold whitespace-nowrap">CPU-Only Setup Guide &rarr;</a>
+      </div>
+    )}
+    {tool.slug === "sillytavern" && (
+      <div class="rounded-xl border border-purple-500/35 bg-purple-950/20 px-4 py-3 text-sm flex flex-wrap items-center justify-between gap-2">
+        <span class="text-slate-200">Want to run SillyTavern 100% offline with zero API keys? Connect Ollama, KoboldCpp, or llama.cpp.</span>
+        <a href="/guides/run-sillytavern-offline-local-backend/" class="text-purple-300 hover:text-purple-200 font-semibold whitespace-nowrap">Offline Backend Guide &rarr;</a>
+      </div>
+    )}
     <section class="grid grid-cols-2 sm:grid-cols-4 gap-4">
       <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
         <div class="text-xs text-slate-400 mb-1">Min VRAM{tool.recommended_vram_gb ? " / Recommended" : ""}</div>

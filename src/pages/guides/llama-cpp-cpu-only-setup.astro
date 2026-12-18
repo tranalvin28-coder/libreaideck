@@ -1,0 +1,161 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const title = "Run llama.cpp CPU-Only (No GPU): RAM & Flags (2026)";
+const description = "How to run llama.cpp 100% on CPU without a GPU. Exact -ngl 0 and -t thread flags, GGUF model sizes for 8GB–32GB RAM, and realistic tokens/sec speeds.";
+const canonical = "https://libreaideck.com/guides/llama-cpp-cpu-only-setup/";
+
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": title,
+  "description": description,
+  "datePublished": "2026-12-18",
+  "dateModified": "2026-12-18",
+  "author": { "@type": "Organization", "name": "LibreAIDeck" },
+  "publisher": { "@type": "Organization", "name": "LibreAIDeck", "url": "https://libreaideck.com" },
+  "mainEntityOfPage": canonical
+};
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Can llama.cpp run completely on CPU without a GPU?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. llama.cpp was originally built for CPU-only inference using AVX2, AVX-512, or ARM NEON instructions. Pass -ngl 0 (zero GPU layers) to force 100% CPU execution on any Windows, Linux, or macOS machine with 8GB+ system RAM."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How many threads (-t) should I use in llama.cpp CPU-only mode?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Set -t to match your physical CPU cores, not logical hyperthreads. For example, on an 8-core / 16-thread CPU, -t 8 is usually faster than -t 16 because LLM token generation is bottlenecked by system RAM memory bandwidth rather than raw compute."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the best GGUF model size for 8GB RAM CPU-only?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "On an 8GB RAM laptop with no dGPU, stick to 3B–4B parameter models in Q4_K_M quantization (~2.0–2.6 GB file size) such as Qwen2.5 3B or Llama 3.2 3B. This leaves enough free RAM for Windows/Linux and a 4K context window without triggering slow disk swapping."
+      }
+    }
+  ]
+};
+---
+
+<BaseLayout title={title} description={description} ogType="article">
+  <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+
+  <article class="max-w-4xl mx-auto space-y-8 text-slate-200 leading-relaxed">
+    <nav class="text-xs text-slate-400 flex flex-wrap gap-2">
+      <a href="/" class="hover:text-white">Home</a> /
+      <a href="/guides/" class="hover:text-white">Guides</a> /
+      <span class="text-slate-300">llama.cpp CPU-Only Setup</span>
+    </nav>
+
+    <header class="space-y-4 border-b border-slate-800 pb-6">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-950/60 border border-amber-500/30 text-xs font-medium text-amber-300">
+        No-GPU Inference • CPU-Only llama.cpp Guide
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+        How to Run <code>llama.cpp</code> CPU-Only (No GPU): RAM Sizing, Thread Flags &amp; Speeds
+      </h1>
+      <p class="text-slate-300 text-base sm:text-lg">
+        You do not need an NVIDIA GPU to run private LLMs locally. <a href="/tool/llama-cpp/" class="text-indigo-400 hover:underline">llama.cpp</a> runs directly on standard x86 (AVX2 / AVX-512) and ARM CPUs using quantized GGUF weights. The real bottleneck in CPU-only mode is <strong>system RAM bandwidth</strong>—not clock speed—so choosing the right quantization and physical thread count makes a 2x–3x difference.
+      </p>
+      <div class="rounded-xl border border-emerald-800/50 bg-emerald-950/20 p-4 text-sm space-y-2">
+        <p class="font-semibold text-emerald-300">Quick Copy-Paste Command (100% CPU-Only):</p>
+        <pre class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs overflow-x-auto text-emerald-300"><code>llama-server -m qwen2.5-3b-instruct-q4_k_m.gguf -ngl 0 -t 6 -c 4096 --host 127.0.0.1 --port 8080</code></pre>
+        <p class="text-xs text-slate-300">Replace <code>-t 6</code> with your <strong>physical</strong> CPU core count (e.g., 4, 6, or 8). Open <code>http://127.0.0.1:8080</code> for the built-in offline web chat UI.</p>
+      </div>
+    </header>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">1. Best GGUF Model Sizes by System RAM (No GPU)</h2>
+      <p>
+        Always leave at least <strong>3–4 GB of free RAM</strong> for your OS and browser. If a GGUF file forces Windows or Linux to swap to your SSD, generation speed collapses below 0.5 tokens/sec:
+      </p>
+      <div class="overflow-x-auto rounded-xl border border-slate-800">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-900 text-slate-300 border-b border-slate-800">
+            <tr>
+              <th class="px-4 py-3">System RAM</th>
+              <th class="px-4 py-3">Max Safe GGUF Size</th>
+              <th class="px-4 py-3">Recommended Models (Q4_K_M)</th>
+              <th class="px-4 py-3">Typical CPU Speed (DDR4/DDR5)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800 bg-slate-950/60">
+            <tr>
+              <td class="px-4 py-3 font-semibold text-white">8GB RAM</td>
+              <td class="px-4 py-3">Up to ~2.8 GB</td>
+              <td class="px-4 py-3">Qwen2.5 3B, Llama 3.2 3B, SmolLM2 1.7B</td>
+              <td class="px-4 py-3">~10–22 tok/s</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-semibold text-white">16GB RAM</td>
+              <td class="px-4 py-3">Up to ~6.5 GB</td>
+              <td class="px-4 py-3">Qwen2.5 7B (~4.7 GB), Llama 3.1 8B (~4.9 GB)</td>
+              <td class="px-4 py-3">~5–12 tok/s</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-semibold text-white">32GB RAM</td>
+              <td class="px-4 py-3">Up to ~16 GB</td>
+              <td class="px-4 py-3">Qwen2.5 14B (~9.0 GB), Gemma 2 27B (Q4 ~16 GB)</td>
+              <td class="px-4 py-3">~3–7 tok/s (14B)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">2. Essential <code>llama.cpp</code> CPU-Only Flags Explained</h2>
+      <ul class="list-disc pl-5 space-y-2 text-slate-300 text-sm">
+        <li><code>-ngl 0</code> (<code>--n-gpu-layers 0</code>): Disables GPU offloading completely so llama.cpp never attempts to allocate VRAM or trigger CUDA/Vulkan errors on integrated graphics.</li>
+        <li><code>-t &lt;N&gt;</code> (<code>--threads</code>): Sets token-generation threads. Match your <strong>physical cores</strong> (not hyperthreads). On Intel hybrid CPUs (12th–14th gen), setting <code>-t</code> to your P-core count often beats using all P+E cores.</li>
+        <li><code>-tb &lt;N&gt;</code> (<code>--threads-batch</code>): Threads used for prompt processing (prefill). Unlike generation, prefill is compute-bound—you can safely set <code>-tb</code> higher than <code>-t</code>.</li>
+        <li><code>-c 4096</code> (<code>--ctx-size</code>): Caps context length. On CPU-only laptops, keeping context at <code>2048</code>–<code>4096</code> prevents long prompt-processing pauses.</li>
+        <li><code>-fa</code> (<code>--flash-attn</code>): Reduces KV cache memory overhead when running longer prompts.</li>
+      </ul>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">3. Download Prebuilt CPU Binaries (No Compiling Needed)</h2>
+      <p class="text-sm text-slate-300">
+        You don't need Visual Studio or CMake to start. Grab the official prebuilt CPU archive from the <code>ggml-org/llama.cpp</code> GitHub Releases page:
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-1.5">
+          <h3 class="font-semibold text-white">Windows (x64)</h3>
+          <p class="text-slate-300">Download <code>llama-bXXXX-bin-win-avx2-x64.zip</code> (~50–80 MB). Use <code>avx512</code> only on Ryzen 7000/9000 or supported Intel server/desktop CPUs; use <code>noavx</code> only on pre-2013 CPUs.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-1.5">
+          <h3 class="font-semibold text-white">Linux &amp; macOS</h3>
+          <p class="text-slate-300">On macOS, run <code>brew install llama.cpp</code>. On Linux, download the <code>bin-ubuntu-x64.zip</code> release or compile locally with <code>cmake -B build &amp;&amp; cmake --build build --config Release -j</code>.</p>
+        </div>
+      </div>
+      <p class="text-sm text-slate-400">
+        Want a simpler desktop UI over llama.cpp? Check <a href="/tool/lm-studio/" class="text-indigo-400 hover:underline">LM Studio</a>, <a href="/tool/ollama/" class="text-indigo-400 hover:underline">Ollama</a>, or our full <a href="/vram/cpu-only/" class="text-indigo-400 hover:underline">CPU-Only Offline AI Hub</a>.
+      </p>
+    </section>
+
+    <aside class="rounded-2xl border border-indigo-500/30 bg-indigo-950/20 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <p class="font-semibold text-white">Planning to add a budget GPU later?</p>
+        <p class="text-sm text-slate-300">Even an entry-level 8GB–12GB GPU speeds up 7B–8B models by 5x–10x over CPU-only RAM bandwidth.</p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a href="/vram-calculator/" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold">VRAM Calculator &rarr;</a>
+        <a href="/tool/llama-cpp/" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm border border-slate-700">llama.cpp Specs</a>
+      </div>
+    </aside>
+  </article>
+</BaseLayout>

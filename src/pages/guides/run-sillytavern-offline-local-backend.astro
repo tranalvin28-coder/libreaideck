@@ -1,0 +1,160 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const title = "Run SillyTavern Offline with Ollama & KoboldCpp (2026)";
+const description = "Step-by-step guide to connect SillyTavern to local AI backends (Ollama, KoboldCpp, llama.cpp) over 127.0.0.1 with zero API keys, no internet, and 4GB–8GB VRAM.";
+const canonical = "https://libreaideck.com/guides/run-sillytavern-offline-local-backend/";
+
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": title,
+  "description": description,
+  "datePublished": "2026-12-18",
+  "dateModified": "2026-12-18",
+  "author": { "@type": "Organization", "name": "LibreAIDeck" },
+  "publisher": { "@type": "Organization", "name": "LibreAIDeck", "url": "https://libreaideck.com" },
+  "mainEntityOfPage": canonical
+};
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Does SillyTavern work completely offline without an API key?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. SillyTavern itself is a local Node.js web interface. Once you connect it to a local inference backend like Ollama (http://127.0.0.1:11434), KoboldCpp (http://127.0.0.1:5001), or llama.cpp server (http://127.0.0.1:8080), it runs 100% offline with no cloud API key or internet connection."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which local backend is best for SillyTavern: Ollama or KoboldCpp?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "KoboldCpp is preferred for creative writing and roleplay because it exposes full Text Completion samplers (Min-P, Mirostat, DRY) and runs from a single Windows .exe. Ollama is faster to set up if you already manage models via CLI and prefer standard Chat Completion."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why does SillyTavern say 'Could not connect' to Ollama on 127.0.0.1:11434?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Either the Ollama daemon is not running yet (start it with ollama serve), you selected the wrong API type (use Chat Completion -> Ollama instead of Text Completion), or a local firewall is blocking localhost port 11434."
+      }
+    }
+  ]
+};
+---
+
+<BaseLayout title={title} description={description} ogType="article">
+  <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+
+  <article class="max-w-4xl mx-auto space-y-8 text-slate-200 leading-relaxed">
+    <nav class="text-xs text-slate-400 flex flex-wrap gap-2">
+      <a href="/" class="hover:text-white">Home</a> /
+      <a href="/guides/" class="hover:text-white">Guides</a> /
+      <span class="text-slate-300">Run SillyTavern Offline</span>
+    </nav>
+
+    <header class="space-y-4 border-b border-slate-800 pb-6">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-950/60 border border-purple-500/30 text-xs font-medium text-purple-300">
+        100% Offline Frontend Setup • Localhost Backends
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+        How to Run SillyTavern 100% Offline: Local Backend Setup (Ollama, KoboldCpp &amp; llama.cpp)
+      </h1>
+      <p class="text-slate-300 text-base sm:text-lg">
+        <a href="/tool/sillytavern/" class="text-indigo-400 hover:underline">SillyTavern</a> is a <strong>frontend interface only</strong>—it does not bundle an AI model inside it. To chat completely offline with zero cloud API keys, run a local inference server on <code>127.0.0.1</code> and point SillyTavern's API Connections tab at it.
+      </p>
+      <div class="rounded-xl border border-emerald-800/50 bg-emerald-950/20 p-4 text-sm space-y-2">
+        <p class="font-semibold text-emerald-300">Default Localhost Endpoints (Zero Internet Required):</p>
+        <ul class="list-disc pl-5 space-y-1 text-slate-200">
+          <li><strong>KoboldCpp (Best for Roleplay / Text Completion):</strong> <code>http://127.0.0.1:5001</code></li>
+          <li><strong>Ollama (Fastest Setup / Chat Completion):</strong> <code>http://127.0.0.1:11434</code></li>
+          <li><strong>llama.cpp Server (Max Control / CPU-Only):</strong> <code>http://127.0.0.1:8080</code></li>
+        </ul>
+      </div>
+    </header>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">1. Compare Local Backends for SillyTavern</h2>
+      <div class="overflow-x-auto rounded-xl border border-slate-800">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-900 text-slate-300 border-b border-slate-800">
+            <tr>
+              <th class="px-4 py-3">Backend</th>
+              <th class="px-4 py-3">SillyTavern API Type</th>
+              <th class="px-4 py-3">Local URL</th>
+              <th class="px-4 py-3">Best For</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800 bg-slate-950/60">
+            <tr>
+              <td class="px-4 py-3 font-semibold text-white">KoboldCpp</td>
+              <td class="px-4 py-3">Text Completion → KoboldCpp</td>
+              <td class="px-4 py-3"><code>http://127.0.0.1:5001</code></td>
+              <td class="px-4 py-3">Single-EXE Windows launch, GGUF layer offload, full RP samplers</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-semibold text-white"><a href="/tool/ollama/" class="text-indigo-400 hover:underline">Ollama</a></td>
+              <td class="px-4 py-3">Chat Completion → Ollama</td>
+              <td class="px-4 py-3"><code>http://127.0.0.1:11434</code></td>
+              <td class="px-4 py-3">1-command model pulls (<code>ollama pull</code>) &amp; simple chat</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-semibold text-white"><a href="/tool/llama-cpp/" class="text-indigo-400 hover:underline">llama.cpp</a></td>
+              <td class="px-4 py-3">Text Completion → llama.cpp</td>
+              <td class="px-4 py-3"><code>http://127.0.0.1:8080</code></td>
+              <td class="px-4 py-3">Custom context size, Flash Attention &amp; <a href="/guides/llama-cpp-cpu-only-setup/" class="text-indigo-400 hover:underline">CPU-only laptops</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">2. Connect SillyTavern to Ollama (3 Steps)</h2>
+      <ol class="list-decimal pl-5 space-y-2 text-slate-300 text-sm">
+        <li>Pull a local model while online once, then start the local server:
+          <pre class="mt-2 bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs overflow-x-auto text-emerald-300"><code>ollama pull llama3.1:8b
+ollama serve</code></pre>
+        </li>
+        <li>Launch SillyTavern (<code>Start.bat</code> on Windows or <code>./start.sh</code> on macOS/Linux) and open <code>http://127.0.0.1:8000</code>.</li>
+        <li>Click the <strong>API Connections</strong> (plug icon) → select <strong>Chat Completion</strong> → <strong>Ollama</strong> → enter <code>http://127.0.0.1:11434</code> → click <strong>Connect</strong> and pick your downloaded model.</li>
+      </ol>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">3. Connect SillyTavern to KoboldCpp (Recommended for GGUF)</h2>
+      <ol class="list-decimal pl-5 space-y-2 text-slate-300 text-sm">
+        <li>Download <code>koboldcpp.exe</code>, open it, browse to any <code>.gguf</code> model file (e.g., 7B–8B Q4_K_M ~4.9 GB for an 8GB GPU), set Context Size to <code>4096</code>–<code>8192</code>, and click <strong>Launch</strong>.</li>
+        <li>In SillyTavern → <strong>API Connections</strong> → select <strong>Text Completion</strong> → <strong>KoboldCpp</strong>.</li>
+        <li>Enter <code>http://127.0.0.1:5001</code> and click <strong>Connect</strong>. You can now disable Wi-Fi and verify everything runs 100% locally.</li>
+      </ol>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">4. Hardware &amp; Context Size Tips</h2>
+      <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-300">
+        <li><strong>SillyTavern footprint:</strong> Only ~150–300 MB of disk space and negligible RAM—all heavy compute happens inside your backend.</li>
+        <li><strong>4GB–8GB VRAM GPUs:</strong> Pair SillyTavern with 4B–8B Q4_K_M models and keep context at <code>4096</code>–<code>8192</code> tokens so character cards and chat history stay inside VRAM.</li>
+        <li><strong>No GPU (CPU-Only):</strong> Follow our <a href="/guides/llama-cpp-cpu-only-setup/" class="text-indigo-400 hover:underline">llama.cpp CPU-only setup guide</a> with a 3B–7B Q4_K_M model and 8GB–16GB RAM.</li>
+      </ul>
+    </section>
+
+    <aside class="rounded-2xl border border-indigo-500/30 bg-indigo-950/20 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <p class="font-semibold text-white">Need help picking a local model for your GPU?</p>
+        <p class="text-sm text-slate-300">Check exact VRAM + context budgets before downloading large GGUF files.</p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a href="/vram/8gb/" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold">8GB VRAM Hub &rarr;</a>
+        <a href="/tool/sillytavern/" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm border border-slate-700">SillyTavern Specs</a>
+      </div>
+    </aside>
+  </article>
+</BaseLayout>
