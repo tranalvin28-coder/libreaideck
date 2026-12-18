@@ -122,7 +122,7 @@ const faqSchema = {
               <td class="px-4 py-3 font-semibold text-white"><a href="/best-offline-ai-for-rtx-3060-12gb/" class="text-indigo-400 hover:underline">12GB VRAM</a></td>
               <td class="px-4 py-3"><code>512</code> – <code>768</code></td>
               <td class="px-4 py-3"><code>64</code></td>
-              <td class="px-4 py-3"><code>64</code> (<code>overlap: 8</code>)</td>
+              <td class="px-4 py-3"><code>64</code> (<code>temporal_overlap: 8</code>)</td>
               <td class="px-4 py-3">FLUX.1 FP8/Q8_0, <a href="/can-an-rtx-3060-12gb-run-wan-2-2/" class="text-indigo-400 hover:underline">Wan 2.2 720p video</a></td>
             </tr>
           </tbody>
@@ -136,7 +136,7 @@ const faqSchema = {
         Tiled decoding splits your latent into overlapping patches and blends them back together. If you notice faint grid lines or color shifts across tiles:
       </p>
       <ul class="list-disc pl-5 space-y-2 text-slate-300 text-sm">
-        <li><strong>Keep <code>overlap</code> at 64 or higher:</strong> Never drop overlap below <code>64</code> on <code>512</code> tiles. A 12.5%–25% overlap gives the blending mask enough pixels to hide tile boundaries completely.</li>
+        <li><strong>Keep <code>overlap</code> at 64 or higher:</strong> Never drop overlap below <code>64</code> on <code>512</code> tiles. A 12.5% overlap (64 px on a 512 px tile) gives the blending mask enough pixels to hide tile boundaries completely.</li>
         <li><strong>Avoid <code>tile_size: 128</code> unless desperate:</strong> Very small tiles lose global color statistics, causing checkerboard brightness shifts in skies or skin tones.</li>
         <li><strong>For video (Wan 2.2 / HunyuanVideo):</strong> Always keep <code>temporal_overlap</code> at <code>8</code> when setting <code>temporal_size: 64</code> so frame-to-frame transitions do not flicker.</li>
       </ul>
@@ -147,7 +147,7 @@ const faqSchema = {
       <ol class="list-decimal pl-5 space-y-2 text-slate-300 text-sm">
         <li><strong>Combine with <code>--reserve-vram</code>:</strong> If the diffusion UNET is still cached in VRAM when VAE Decode starts, ComfyUI may not free it fast enough. Add <code>--lowvram --reserve-vram 1.2</code> (or <code>1.5</code> on 12GB cards)—see our full <a href="/guides/comfyui-limit-vram-reserve-vram/" class="text-indigo-400 hover:underline">ComfyUI --reserve-vram &amp; headroom guide</a>.</li>
         <li><strong>Swap <code>VAE Encode</code> to <code>VAE Encode (Tiled)</code> too:</strong> In img2img, ControlNet, or 4K Ultimate SD Upscale workflows, the initial encode step can also OOM before sampling even begins.</li>
-        <li><strong>Force FP16/BF16 VAE:</strong> If you launched ComfyUI with <code>--fp32-vae</code> to fix black images on old GTX 16-series cards, your VAE uses 2x the VRAM. Remove <code>--fp32-vae</code> on RTX 20/30/40/50 GPUs.</li>
+        <li><strong>Force FP16/BF16 VAE:</strong> If you launched ComfyUI with <code>--fp32-vae</code> to fix black images on old GTX 16-series cards, FP32 uses 32-bit precision instead of 16-bit FP16/BF16, significantly increasing VAE memory usage. Remove <code>--fp32-vae</code> on RTX 20/30/40/50 GPUs.</li>
       </ol>
     </section>
 

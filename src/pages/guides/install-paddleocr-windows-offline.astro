@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
 const title = "Install PaddleOCR Offline on Windows: CPU & GUI (2026)";
-const description = "Step-by-step guide to install and run PaddleOCR 100% offline on Windows (CPU or GPU), cache PP-OCR model weights locally, or use a standalone GUI with zero Python.";
+const description = "Install and run PaddleOCR 2.x offline on Windows (CPU or GPU), cache PP-OCR model weights locally, or use a standalone GUI without Python.";
 const canonical = "https://libreaideck.com/guides/install-paddleocr-windows-offline/";
 
 const articleSchema = {
@@ -73,7 +73,7 @@ const faqSchema = {
       <div class="rounded-xl border border-emerald-800/50 bg-emerald-950/20 p-4 text-sm space-y-2">
         <p class="font-semibold text-emerald-300">Choose Your Windows Setup Path:</p>
         <ul class="list-disc pl-5 space-y-1 text-slate-200">
-          <li><strong>Want a standalone Windows GUI (.exe, no Python)?</strong> Use a portable PaddleOCR wrapper like <strong>Umi-OCR</strong> (~150–250 MB unpacked, runs straight from a folder or USB drive).</li>
+          <li><strong>Want a standalone Windows GUI (.exe, no Python)?</strong> Use a portable PaddleOCR wrapper like <strong>Umi-OCR</strong> (~200–300 MB unpacked, runs straight from a folder or USB drive).</li>
           <li><strong>Want CLI / Python automation?</strong> Install <code>paddlepaddle</code> (CPU) + <code>paddleocr</code> in a virtual environment (~450 MB total) and pre-cache the PP-OCR weights.</li>
         </ul>
       </div>
@@ -116,7 +116,7 @@ const faqSchema = {
     </section>
 
     <section class="space-y-4">
-      <h2 class="text-2xl font-bold text-white">2. Install PaddleOCR on Windows (Python CPU-Only)</h2>
+      <h2 class="text-2xl font-bold text-white">2. Install PaddleOCR 2.x on Windows (Python CPU-Only)</h2>
       <p>
         Use Python 3.10–3.12 on Windows 10/11. Always isolate PaddleOCR inside a virtual environment so its OpenCV and NumPy pins do not clash with other local AI tools:
       </p>
@@ -124,10 +124,10 @@ const faqSchema = {
 python -m venv paddle_env
 .\paddle_env\Scripts\Activate.ps1
 
-# 2. Install PaddlePaddle (CPU) + PaddleOCR
-pip install paddlepaddle paddleocr
+# 2. Install PaddlePaddle (CPU) + PaddleOCR 2.x (pin <3 for the 2.x API below)
+pip install paddlepaddle "paddleocr>=2.7,<3"
 
-# 3. Verify install and trigger one-time model download
+# 3. Run OCR on a sample image (also downloads & caches default models on first run)
 paddleocr --image_dir test.png --use_angle_cls true --lang en</code></pre>
       <p class="text-xs text-slate-400">
         Note: On Windows, if you hit a missing DLL error (<code>MSVCP140.dll</code>), install the official Microsoft Visual C++ Redistributable (x64) and reopen PowerShell.
@@ -141,7 +141,7 @@ paddleocr --image_dir test.png --use_angle_cls true --lang en</code></pre>
       </p>
       <ol class="list-decimal pl-5 space-y-2 text-slate-300">
         <li>Copy the cached model folders (<code>det</code>, <code>rec</code>, <code>cls</code>) into a local project directory such as <code>C:\ocr_models\</code>.</li>
-        <li>Pass the local paths explicitly in Python so PaddleOCR never checks remote servers:</li>
+        <li>Pass the local paths explicitly in PaddleOCR 2.x so it loads weights from disk instead of fetching defaults (test once with Wi-Fi off to confirm zero outbound calls in your environment; note that PaddleOCR 3.x / PaddleX uses a different API):</li>
       </ol>
       <pre class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs sm:text-sm overflow-x-auto text-emerald-300"><code>from paddleocr import PaddleOCR
 

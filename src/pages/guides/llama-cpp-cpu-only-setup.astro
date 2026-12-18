@@ -97,19 +97,19 @@ const faqSchema = {
               <td class="px-4 py-3 font-semibold text-white">8GB RAM</td>
               <td class="px-4 py-3">Up to ~2.8 GB</td>
               <td class="px-4 py-3">Qwen2.5 3B, Llama 3.2 3B, SmolLM2 1.7B</td>
-              <td class="px-4 py-3">~10–22 tok/s</td>
+              <td class="px-4 py-3">~5–15 tok/s (varies by RAM bandwidth)</td>
             </tr>
             <tr>
               <td class="px-4 py-3 font-semibold text-white">16GB RAM</td>
               <td class="px-4 py-3">Up to ~6.5 GB</td>
               <td class="px-4 py-3">Qwen2.5 7B (~4.7 GB), Llama 3.1 8B (~4.9 GB)</td>
-              <td class="px-4 py-3">~5–12 tok/s</td>
+              <td class="px-4 py-3">~3–9 tok/s (dual-channel DDR4/DDR5)</td>
             </tr>
             <tr>
               <td class="px-4 py-3 font-semibold text-white">32GB RAM</td>
               <td class="px-4 py-3">Up to ~16 GB</td>
               <td class="px-4 py-3">Qwen2.5 14B (~9.0 GB), Gemma 2 27B (Q4 ~16 GB)</td>
-              <td class="px-4 py-3">~3–7 tok/s (14B)</td>
+              <td class="px-4 py-3">~2–5 tok/s (14B, bandwidth-bound)</td>
             </tr>
           </tbody>
         </table>
@@ -123,7 +123,7 @@ const faqSchema = {
         <li><code>-t &lt;N&gt;</code> (<code>--threads</code>): Sets token-generation threads. Match your <strong>physical cores</strong> (not hyperthreads). On Intel hybrid CPUs (12th–14th gen), setting <code>-t</code> to your P-core count often beats using all P+E cores.</li>
         <li><code>-tb &lt;N&gt;</code> (<code>--threads-batch</code>): Threads used for prompt processing (prefill). Unlike generation, prefill is compute-bound—you can safely set <code>-tb</code> higher than <code>-t</code>.</li>
         <li><code>-c 4096</code> (<code>--ctx-size</code>): Caps context length. On CPU-only laptops, keeping context at <code>2048</code>–<code>4096</code> prevents long prompt-processing pauses.</li>
-        <li><code>-fa</code> (<code>--flash-attn</code>): Reduces KV cache memory overhead when running longer prompts.</li>
+        <li><code>-fa</code> / <code>--flash-attn</code>: Reduces attention memory overhead and can speed up longer-context inference (flag syntax can vary across builds—check <code>llama-server --help</code>).</li>
       </ul>
     </section>
 
@@ -135,7 +135,7 @@ const faqSchema = {
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
         <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-1.5">
           <h3 class="font-semibold text-white">Windows (x64)</h3>
-          <p class="text-slate-300">Download <code>llama-bXXXX-bin-win-avx2-x64.zip</code> (~50–80 MB). Use <code>avx512</code> only on Ryzen 7000/9000 or supported Intel server/desktop CPUs; use <code>noavx</code> only on pre-2013 CPUs.</p>
+          <p class="text-slate-300">Download the latest Windows x64 CPU <code>avx2</code> zip archive (naming varies by release tag, e.g., <code>win-avx2-x64</code>, ~50–80 MB). Use <code>avx512</code> only on supported Ryzen 7000/9000 or Intel CPUs; use <code>noavx</code> only on older CPUs without AVX support (roughly pre-2011). Always run <code>llama-server --help</code> after unzipping to verify exact flag names for your build.</p>
         </div>
         <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-1.5">
           <h3 class="font-semibold text-white">Linux &amp; macOS</h3>

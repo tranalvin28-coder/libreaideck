@@ -34,7 +34,7 @@ const faqSchema = {
       "name": "Does redownloading the GGUF file fix 'key not found in model'?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Only if the file was truncated or you loaded a split shard (like -00001-of-00003.gguf) without the remaining shards. In 90% of cases with newly released models, updating Ollama or llama.cpp to the latest release is what fixes the missing hyperparameter key."
+        "text": "Only if the file was truncated or you loaded a split shard (like -00001-of-00003.gguf) without the remaining shards. In most cases with newly released models, updating Ollama or llama.cpp to the latest release is what fixes the missing hyperparameter key."
       }
     },
     {
@@ -62,16 +62,16 @@ const faqSchema = {
 
     <header class="space-y-4 border-b border-slate-800 pb-6">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-950/60 border border-rose-500/30 text-xs font-medium text-rose-300">
-        GGUF Troubleshooting • Ollama / llama.cpp / LM Studio
+        GGUF Troubleshooting • Updated Dec 18, 2026
       </div>
       <h1 class="text-3xl sm:text-4xl font-bold text-white tracking-tight">
         Fix <code>error loading model hyperparameters: key not found in model</code>
       </h1>
       <p class="text-slate-300 text-base sm:text-lg">
-        If <a href="/tool/ollama/" class="text-indigo-400 hover:underline">Ollama</a>, <a href="/tool/llama-cpp/" class="text-indigo-400 hover:underline">llama.cpp</a>, or <a href="/tool/lm-studio/" class="text-indigo-400 hover:underline">LM Studio</a> crashes immediately with <code>failed to load model: error loading model hyperparameters: key not found in model: &lt;arch&gt;.context_length</code> (for example <code>qwen4exp.context_length</code>), your GGUF file is usually not broken—your local runtime is older than the model architecture.
+        If <a href="/tool/ollama/" class="text-indigo-400 hover:underline">Ollama</a>, <a href="/tool/llama-cpp/" class="text-indigo-400 hover:underline">llama.cpp</a>, or <a href="/tool/lm-studio/" class="text-indigo-400 hover:underline">LM Studio</a> crashes immediately with <code>failed to load model: error loading model hyperparameters: key not found in model: &lt;arch&gt;.context_length</code> (for example <code>gemma3.context_length</code>, <code>qwen3.context_length</code>, or an experimental prefix like <code>qwen4exp.context_length</code>), your GGUF file is usually not broken—your local runtime is older than the model architecture.
       </p>
       <div class="rounded-xl border border-emerald-800/50 bg-emerald-950/20 p-4 text-sm space-y-2">
-        <p class="font-semibold text-emerald-300">Fastest Fix (Works in ~90% of Cases):</p>
+        <p class="font-semibold text-emerald-300">Most Common Fix:</p>
         <ol class="list-decimal pl-5 space-y-1 text-slate-200">
           <li><strong>Update your runtime</strong> to the latest release (Ollama / llama.cpp / LM Studio llama.cpp runtime).</li>
           <li><strong>Restart the background daemon</strong> (<code>ollama serve</code> or quit the tray icon completely) so the old binary isn't still bound to port <code>11434</code>.</li>
@@ -83,7 +83,7 @@ const faqSchema = {
     <section class="space-y-4">
       <h2 class="text-2xl font-bold text-white">1. Why This Error Happens (GGUF Header Mismatch)</h2>
       <p>
-        Every GGUF model stores metadata keys prefixed by its architecture name—such as <code>llama.context_length</code>, <code>qwen2.context_length</code>, or experimental tags like <code>qwen4exp.context_length</code>. When the inference engine parses the file header, it looks up the architecture key in its internal registry:
+        Every GGUF model stores metadata keys prefixed by its architecture name—such as <code>llama.context_length</code>, <code>qwen2.context_length</code>, <code>gemma3.context_length</code>, or preview/experimental tags. When the inference engine parses the file header, it looks up the architecture key in its internal registry:
       </p>
       <div class="overflow-x-auto rounded-xl border border-slate-800">
         <table class="w-full text-sm text-left">
