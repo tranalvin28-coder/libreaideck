@@ -77,7 +77,33 @@
         "macbook-pro-24gb"
       ],
       "addedAt": "2026-12-19"
+    },
+    {
+      "slug": "sico-gui-4b",
+      "name": "Sico GUI 4B (4.5B)",
+      "shortName": "Sico GUI 4B",
+      "paramsB": 4.5,
+      "kvPer1kGB": 0.131,
+      "type": "llm",
+      "cudaOnly": false,
+      "ollamaCmd": "# No GGUF build found yet. Search \"Sico-GUI-4B GGUF\" on Hugging Face, then:\nllama-server -m Sico-GUI-4B-Q4_K_M.gguf -ngl 99 -c 8192",
+      "family": "microsoft",
+      "useCase": "New open-weight model from microsoft on Hugging Face (4.5B parameters), published 2026-12-04.",
+      "quantNote": "Estimated at about 4.5 GB at Q4_K_M with an 8K context (weights + KV cache + runtime overhead). Figures are estimates from the model's published size and config.",
+      "source": {
+        "repo": "https://huggingface.co/microsoft/Sico-GUI-4B",
+        "createdAt": "2026-12-04",
+        "gguf": null
+      },
+      "golden": [
+        "rtx-4060-8gb",
+        "rtx-3060-12gb",
+        "rtx-4060-ti-16gb",
+        "rtx-3090-24gb",
+        "macbook-pro-24gb"
+      ],
+      "addedAt": "2026-12-19"
     }
   ],
-  "updatedAt": "2026-12-19T17:08:01Z"
+  "updatedAt": "2026-12-19T18:18:33Z"
 }

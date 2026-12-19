@@ -282,3 +282,9 @@ https://libreaideck.com/can/mac-studio-128gb-run-mistral-5-nano/
 https://libreaideck.com/can/dgx-spark-128gb-run-mistral-5-nano/
 https://libreaideck.com/can/mac-studio-128gb-run-qwen-3-8-flash-next/
 https://libreaideck.com/can/mac-studio-512gb-run-qwen-3-8-flash-next/
+https://libreaideck.com/can/rtx-4060-8gb-run-sico-gui-4b/
+https://libreaideck.com/can/rtx-3060-12gb-run-sico-gui-4b/
+https://libreaideck.com/can/rtx-4060-ti-16gb-run-sico-gui-4b/
+https://libreaideck.com/can/rtx-3090-24gb-run-sico-gui-4b/
+https://libreaideck.com/can/macbook-pro-24gb-run-sico-gui-4b/
+https://libreaideck.com/vram-requirements/sico-gui-4b/
