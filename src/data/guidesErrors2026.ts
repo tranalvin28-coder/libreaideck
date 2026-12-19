@@ -768,4 +768,57 @@ export const ERROR_GUIDES_2026: GuideEntry[] = [
       { label: "Calculate Exact VRAM Before Loading", href: "/vram-calculator/" }
     ]
   },
+  {
+    slug: "fix-key-not-found-qwen4exp-context-length",
+    title: "Fix \"key not found in model: qwen4exp.context_length\"",
+    metaTitle: "Fix key not found in model: qwen4exp.context_length",
+    metaDesc: "LM Studio or llama.cpp says \"error loading model hyperparameters: key not found in model: qwen4exp.context_length\"? Your runtime is too old for Qwen4. Update the engine, then reload the GGUF.",
+    badge: "Troubleshooting · Qwen4 · LM Studio & llama.cpp",
+    readTime: "3 min read",
+    summary: "This error means the GGUF file uses the new Qwen4 architecture (written in the file as `qwen4exp`), but your LM Studio runtime, Ollama or llama.cpp build does not know that architecture yet, so it cannot find the keys it expects. The file is usually fine: update the runtime and load it again.",
+    quickFixCmd: "llama-cli --version",
+    sections: [
+      {
+        heading: "1. What the error actually means",
+        body: "Every GGUF stores its settings under the architecture name, for example `qwen4exp.context_length` or `qwen4exp.block_count`. When the loader does not support `qwen4exp`, it looks up keys that do not exist and stops with `error loading model hyperparameters: key not found in model`. Redownloading the same file will not help.",
+        bullets: [
+          "Full LM Studio message: `Failed to load model. error loading model: error loading model hyperparameters: key not found in model: qwen4exp.context_length`.",
+          "The same pattern appears with any brand-new architecture: only the name before `.context_length` changes."
+        ]
+      },
+      {
+        heading: "2. LM Studio: update the llama.cpp runtime",
+        body: "LM Studio ships its inference engine separately from the app. Updating the app alone is not always enough.",
+        bullets: [
+          "Open **Developer / Power User** mode, then go to the **Runtime** (Mission Control → Runtime) page.",
+          "Update the **llama.cpp** runtime that matches your hardware (CUDA, Vulkan or Metal) to the newest version, and select it as active.",
+          "If no runtime with Qwen4 support is out yet, switch to the **Beta** update channel or wait a few days after the model's release.",
+          "Restart LM Studio and load the model again."
+        ]
+      },
+      {
+        heading: "3. llama.cpp: pull and rebuild",
+        body: "Support for a new architecture lands in llama.cpp first. Use a build from after the model's release date.",
+        code: "cd llama.cpp\ngit pull\ncmake -B build -DGGML_CUDA=ON   # or -DGGML_METAL=ON on Mac\ncmake --build build --config Release -j\n./build/bin/llama-cli --version"
+      },
+      {
+        heading: "4. Ollama: update the app or use the official tag",
+        body: "Ollama bundles its own engine. Update to the latest release, then pull the model from the Ollama library instead of importing a third-party GGUF.",
+        code: "ollama --version\n# update from ollama.com, then:\nollama run qwen4:35b-a3b"
+      },
+      {
+        heading: "5. Still failing? Check the file and your memory",
+        body: "After updating, a different error usually means a different problem.",
+        bullets: [
+          "Experimental GGUFs uploaded before official support can have a broken header. Use a build from Unsloth, bartowski or the official Qwen repo.",
+          "Qwen4 35B-A3B needs about 36–37 GB at 4-bit. On 24–32 GB cards it loads only with expert layers offloaded to system RAM."
+        ]
+      }
+    ],
+    relatedLinks: [
+      { label: "Qwen4 35B-A3B VRAM Requirements", href: "/vram-requirements/qwen-4-35b-a3b/" },
+      { label: "Fix \"key not found in model\" (all models)", href: "/guides/fix-ollama-key-not-found-in-model/" },
+      { label: "Fix LM Studio \"Failed to load model\"", href: "/guides/fix-lm-studio-failed-to-load-model/" }
+    ]
+  },
 ];

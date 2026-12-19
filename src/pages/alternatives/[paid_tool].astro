@@ -223,7 +223,9 @@ const GOLDEN_ALT_SLUGS = new Set([
   "chatgpt", "claude", "cursor", "midjourney", "elevenlabs", "runway",
   "sora", "suno", "udio", "perplexity", "zapier", "make", "notion-ai",
   "character-ai", "chatpdf", "otter-ai", "poe", "openai-api",
-  "adobe-firefly", "dall-e-3", "kling-ai", "meshy", "tripo-ai"
+  "adobe-firefly", "dall-e-3", "kling-ai", "meshy", "tripo-ai",
+  // Got real GSC impressions while noindexed (Dec 2026), pages are 880-1170 words:
+  "github-copilot", "magnific-ai", "assemblyai", "mem-ai"
 ]);
 const currentAltSlug = String(Astro.params.paid_tool || "").toLowerCase();
 const isGoldenAlt = GOLDEN_ALT_SLUGS.has(currentAltSlug);
