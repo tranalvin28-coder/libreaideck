@@ -51,18 +51,18 @@ const tagSentence = tool.tagline.trim().replace(/[.\s]*$/, ".");
 const vramShort = tool.min_vram_gb === 0 ? "CPU Only" : `${tool.min_vram_gb}GB VRAM`;
 const customCtrTitles: Record<string, string> = {
   "flux-1-schnell": "FLUX.1 Schnell VRAM Requirements & 8GB/12GB Setup (2026)",
-  "hunyuan3d-2": "Hunyuan3D-2 VRAM Requirements & Offline 3D Setup (2026)",
-  "wan2-1": "Wan2.1 VRAM Requirements: Run Local Video on 8GB–12GB GPUs",
-  "sillytavern": "SillyTavern Offline Setup & Local Backend Guide (2026)",
+  "hunyuan3d-2": "Hunyuan3D-2 VRAM: 6GB Shape Only, 16GB With Texture",
+  "wan2-1": "Wan 2.1 VRAM: 1.3B on 8GB, 14B Needs 24GB+",
+  "sillytavern": "SillyTavern VRAM Requirements: What GPU Do You Need?",
   "fooocus": "Fooocus Offline Setup & 4GB–8GB VRAM Requirements (2026)",
-  "kokoro-tts": "Kokoro TTS System Requirements & Offline CPU/GPU Setup",
+  "kokoro-tts": "Kokoro TTS Requirements: Runs on CPU With 4GB RAM",
   "gpt-sovits": "GPT-SoVITS VRAM Requirements & Offline Voice Cloning (2026)",
   "real-esrgan": "Real-ESRGAN VRAM Requirements & Offline 4x Upscaling (2026)",
   "instantmesh": "InstantMesh VRAM Requirements & Local Image-to-3D Setup",
   "ollama": "Does Ollama Work Offline? VRAM, RAM & Setup Guide (2026)",
   "llama-cpp": "llama.cpp CPU-Only & GPU System Requirements (2026)",
-  "docling": "Docling Hardware & RAM Requirements (CPU/GPU 2026)",
-  "paddleocr": "PaddleOCR System Requirements & Offline Setup (2026)",
+  "docling": "Docling System Requirements: CPU Only, 8GB RAM (2026)",
+  "paddleocr": "PaddleOCR System Requirements: CPU Only, 4GB RAM (2026)",
   "triposr": "TripoSR VRAM Requirements: Run 3D AI on 6GB GPUs",
   "framepack": "FramePack VRAM Requirements: 6GB–8GB Local Video",
   "f5-tts": "F5-TTS VRAM Requirements & Offline Voice Cloning",
@@ -71,11 +71,12 @@ const customCtrTitles: Record<string, string> = {
   "cline": "Cline Local LLM Setup & RAM/VRAM Requirements (2026)",
   "openhands": "OpenHands Local PC Setup & RAM Requirements (2026)",
   "faster-whisper": "Faster-Whisper VRAM & CPU Requirements (2026)",
-  "wan2-2": "Wan2.2 VRAM Requirements & Model Size: 8GB–16GB Setup",
-  "comfyui": "ComfyUI VRAM Requirements & Specs: 4GB, 8GB & 12GB GPUs",
-  "ltx-video": "LTX-Video VRAM Requirements & 8GB/12GB Setup (2026)",
+  "wan2-2": "Wan 2.2 VRAM Requirements: 8GB (5B) to 24GB (14B)",
+  "comfyui": "ComfyUI System Requirements: Min 4GB VRAM, 8GB RAM (2026)",
+  "ltx-video": "LTX-Video VRAM Requirements: 8GB Min, 12GB Recommended",
   "anythingllm": "AnythingLLM Hardware & RAM Requirements (CPU/GPU 2026)",
   "librechat": "LibreChat System Requirements & Windows Setup (2026)",
+  "koboldcpp": "KoboldCpp Requirements: CPU or 6GB VRAM for 8B Models",
 };
 
 // Custom CTR titles on (owner lifted the title freeze on 2026-12-07).
@@ -100,7 +101,19 @@ const seoTitle = USE_CTR_TITLES && customCtrTitles[tool.slug] ? fit([customCtrTi
 const vramRange = tool.recommended_vram_gb && tool.recommended_vram_gb > tool.min_vram_gb
   ? `${tool.min_vram_gb}GB min, ${tool.recommended_vram_gb}GB rec VRAM`
   : `${tool.min_vram_gb}GB+ VRAM`;
-const seoDescription = tool.slug === "perplexica"
+const customCtrDescs: Record<string, string> = {
+  "sillytavern": "SillyTavern itself runs on CPU; VRAM goes to the model. An 8B model at Q4 needs about 6GB, a cloud API needs none. Backend setup with KoboldCpp or Ollama.",
+  "wan2-2": "Wan 2.2 5B runs on 8GB VRAM with ComfyUI offloading (slow); 24GB handles 720p. GPU-by-GPU settings plus GGUF and FP8 tips for the 14B models.",
+  "hunyuan3d-2": "Hunyuan3D-2 needs about 6GB VRAM for shape generation and about 16GB for shape plus texture (official figures). Which GPUs fit and offline setup.",
+  "comfyui": "ComfyUI runs from 4GB VRAM and 8GB RAM; what fits depends on the model (SD 1.5, SDXL, FLUX, Wan). Specs per GPU and low-VRAM launch flags.",
+  "wan2-1": "Wan 2.1's 1.3B text-to-video model needs about 8.2GB VRAM at 480p; the 14B models need 24GB+ or heavy offloading. Setup and low-VRAM tips.",
+  "docling": "Docling runs on CPU with 8GB RAM, no GPU needed. Install steps, offline model download and tips to speed up PDF conversion.",
+  "kokoro-tts": "Kokoro TTS (82M) runs on CPU with about 4GB RAM, no GPU needed. Offline install, voice options and CPU vs GPU speed.",
+  "paddleocr": "PaddleOCR runs on CPU with about 4GB RAM; a GPU is optional. Offline install, model download and setup steps.",
+  "koboldcpp": "KoboldCpp runs 3B–4B models on CPU (about 3GB RAM); 7B–8B at Q4 run smoothly with about 6GB VRAM. GPU layers, context size and setup.",
+  "ltx-video": "LTX-Video's 2B model runs on about 8GB VRAM at 768×512 with offloading; 12GB+ suits higher resolutions and longer clips. Setup and settings.",
+};
+const seoDescription = customCtrDescs[tool.slug] ? customCtrDescs[tool.slug] : tool.slug === "perplexica"
   ? "Perplexica setup guide and VRAM benchmarks (2026). Run a private, $0/mo Perplexity Pro alternative with Docker, SearXNG and local Ollama models."
   : fit(tool.min_vram_gb === 0 ? [
       primaryAlt ? `Run ${tool.name} offline (${reqText}): check recommended RAM/GPU specs, OS support & local setup. Free ${primaryAlt} alternative.` : "",

@@ -24,3 +24,6 @@ pnpm-debug.log*
 .idea/
 .backup*/
 _backups/
+
+# python
+__pycache__/

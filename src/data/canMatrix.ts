@@ -1,3 +1,4 @@
+import autoModels from "./autoModels.json";
 export interface HardwareSpec {
   slug: string;
   name: string;
@@ -20,6 +21,8 @@ export interface ModelSpec {
   paramsB: number;
   activeParamsB?: number;
   kvPer1kGB: number;
+  /** Text encoder size for image models; defaults to DEFAULT_ENCODER_GB */
+  encoderGB?: number;
   type: "llm" | "img" | "vid";
   cudaOnly: boolean;
   ollamaCmd: string;
@@ -207,7 +210,33 @@ export const GOLDEN_SLUGS = new Set<string>([
   "macbook-air-8gb-run-nanbeige-4-3-3b",
   "macbook-16gb-run-nanbeige-4-3-3b",
   "cpu-only-16gb-ram-run-nanbeige-4-3-3b",
+  // Ideogram 4.6 Dev 9.3B image (Dec 2026)
+  "rtx-3060-12gb-run-ideogram-4-6-dev",
+  "rtx-4060-8gb-run-ideogram-4-6-dev",
+  "rtx-4070-12gb-run-ideogram-4-6-dev",
+  "rtx-4060-ti-16gb-run-ideogram-4-6-dev",
+  "rtx-5060-ti-16gb-run-ideogram-4-6-dev",
+  "rtx-3090-24gb-run-ideogram-4-6-dev",
+  "rtx-4090-24gb-run-ideogram-4-6-dev",
+  // Mistral 5 Nano 95B-A7B MoE (Dec 2026)
+  "rtx-4060-ti-16gb-run-mistral-5-nano",
+  "rtx-3090-24gb-run-mistral-5-nano",
+  "rtx-4090-24gb-run-mistral-5-nano",
+  "rtx-5090-32gb-run-mistral-5-nano",
+  "macbook-pro-24gb-run-mistral-5-nano",
+  // Muse Glimmer 1.5 30B dense (Dec 2026)
+  "rtx-3060-12gb-run-muse-glimmer-1-5-30b",
+  "rtx-4060-ti-16gb-run-muse-glimmer-1-5-30b",
+  "rtx-5060-ti-16gb-run-muse-glimmer-1-5-30b",
+  "rtx-3090-24gb-run-muse-glimmer-1-5-30b",
+  "rtx-4090-24gb-run-muse-glimmer-1-5-30b",
+  "rtx-5090-32gb-run-muse-glimmer-1-5-30b",
+  "macbook-pro-24gb-run-muse-glimmer-1-5-30b",
 ]);
+
+for (const m of ((autoModels as any).models ?? []) as Array<{ slug: string; golden?: string[] }>) {
+  for (const hw of m.golden ?? []) GOLDEN_SLUGS.add(`${hw}-run-${m.slug}`);
+}
 
 export function isGoldenPair(hwSlug: string, modelSlug: string): boolean {
   return GOLDEN_SLUGS.has(`${hwSlug}-run-${modelSlug}`);
@@ -528,6 +557,11 @@ export const MODEL_LIST: ModelSpec[] = [
   { slug: "ornith-1-5-35b-a3b", name: "Ornith 1.5 35B-A3B (MoE · 3B Active)", shortName: "Ornith 1.5 35B-A3B", paramsB: 35.5, activeParamsB: 3.0, kvPer1kGB: 0.05, type: "llm", cudaOnly: false, ollamaCmd: "llama-cli -hf ornith-ai/Ornith-1.5-35B-A3B-GGUF:Q4_K_M", family: "Ornith 1.5", useCase: "High-speed sparse MoE coding and chat with 35B knowledge", quantNote: "Verified Q4_K_M is 20.22 GiB (Q5_K_M 23.61 GiB) with only ~3B active parameters per token—fits 24GB GPUs at 8K context and generates at small-model speed." },
   { slug: "qwen-3-8-flash-next", name: "Qwen 3.8 Flash Next (177B MoE)", shortName: "Qwen 3.8 Flash Next", paramsB: 176.9, activeParamsB: 12.0, kvPer1kGB: 0.08, type: "llm", cudaOnly: false, ollamaCmd: "llama-cli -hf ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF:IQ2_XS", family: "Qwen 3.8", useCase: "Frontier-scale 177B open-weight MoE for multi-GPU rigs, 128GB Macs, or Cloud GPUs", quantNote: "Full 176.9B checkpoint needs ~104 GB at standard Q4 or 61.9–70.6 GiB in 2-bit/3-bit GSQ quants; impossible on single consumer cards—use dual/quad 24GB–32GB GPUs or rent Cloud A100/H100." },
   { slug: "nanbeige-4-3-3b", name: "Nanbeige4.3 3B (Looped Agent Model)", shortName: "Nanbeige4.3 3B", paramsB: 4.17, kvPer1kGB: 0.06, type: "llm", cudaOnly: false, ollamaCmd: "llama-cli -hf Nanbeige/Nanbeige4.3-3B-GGUF:Q4_K_M --jinja -ngl 99 -fa on", family: "Nanbeige 4.3", useCase: "Small Apache-2.0 agent model for coding, tool use, and deep research with a 512K native context", quantNote: "3B non-embedding parameters (~4.2B stored with embeddings) in a looped Transformer; the official GGUF lists Q4_K_M at 2.60 GiB, Q6_K at 3.47 GiB and Q8_0 at 4.13 GiB, so even 8GB cards and 8GB Macs keep it fully in memory. The KV figure here is an estimate—very long contexts (64K+) grow memory quickly." },
+  { slug: "ideogram-4-6-dev", name: "Ideogram 4.6 Dev (9.3B Image + Editing)", shortName: "Ideogram 4.6 Dev", paramsB: 9.3, kvPer1kGB: 0, encoderGB: 9.4, type: "img", cudaOnly: false, ollamaCmd: "ComfyUI 0.48+ -> Ideogram 4.6 template + Q4_K_M GGUF (or ideogram_4.6_int8_convrot.safetensors)", family: "Ideogram", useCase: "One-sentence image editing and text-to-image with strong typography in 12 steps", quantNote: "Community Q4_K_M GGUF builds of the 9.3B transformer are ~5.8 GB, but the Qwen3-VL-8B text encoder is another ~9.4 GB in int8. The totals here count both loaded together, which calls for a 24GB GPU; smaller cards have to offload the encoder to system RAM. Weights are gated and free for non-commercial use, or for commercial use under US$1M annual revenue." },
+  { slug: "mistral-5-nano", name: "Mistral 5 Nano Preview 95B-A7B (NemoChonk MoE · 7B Active)", shortName: "Mistral 5 Nano", paramsB: 95.2, activeParamsB: 6.7, kvPer1kGB: 0.005, type: "llm", cudaOnly: false, ollamaCmd: "llama-cli -hf unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF:UD-Q4_K_XL", family: "Mistral", useCase: "Mistral's open-weight multimodal MoE for coding and agents with a 1M-token context, aimed at 64GB+ memory machines", quantNote: "All 95.2B parameters must sit in memory even though only ~6.7B are active per token: the UD-Q4_K_XL GGUF is ~53 GB, so 64GB of combined VRAM and RAM is a tight minimum and 96GB+ is comfortable. No single consumer GPU holds it at 4-bit; 16GB-32GB cards need expert layers offloaded to system RAM, or a 2-bit build (~29 GB) at lower quality. Needs a recent llama.cpp build with Mistral 5 support (added December 2026)." },
+  { slug: "muse-glimmer-1-5-30b", name: "Meta Muse Glimmer 1.5 30B (Dense Multimodal)", shortName: "Muse Glimmer 1.5 30B", paramsB: 29.6, kvPer1kGB: 0.02, type: "llm", cudaOnly: false, ollamaCmd: "ollama run muse-glimmer-1.5:30b", mlxCmd: "mlx_vlm.generate --model mlx-community/Muse-Glimmer-1.5-30B-MLX-4bit --max-tokens 4000 --prompt 'Write a FastAPI route'", family: "Muse Glimmer", useCase: "Meta's Apache-2.0 open model for local coding and agents, with image input and a 1M-token context", quantNote: "The 29.6B total includes a ~1.8B vision encoder. The default Ollama build is a 19 GB download, while text-only 4-bit GGUF files run about 15.7-17.3 GB, so a 24GB GPU or 32GB Mac is the comfortable floor. A 24GB Mac is a tight fit, and 16GB cards need a 3-bit or smaller GGUF (~14 GB or less) or partial offload. Only 13 of its 52 layers keep full-length attention, so the KV cache stays small: the figure here is an estimate based on that layout." },
+  // Added daily by scripts/new_models_pipeline.py (GitHub Actions)
+  ...(((autoModels as any).models ?? []) as ModelSpec[]).filter((m) => m && m.slug),
 ];
 
 export const QUANT_OPTIONS = [
@@ -537,11 +571,13 @@ export const QUANT_OPTIONS = [
   { key: "FP16", label: "FP16 / BF16 (16-bit)", mult: 2.02 },
 ] as const;
 
+export const DEFAULT_ENCODER_GB = 2.8;
+
 export function calcFootprint(model: ModelSpec, mult: number, ctxTokens = 8192) {
   let weightsGB = +(model.paramsB * mult).toFixed(1);
   if (model.type === "vid" && model.paramsB === 14.0) weightsGB = +(weightsGB + 2.4).toFixed(1);
   else if (model.type === "vid" && model.paramsB === 1.3) weightsGB = +(weightsGB + 4.8).toFixed(1);
-  else if (model.type === "img") weightsGB = +(weightsGB + 2.8).toFixed(1);
+  else if (model.type === "img") weightsGB = +(weightsGB + (model.encoderGB ?? DEFAULT_ENCODER_GB)).toFixed(1);
 
   const kvGB = model.type === "llm" ? +((ctxTokens / 1000) * model.kvPer1kGB).toFixed(2) : 0;
   const overheadGB = 0.8;
@@ -658,6 +694,8 @@ export function getActionPlan(hw: HardwareSpec, model: ModelSpec, verdict: "smoo
         `At 8K context, ${model.shortName} exceeds your ${hw.usableGB} GB usable ceiling by ${deficit} GB, forcing partial CPU/RAM offloading (~3–5x slower).`,
         model.type === "llm"
           ? `Drop context to 4,096 tokens and enable Q8_0 KV Cache—this immediately cuts ~0.5–1.5 GB of memory overhead.`
+          : model.encoderGB
+          ? `Enable --lowvram and offload the ~${model.encoderGB} GB text encoder to system RAM so only the diffusion transformer stays in VRAM.`
           : `Enable --lowvram and offload the T5 text encoder to system RAM (--t5_cpu) so only the diffusion UNet stays in VRAM.`,
         hw.os === "mac"
           ? `Close all Chromium/Electron apps on macOS and test Apple MLX (mlx-lm) so unified memory stays out of SSD swap.`

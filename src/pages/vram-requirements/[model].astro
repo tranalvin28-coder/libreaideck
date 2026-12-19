@@ -5,6 +5,7 @@ import {
   MODEL_LIST,
   QUANT_OPTIONS,
   calcFootprint,
+  DEFAULT_ENCODER_GB,
   evaluatePair,
   isGoldenPair,
   type ModelSpec,
@@ -107,7 +108,7 @@ const related = MODEL_LIST.filter((m) => m.slug !== model.slug && m.type === mod
 
     <section class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 mb-8">
       <h2 class="text-xl font-bold text-white mb-1">VRAM by quantization</h2>
-      <p class="text-xs text-slate-400 mb-4">{isLLM ? "8K context, " : ""}including {q4.overheadGB} GB runtime overhead{model.type === "img" ? " and ~2.8 GB of text encoders" : ""}.</p>
+      <p class="text-xs text-slate-400 mb-4">{isLLM ? "8K context, " : ""}including {q4.overheadGB} GB runtime overhead{model.type === "img" ? ` and ~${model.encoderGB ?? DEFAULT_ENCODER_GB} GB of text encoders` : ""}.</p>
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
           <thead class="text-left text-slate-400 text-xs uppercase">
