@@ -125,6 +125,10 @@ def existing_slugs() -> set[str]:
 
 
 def golden_for(total_q4: float) -> list[str]:
+    if total_q4 > 120:
+        return ["mac-studio-512gb", "mac-studio-128gb", "rtx-4090-24gb"]
+    if total_q4 > 40:
+        return ["dual-rtx-3090-48gb", "mac-studio-64gb", "mac-studio-128gb", "dgx-spark-128gb", "rtx-3090-24gb"]
     hw = ["rtx-3060-12gb", "rtx-4060-ti-16gb", "rtx-3090-24gb", "macbook-pro-24gb"]
     if total_q4 <= 9:
         hw.insert(0, "rtx-4060-8gb")
@@ -189,6 +193,93 @@ def build_entry(info: dict) -> dict | None:
     return e
 
 
+# --- Source 2: the GGUFs people actually download (demand-ranked, any lab) ---
+GGUF_TRUSTED = {"unsloth", "ggml-org", "bartowski", "lmstudio-community", "qwen", "google", "openbmb", "liquidai",
+                "nvidia", "mistralai", "ibm-granite", "tencent", "zai-org", "deepseek-ai", "moonshotai", "allenai",
+                "microsoft", "openai", "meta-models", "minimaxai", "inclusionai", "aleph-alpha"}
+GGUF_NOISE = re.compile(r"(uncensored|abliterat|heretic|steering|merge|distill|lora|test|tiny-random|mtp|"
+                        r"gsq|rco|strata|nvfp4|imatrix|qat-mobile)", re.I)
+NON_LLM_ARCH = re.compile(r"(wan|flux|image|lumina|ltxv|audio|parakeet|whisper|t5|bert|clip|tts|asr|vad|encoder|"
+                          r"controlvector|hyvid|pig|krea|seedvr|sortformer|voxtral|canary|deberta|dflash|eagle|"
+                          r"omnivoice|acestep|mert|yue|sanotts|birefnet|xtts|voxcpm|moss)", re.I)
+GGUF_MIN_DOWNLOADS = 300_000
+GGUF_MAX_NEW = 2
+
+
+def clean_gguf_name(repo_id: str) -> str:
+    n = repo_id.split("/", 1)[1]
+    n = re.sub(r"^(LiquidAI|Qwen|google|nvidia|mistralai|ibm-granite|allenai)_", "", n)
+    n = re.sub(r"[-_.]?(i1-)?gguf$", "", n, flags=re.I)
+    n = re.sub(r"[-_](UD-)?(I?Q\d\w*|F16|BF16|MXFP4\w*|qat(-q4_0)?(-unquantized)?)$", "", n, flags=re.I)
+    return n
+
+
+def gguf_candidates(have: set[str]) -> list[dict]:
+    seen: dict[str, dict] = {}
+    for sort in ("trendingScore", "downloads"):
+        try:
+            items = get_json(f"https://huggingface.co/api/models?filter=gguf&sort={sort}&direction=-1&limit=400"
+                             "&expand[]=gguf&expand[]=downloads&expand[]=createdAt")
+        except Exception as ex:
+            print(f"[gguf skip] {sort}: {ex}")
+            continue
+        for it in items:
+            g = it.get("gguf") or {}
+            org = it["id"].split("/")[0].lower()
+            arch = g.get("architecture") or ""
+            total = g.get("total") or 0
+            if org not in GGUF_TRUSTED or GGUF_NOISE.search(it["id"]) or not arch or NON_LLM_ARCH.search(arch):
+                continue
+            if (it.get("downloads") or 0) < GGUF_MIN_DOWNLOADS or not (0.5e9 <= total <= 1.2e12):
+                continue
+            name = clean_gguf_name(it["id"])
+            slug = re.sub(r"(^|-)v-(\d)", r"\1v\2", slugify(name))  # "deepseek-v4-1-flash", not "deepseek-v-4-1"
+            if slug in have or any(slug.startswith(h) and len(h) > 8 for h in have):
+                continue
+            prev = seen.get(slug)
+            if not prev or it["downloads"] > prev["downloads"]:
+                seen[slug] = {"repo": it["id"], "name": name, "slug": slug, "arch": arch, "total": total,
+                              "ctx": g.get("context_length"), "downloads": it["downloads"],
+                              "createdAt": (it.get("createdAt") or "")[:10]}
+    return sorted(seen.values(), key=lambda c: -c["downloads"])
+
+
+def gguf_entry(c: dict) -> dict:
+    params_b = round(c["total"] / 1e9, 1)
+    m = re.search(r"[-_]A(\d+(?:\.\d+)?)B", c["name"], re.I)
+    active = float(m.group(1)) if m else None
+    # GGUF metadata has no attention layout in the API: rough KV estimate, labelled as an estimate on the page.
+    kv = 0.05 if active else (0.07 if params_b > 100 else round(min(0.3, max(0.04, params_b * 0.009)), 3))
+    q4 = round(params_b * 0.59 + kv * 8.192 + 0.8, 1)
+    org = c["repo"].split("/")[0]
+    moe = f", Mixture-of-Experts with about {active:g}B active per token" if active else ""
+    e = {
+        "slug": c["slug"],
+        "name": f"{short_name(c['name'])} ({params_b:g}B{' MoE' if active else ''})",
+        "shortName": short_name(c["name"]),
+        "paramsB": params_b,
+        "kvPer1kGB": kv,
+        "type": "llm",
+        "cudaOnly": False,
+        "ollamaCmd": f"ollama run hf.co/{c['repo']}:Q4_K_M",
+        "family": org,
+        "useCase": describe(org, params_b, moe, c["createdAt"], card_summary(c["repo"])),
+        "quantNote": (f"Estimated at about {q4} GB at Q4_K_M with an 8K context (weights + KV cache + runtime overhead). "
+                      f"{'All weights must fit in memory even though only part is active per token. ' if active else ''}"
+                      f"One of the most-downloaded GGUFs on Hugging Face ({c['downloads']:,} downloads in 30 days); "
+                      f"KV cache is estimated from model size."),
+        "source": {"repo": f"https://huggingface.co/{c['repo']}", "createdAt": c["createdAt"], "gguf": c["repo"],
+                   "architecture": c["arch"], "contextLength": c["ctx"]},
+        "golden": golden_for(q4),
+        "addedAt": dt.date.today().isoformat(),
+        "cardChecked": True,
+        "sourceType": "gguf-demand",
+    }
+    if active:
+        e["activeParamsB"] = active
+    return e
+
+
 def main() -> int:
     now = dt.datetime.now(dt.timezone.utc)
     have = existing_slugs()
@@ -229,6 +320,18 @@ def main() -> int:
             have.add(e["slug"])
             added.append(e)
             print(f"[add] {e['slug']} ({e['paramsB']}B, kv {e['kvPer1kGB']} GB/1k) from {it['id']}")
+    # Source 2: popular GGUFs that still have no page
+    n_gguf = 0
+    for c in gguf_candidates(have):
+        if n_gguf >= GGUF_MAX_NEW:
+            break
+        e = gguf_entry(c)
+        data["models"].append(e)
+        have.add(e["slug"])
+        added.append(e)
+        n_gguf += 1
+        print(f"[add gguf] {e['slug']} ({e['paramsB']}B, {c['downloads']:,} downloads) from {c['repo']}")
+
     # Backfill model-card summaries for earlier entries that only have the generic line
     backfilled = 0
     for e in data["models"]:

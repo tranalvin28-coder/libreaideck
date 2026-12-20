@@ -9,6 +9,7 @@ type Arch = {
   commitTitle?: string | null; prNumber?: number | null;
   firstBuild: string | null; hfDownloads30d: number; hfRepoCount: number; models: ArchModel[];
   manualGuide: string | null; createdAt: string; refreshedAt?: string;
+  preTokenizer?: { name: string; date: string; sha: string; build: string | null } | null;
 };
 
 const ALL = ((archData as any).archs ?? []) as Arch[];
@@ -30,6 +31,11 @@ const family = a.family.replace(/-/g, " ");
 const commitUrl = `https://github.com/ggml-org/llama.cpp/commit/${a.addedCommit}`;
 const prUrl = a.prNumber ? `https://github.com/ggml-org/llama.cpp/pull/${a.prNumber}` : commitUrl;
 const releaseUrl = a.firstBuild ? `https://github.com/ggml-org/llama.cpp/releases/tag/${a.firstBuild}` : "https://github.com/ggml-org/llama.cpp/releases";
+const pre = a.preTokenizer ?? null;
+// If the tokenizer landed after the architecture, the real minimum is the later build.
+const preLater = !!(pre && pre.date > a.addedDate);
+const minBuild = preLater ? (pre!.build ?? `the first build after ${fmtDate(pre!.date)}`) : build;
+const minDate = preLater ? fmtDate(pre!.date) : added;
 const daysAgo = Math.max(0, Math.round((Date.parse(a.createdAt) - Date.parse(a.addedDate)) / 86400000));
 
 // Smallest machine in our hardware list that holds each model at 4-bit (weights + ~1 GB context + overhead).
@@ -53,14 +59,16 @@ const siblings = ALL.filter((x) => x.arch !== a.arch && x.arch.replace(/[^a-z]/g
 
 const errKey = `error loading model hyperparameters: key not found in model: ${a.arch}.context_length`;
 const title = `Fix "key not found in model: ${a.arch}.context_length"`;
-const description = `${family} GGUF won't load? The "${a.arch}" architecture needs llama.cpp ${a.firstBuild ?? "from " + added} or newer. Fix it in LM Studio, Ollama and llama.cpp in a few minutes.`;
+const description = `${family} GGUF won't load? The "${a.arch}" architecture needs llama.cpp ${preLater ? (pre!.build ?? "from " + minDate) : (a.firstBuild ?? "from " + added)} or newer. Fix it in LM Studio, Ollama and llama.cpp in a few minutes.`;
 const canonical = `${site}/errors/${a.slug}/`;
 const modelNames = a.models.slice(0, 4).map((m) => m.name.replace(/-/g, " "));
 
 const faq = [
   {
     q: `Which llama.cpp version supports ${a.arch}?`,
-    a: `${a.firstBuild ? `Release ${a.firstBuild}` : "The first release"} from ${added}${a.prNumber ? ` (pull request #${a.prNumber})` : ""}. LM Studio and Ollama need an engine based on that build or newer.`,
+    a: preLater
+      ? `The architecture arrived in ${build} (${added}), but its "${pre!.name}" tokenizer only in ${minBuild} (${minDate}). You need ${minBuild} or newer; LM Studio and Ollama need an engine based on it.`
+      : `${a.firstBuild ? `Release ${a.firstBuild}` : "The first release"} from ${added}${a.prNumber ? ` (pull request #${a.prNumber})` : ""}. LM Studio and Ollama need an engine based on that build or newer.`,
   },
   {
     q: `Which models use the ${a.arch} architecture?`,
@@ -101,7 +109,8 @@ const jsonLd = {
         llama.cpp learned to read it in <a href={releaseUrl} class="text-indigo-400 hover:underline" rel="nofollow noopener" target="_blank">{build}</a> on {added}, so any LM Studio, Ollama or llama.cpp engine older than that stops with this error. Your file is fine: update the engine.
       </p>
       <pre class="rounded-xl border border-slate-800 bg-slate-950 p-4 text-xs sm:text-sm overflow-x-auto text-rose-300 whitespace-pre-wrap break-words"><code>Failed to load model. error loading model: {errKey}
-unknown model architecture: '{a.arch}'</code></pre>
+unknown model architecture: '{a.arch}'{pre && <>{"\n"}error loading model vocabulary: unknown pre-tokenizer type: '{pre.name}'</>}
+Error: llama runner process has terminated: error loading model: ...   (Ollama)</code></pre>
     </header>
 
     <section class="space-y-3">
@@ -109,12 +118,15 @@ unknown model architecture: '{a.arch}'</code></pre>
       <div class="overflow-x-auto rounded-xl border border-slate-800">
         <table class="w-full text-sm text-left">
           <tbody class="divide-y divide-slate-800 bg-slate-950/60">
-            <tr><td class="px-4 py-3 font-semibold text-white">llama.cpp</td><td class="px-4 py-3">{build} or newer</td></tr>
-            <tr><td class="px-4 py-3 font-semibold text-white">LM Studio</td><td class="px-4 py-3">llama.cpp runtime released after {added} (Runtime page; try the Beta channel if stable lags)</td></tr>
-            <tr><td class="px-4 py-3 font-semibold text-white">Ollama</td><td class="px-4 py-3">a release from after {added}; fully quit the old server before testing</td></tr>
+            <tr><td class="px-4 py-3 font-semibold text-white">llama.cpp</td><td class="px-4 py-3">{minBuild} or newer</td></tr>
+            <tr><td class="px-4 py-3 font-semibold text-white">LM Studio</td><td class="px-4 py-3">llama.cpp runtime released after {minDate} (Runtime page; try the Beta channel if stable lags)</td></tr>
+            <tr><td class="px-4 py-3 font-semibold text-white">Ollama</td><td class="px-4 py-3">a release from after {minDate}; fully quit the old server before testing</td></tr>
           </tbody>
         </table>
       </div>
+      {preLater && (
+        <p class="text-sm text-amber-300">Watch out: the architecture was supported from {build} ({added}), but the <code>{pre!.name}</code> tokenizer only from {minBuild} ({minDate}). A runtime between those two loads past this error and then fails with <code>unknown pre-tokenizer type: '{pre!.name}'</code>.</p>
+      )}
       <p class="text-sm text-slate-400">Click-by-click steps for each app: <a href="/guides/fix-ollama-key-not-found-in-model/" class="text-indigo-400 hover:underline">how to update the engine</a>.</p>
     </section>
 

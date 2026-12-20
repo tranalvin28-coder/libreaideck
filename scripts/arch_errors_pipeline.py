@@ -78,6 +78,29 @@ def commit_meta(subject: str) -> dict:
     return {"commitTitle": title or None, "prNumber": int(pr.group(1)) if pr else None}
 
 
+def pre_history() -> dict[str, dict]:
+    """Pre-tokenizer names ('tokenizer_pre == "qwen4"') added inside the history window."""
+    log = git("log", "--reverse", "--format=@@C %H %cs", "-p", "-U0", "--", "src/llama-vocab.cpp")
+    seen: dict[str, dict] = {}
+    first_sha = sha = date = None
+    for line in log.splitlines():
+        if line.startswith("@@C "):
+            _, sha, date = line.split()[:3]
+            first_sha = first_sha or sha
+            continue
+        if line.startswith("+"):
+            for m in re.finditer(r'tokenizer_pre == "([^"]+)"', line):
+                seen.setdefault(m.group(1), {"sha": sha, "date": date, "preWindow": sha == first_sha})
+    return {k: v for k, v in seen.items() if not v["preWindow"]}
+
+
+def match_pre(arch: str, pres: dict[str, dict]) -> str | None:
+    norm = lambda x: re.sub(r"[^a-z0-9]", "", x.lower())
+    a = norm(arch)
+    hits = [p for p in pres if norm(p) == a or (len(norm(p)) >= 4 and a.startswith(norm(p)))]
+    return max(hits, key=len) if hits else None
+
+
 def build_tags() -> dict[str, str]:
     out = subprocess.run(["git", "-C", str(LLAMA), "ls-remote", "--tags", "origin", "refs/tags/b*"],
                          capture_output=True, text=True, check=True).stdout
@@ -170,6 +193,8 @@ def main() -> int:
     today = dt.date.today()
 
     hist = arch_history()
+    pres = pre_history()
+    tags_cache: dict[str, str] | None = None
     print(f"[llama.cpp] {len(hist)} architectures added in the history window")
     repos = hf_gguf_repos()
     print(f"[hf] {len(repos)} GGUF repos with an architecture")
@@ -195,6 +220,24 @@ def main() -> int:
                     subj = ""
             e.update(commit_meta(subj))
             print(f"[backfill] {e['arch']}: {e['commitTitle']}")
+
+    def attach_pre(e: dict) -> None:
+        nonlocal tags_cache
+        if "preTokenizer" in e:
+            return
+        name = match_pre(e["arch"], pres)
+        if not name:
+            e["preTokenizer"] = None
+            return
+        if tags_cache is None:
+            tags_cache = build_tags()
+        info = pres[name]
+        e["preTokenizer"] = {"name": name, "date": info["date"], "sha": info["sha"],
+                             "build": first_build(info["sha"], tags_cache)}
+        print(f"[pre] {e['arch']}: pre-tokenizer '{name}' added {info['date']} ({e['preTokenizer']['build']})")
+
+    for e in data["archs"]:
+        attach_pre(e)
 
     cands = []
     for arch, info in hist.items():
@@ -232,6 +275,7 @@ def main() -> int:
             "manualGuide": MANUAL.get(arch),
             "createdAt": today.isoformat(),
         }
+        attach_pre(e)
         data["archs"].append(e)
         added.append(e)
         print(f"[add] {arch} -> /errors/{e['slug']}/ ({total:,} downloads, build {e['firstBuild']}, {e['family']})")

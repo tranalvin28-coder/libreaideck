@@ -1,6 +1,8 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import autoModels from "../data/autoModels.json";
+import archErrors from "../data/archErrors.json";
 
 const tools = await getCollection("tools");
 const categories = [...new Set(tools.map((t) => t.data.category))].sort();
@@ -11,6 +13,9 @@ const paidTools = [...paidCount.entries()].sort((a, b) => b[1] - a[1] || a[0].lo
 const lastVerified = tools.map((t) => t.data.last_verified).sort().at(-1);
 const lastVerifiedLabel = new Date(lastVerified + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 const toSlug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+// "Updated daily" block: newest model pages and newest load-error pages (fresh links help crawling)
+const newModels = (((autoModels as any).models ?? []) as any[]).slice().sort((x, y) => (x.addedAt < y.addedAt ? 1 : -1)).slice(0, 6);
+const newErrors = (((archErrors as any).archs ?? []) as any[]).slice().sort((x, y) => (x.addedDate < y.addedDate ? 1 : -1)).slice(0, 6);
 const siteUrl = (Astro.site ?? new URL("https://libreaideck.com")).toString().replace(/\/$/, "");
 
 const checkerTools = tools.map((t) => {
@@ -221,6 +226,33 @@ const schemaData = {
       <a href="/gpu-vs-runpod-calculator/" class="px-2.5 py-1 rounded-md bg-indigo-950/60 border border-indigo-500/40 hover:border-indigo-400 text-indigo-200 transition font-semibold">
         GPU vs RunPod Break-Even
       </a>
+    </div>
+  </section>
+
+  <section class="w-full max-w-6xl mx-auto px-4 pb-10">
+    <div class="grid gap-4 md:grid-cols-2">
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
+        <div class="flex items-baseline justify-between mb-3">
+          <h2 class="text-lg font-bold text-white">New models: how much VRAM?</h2>
+          <a href="/vram-requirements/" class="text-xs text-indigo-400 hover:underline">All models</a>
+        </div>
+        <ul class="space-y-2 text-sm">
+          {newModels.map((m) => (
+            <li><a href={`/vram-requirements/${m.slug}/`} class="text-slate-200 hover:text-white hover:underline">{m.shortName}</a> <span class="text-slate-500">· {m.paramsB}B</span></li>
+          ))}
+        </ul>
+      </div>
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
+        <div class="flex items-baseline justify-between mb-3">
+          <h2 class="text-lg font-bold text-white">Model won't load? Latest fixes</h2>
+          <a href="/errors/" class="text-xs text-indigo-400 hover:underline">All errors</a>
+        </div>
+        <ul class="space-y-2 text-sm">
+          {newErrors.map((e) => (
+            <li><a href={e.manualGuide ?? `/errors/${e.slug}/`} class="text-slate-200 hover:text-white hover:underline"><code>key not found: {e.arch}</code></a> <span class="text-slate-500">· {String(e.family).replace(/-/g, " ")}</span></li>
+          ))}
+        </ul>
+      </div>
     </div>
   </section>
 

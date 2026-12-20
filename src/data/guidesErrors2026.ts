@@ -774,7 +774,7 @@ export const ERROR_GUIDES_2026: GuideEntry[] = [
     slug: "fix-key-not-found-qwen4exp-context-length",
     title: "Fix \"key not found in model: qwen4exp.context_length\"",
     metaTitle: "Fix key not found in model: qwen4exp.context_length",
-    metaDesc: "LM Studio or llama.cpp says \"error loading model hyperparameters: key not found in model: qwen4exp.context_length\"? Your runtime is too old for Qwen4. Update the engine, then reload the GGUF.",
+    metaDesc: "LM Studio or llama.cpp says \"key not found in model: qwen4exp.context_length\" or \"unknown pre-tokenizer type: 'qwen4'\"? You need llama.cpp b12969 (Dec 3, 2026) or newer. Steps inside.",
     badge: "Troubleshooting · Qwen4 · LM Studio & llama.cpp",
     readTime: "3 min read",
     summary: "This error means the GGUF file uses the `qwen4exp` architecture, shared by Qwen4 (e.g. Qwen4-35B-A3B) and Qwen3.8 Flash Next, but your LM Studio runtime, Ollama or llama.cpp build does not know that architecture yet, so it cannot find the keys it expects. The file is usually fine: update the runtime and load it again.",
@@ -787,6 +787,11 @@ export const ERROR_GUIDES_2026: GuideEntry[] = [
           "Full LM Studio message: `Failed to load model. error loading model: error loading model hyperparameters: key not found in model: qwen4exp.context_length`.",
           "The same pattern appears with any brand-new architecture: only the name before `.context_length` changes."
         ]
+      },
+      {
+        heading: "Which version you actually need: b12969 or newer",
+        body: "llama.cpp added the `qwen4exp` architecture in build b10660 (Aug 27, 2026), but the matching `qwen4` tokenizer only in build b12969 (Dec 3, 2026). A runtime between those two gets past this error and then stops with `error loading model vocabulary: unknown pre-tokenizer type: 'qwen4'`. So the real minimum for Qwen4 and Qwen3.8 Flash Next GGUFs is b12969, or an LM Studio / Ollama release from after Dec 3, 2026.",
+        code: "llama-cli --version\n# needs: version b12969 or higher"
       },
       {
         heading: "2. LM Studio: update the llama.cpp runtime",
