@@ -107,7 +107,66 @@
       ],
       "addedAt": "2026-12-19",
       "cardChecked": true
+    },
+    {
+      "slug": "thedrummer-artemis-31b-v1-2",
+      "name": "TheDrummer Artemis 31B v1.2 (30.7B)",
+      "shortName": "TheDrummer Artemis 31B v1.2",
+      "paramsB": 30.7,
+      "kvPer1kGB": 0.276,
+      "type": "llm",
+      "cudaOnly": false,
+      "ollamaCmd": "ollama run hf.co/bartowski/TheDrummer_Artemis-31B-v1.2-GGUF:Q4_K_M",
+      "family": "bartowski",
+      "useCase": "The files marked true in the Split column above are stored as multiple parts in a folder. To download all the parts to a local folder, run: Open-weight model from bartowski (30.7B parameters), published 2026-09-25.",
+      "quantNote": "Estimated at about 21.2 GB at Q4_K_M with an 8K context (weights + KV cache + runtime overhead). One of the most-downloaded GGUFs on Hugging Face (3,789,910 downloads in 30 days); KV cache is estimated from model size.",
+      "source": {
+        "repo": "https://huggingface.co/bartowski/TheDrummer_Artemis-31B-v1.2-GGUF",
+        "createdAt": "2026-09-25",
+        "gguf": "bartowski/TheDrummer_Artemis-31B-v1.2-GGUF",
+        "architecture": "gemma4",
+        "contextLength": 262144
+      },
+      "golden": [
+        "rtx-3060-12gb",
+        "rtx-4060-ti-16gb",
+        "rtx-3090-24gb",
+        "macbook-pro-24gb"
+      ],
+      "addedAt": "2026-12-20",
+      "cardChecked": true,
+      "sourceType": "gguf-demand"
+    },
+    {
+      "slug": "qwen-3-4b-instruct-2507",
+      "name": "Qwen3 4B Instruct 2507 (4B)",
+      "shortName": "Qwen3 4B Instruct 2507",
+      "paramsB": 4.0,
+      "kvPer1kGB": 0.04,
+      "type": "llm",
+      "cudaOnly": false,
+      "ollamaCmd": "ollama run hf.co/unsloth/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M",
+      "family": "unsloth",
+      "useCase": "We introduce the updated version of the Qwen3-4B non-thinking mode, named Qwen3-4B-Instruct-2507, featuring the following key enhancements: Open-weight model from unsloth (4B parameters), published 2025-08-06.",
+      "quantNote": "Estimated at about 3.5 GB at Q4_K_M with an 8K context (weights + KV cache + runtime overhead). One of the most-downloaded GGUFs on Hugging Face (1,936,227 downloads in 30 days); KV cache is estimated from model size.",
+      "source": {
+        "repo": "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF",
+        "createdAt": "2025-08-06",
+        "gguf": "unsloth/Qwen3-4B-Instruct-2507-GGUF",
+        "architecture": "qwen3",
+        "contextLength": 262144
+      },
+      "golden": [
+        "rtx-4060-8gb",
+        "rtx-3060-12gb",
+        "rtx-4060-ti-16gb",
+        "rtx-3090-24gb",
+        "macbook-pro-24gb"
+      ],
+      "addedAt": "2026-12-20",
+      "cardChecked": true,
+      "sourceType": "gguf-demand"
     }
   ],
-  "updatedAt": "2026-12-20T10:20:03Z"
+  "updatedAt": "2026-12-20T11:06:46Z"
 }

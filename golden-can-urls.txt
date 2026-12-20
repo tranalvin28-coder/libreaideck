@@ -288,3 +288,14 @@ https://libreaideck.com/can/rtx-4060-ti-16gb-run-sico-gui-4b/
 https://libreaideck.com/can/rtx-3090-24gb-run-sico-gui-4b/
 https://libreaideck.com/can/macbook-pro-24gb-run-sico-gui-4b/
 https://libreaideck.com/vram-requirements/sico-gui-4b/
+https://libreaideck.com/can/rtx-3060-12gb-run-thedrummer-artemis-31b-v1-2/
+https://libreaideck.com/can/rtx-4060-ti-16gb-run-thedrummer-artemis-31b-v1-2/
+https://libreaideck.com/can/rtx-3090-24gb-run-thedrummer-artemis-31b-v1-2/
+https://libreaideck.com/can/macbook-pro-24gb-run-thedrummer-artemis-31b-v1-2/
+https://libreaideck.com/can/rtx-4060-8gb-run-qwen-3-4b-instruct-2507/
+https://libreaideck.com/can/rtx-3060-12gb-run-qwen-3-4b-instruct-2507/
+https://libreaideck.com/can/rtx-4060-ti-16gb-run-qwen-3-4b-instruct-2507/
+https://libreaideck.com/can/rtx-3090-24gb-run-qwen-3-4b-instruct-2507/
+https://libreaideck.com/can/macbook-pro-24gb-run-qwen-3-4b-instruct-2507/
+https://libreaideck.com/vram-requirements/thedrummer-artemis-31b-v1-2/
+https://libreaideck.com/vram-requirements/qwen-3-4b-instruct-2507/
