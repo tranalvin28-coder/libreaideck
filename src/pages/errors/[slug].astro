@@ -1,14 +1,17 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import archData from "../../data/archErrors.json";
-import { MODEL_LIST } from "../../data/canMatrix";
+import { MODEL_LIST, HARDWARE_LIST } from "../../data/canMatrix";
 
 type ArchModel = { name: string; repo: string; downloads: number; paramsB: number | null; contextLength: number | null; slugGuess: string };
 type Arch = {
   arch: string; slug: string; family: string; llamaEnum: string; addedDate: string; addedCommit: string;
+  commitTitle?: string | null; prNumber?: number | null;
   firstBuild: string | null; hfDownloads30d: number; hfRepoCount: number; models: ArchModel[];
-  manualGuide: string | null; createdAt: string;
+  manualGuide: string | null; createdAt: string; refreshedAt?: string;
 };
+
+const ALL = ((archData as any).archs ?? []) as Arch[];
 
 export async function getStaticPaths() {
   const archs = ((archData as any).archs ?? []) as Arch[];
@@ -19,70 +22,63 @@ export async function getStaticPaths() {
 const { a } = Astro.props as { a: Arch };
 const site = "https://libreaideck.com";
 const fmtDate = (d: string) =>
-  new Date(d + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+  new Date(d + "T00:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 const fmtNum = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}K` : String(n));
 const added = fmtDate(a.addedDate);
-const build = a.firstBuild ?? "a build released after " + added;
-const buildNum = a.firstBuild ? Number(a.firstBuild.slice(1)) : null;
+const build = a.firstBuild ?? `the first build after ${added}`;
 const family = a.family.replace(/-/g, " ");
 const commitUrl = `https://github.com/ggml-org/llama.cpp/commit/${a.addedCommit}`;
+const prUrl = a.prNumber ? `https://github.com/ggml-org/llama.cpp/pull/${a.prNumber}` : commitUrl;
 const releaseUrl = a.firstBuild ? `https://github.com/ggml-org/llama.cpp/releases/tag/${a.firstBuild}` : "https://github.com/ggml-org/llama.cpp/releases";
+const daysAgo = Math.max(0, Math.round((Date.parse(a.createdAt) - Date.parse(a.addedDate)) / 86400000));
+
+// Smallest machine in our hardware list that holds each model at 4-bit (weights + ~1 GB context + overhead).
+const hwSorted = [...HARDWARE_LIST].sort((x, y) => x.usableGB - y.usableGB);
+const fitFor = (p: number | null) => {
+  if (!p) return "–";
+  const need = p * 0.59 + 1.8;
+  const hw = hwSorted.find((h) => h.usableGB >= need);
+  return hw ? hw.shortName : "multi-GPU server";
+};
 
 const slugs = new Set(MODEL_LIST.map((m) => m.slug));
-const vramLinks = a.models
-  .map((m) => {
-    const hit = slugs.has(m.slugGuess) ? m.slugGuess : [...slugs].find((s) => s.length > 6 && (m.slugGuess.startsWith(s) || s.startsWith(m.slugGuess)));
-    return hit ? { name: m.name, href: `/vram-requirements/${hit}/` } : null;
-  })
-  .filter(Boolean) as { name: string; href: string }[];
+const vramFor = (g: string) => (slugs.has(g) ? g : [...slugs].find((s) => s.length > 6 && (g.startsWith(s) || s.startsWith(g))));
+
+const sized = a.models.filter((m) => m.paramsB);
+const largest = sized.reduce<ArchModel | null>((b, m) => (!b || (m.paramsB ?? 0) > (b.paramsB ?? 0) ? m : b), null);
+const smallest = sized.reduce<ArchModel | null>((b, m) => (!b || (m.paramsB ?? 0) < (b.paramsB ?? 0) ? m : b), null);
+const maxCtx = Math.max(0, ...a.models.map((m) => m.contextLength ?? 0));
+const prefix = a.arch.replace(/[^a-z]/gi, "").slice(0, 4).toLowerCase();
+const siblings = ALL.filter((x) => x.arch !== a.arch && x.arch.replace(/[^a-z]/gi, "").slice(0, 4).toLowerCase() === prefix);
 
 const errKey = `error loading model hyperparameters: key not found in model: ${a.arch}.context_length`;
 const title = `Fix "key not found in model: ${a.arch}.context_length"`;
 const description = `${family} GGUF won't load? The "${a.arch}" architecture needs llama.cpp ${a.firstBuild ?? "from " + added} or newer. Fix it in LM Studio, Ollama and llama.cpp in a few minutes.`;
 const canonical = `${site}/errors/${a.slug}/`;
+const modelNames = a.models.slice(0, 4).map((m) => m.name.replace(/-/g, " "));
 
 const faq = [
   {
-    q: `Why does ${family} fail with "key not found in model: ${a.arch}.context_length"?`,
-    a: `${family} uses the "${a.arch}" GGUF architecture, which llama.cpp added on ${added} (${build}). LM Studio, Ollama or llama.cpp builds older than that cannot read its settings, so loading stops at the first key it looks for, ${a.arch}.context_length. The GGUF file itself is usually fine.`,
-  },
-  {
     q: `Which llama.cpp version supports ${a.arch}?`,
-    a: a.firstBuild
-      ? `Support first shipped in llama.cpp release ${a.firstBuild} (${added}). Any later build works; LM Studio and Ollama need a runtime based on that build or newer.`
-      : `Support was merged into llama.cpp on ${added}. Use any release published after that date.`,
+    a: `${a.firstBuild ? `Release ${a.firstBuild}` : "The first release"} from ${added}${a.prNumber ? ` (pull request #${a.prNumber})` : ""}. LM Studio and Ollama need an engine based on that build or newer.`,
   },
   {
-    q: `Will re-downloading the ${family} GGUF fix the error?`,
-    a: `No. The error comes from the runtime, not the file. Update the runtime first; only re-download if the error changes to a tensor or file-size error after updating.`,
+    q: `Which models use the ${a.arch} architecture?`,
+    a: `${modelNames.join(", ")}${a.hfRepoCount > modelNames.length ? `, plus fine-tunes and quantized uploads (${a.hfRepoCount} GGUF repos in our sample)` : ""}.`,
   },
 ];
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
-    {
-      "@type": "TechArticle",
-      headline: title,
-      description,
-      datePublished: a.createdAt,
-      dateModified: a.createdAt,
-      author: { "@type": "Organization", name: "LibreAIDeck" },
-      publisher: { "@type": "Organization", name: "LibreAIDeck", url: site },
-      mainEntityOfPage: canonical,
-    },
-    {
-      "@type": "FAQPage",
-      mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
-    },
-    {
-      "@type": "BreadcrumbList",
-      itemListElement: [
+    { "@type": "TechArticle", headline: title, description, datePublished: a.createdAt, dateModified: a.createdAt,
+      author: { "@type": "Organization", name: "LibreAIDeck" }, publisher: { "@type": "Organization", name: "LibreAIDeck", url: site },
+      mainEntityOfPage: canonical },
+    { "@type": "FAQPage", mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+    { "@type": "BreadcrumbList", itemListElement: [
         { "@type": "ListItem", position: 1, name: "Home", item: `${site}/` },
         { "@type": "ListItem", position: 2, name: "Model Load Errors", item: `${site}/errors/` },
-        { "@type": "ListItem", position: 3, name: a.arch, item: canonical },
-      ],
-    },
+        { "@type": "ListItem", position: 3, name: a.arch, item: canonical } ] },
   ],
 };
 ---
@@ -97,103 +93,86 @@ const jsonLd = {
     </nav>
 
     <header class="space-y-4 border-b border-slate-800 pb-6">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-950/60 border border-rose-500/30 text-xs font-medium text-rose-300">
-        GGUF load error · {family}
-      </div>
       <h1 class="text-3xl sm:text-4xl font-bold text-white tracking-tight break-words">
         Fix <code>key not found in model: {a.arch}.context_length</code>
       </h1>
       <p class="text-slate-300 text-base sm:text-lg">
-        <strong>Short answer:</strong> your LM Studio, Ollama or llama.cpp is older than the <code>{a.arch}</code> architecture used by {family}.
-        Support landed in llama.cpp <a href={releaseUrl} class="text-indigo-400 hover:underline" rel="nofollow noopener" target="_blank">{build}</a> on {added}.
-        Update the runtime to that build or newer and load the same file again.
+        <code>{a.arch}</code> is the GGUF architecture of {family}{modelNames.length > 1 && <> and {modelNames.length - 1} other model{modelNames.length > 2 ? "s" : ""} below</>}.
+        llama.cpp learned to read it in <a href={releaseUrl} class="text-indigo-400 hover:underline" rel="nofollow noopener" target="_blank">{build}</a> on {added}, so any LM Studio, Ollama or llama.cpp engine older than that stops with this error. Your file is fine: update the engine.
       </p>
-      <div class="rounded-xl border border-slate-800 bg-slate-950 p-4 text-xs sm:text-sm overflow-x-auto">
-        <p class="text-slate-400 mb-2">The error usually looks like one of these:</p>
-        <pre class="text-rose-300 whitespace-pre-wrap break-words"><code>🥲 Failed to load the model
-Failed to load model. error loading model: {errKey}
-
-llama_model_load: error loading model: {errKey}
-
-error loading model architecture: unknown model architecture: '{a.arch}'</code></pre>
-      </div>
+      <pre class="rounded-xl border border-slate-800 bg-slate-950 p-4 text-xs sm:text-sm overflow-x-auto text-rose-300 whitespace-pre-wrap break-words"><code>Failed to load model. error loading model: {errKey}
+unknown model architecture: '{a.arch}'</code></pre>
     </header>
 
-    <section class="space-y-4">
-      <h2 class="text-2xl font-bold text-white">Fix in LM Studio</h2>
-      <ol class="list-decimal pl-5 space-y-2 text-slate-300">
-        <li>Updating the LM Studio app is not always enough: the model loader is a separate <strong>llama.cpp runtime</strong>.</li>
-        <li>Open the <strong>Runtime</strong> page (Mission Control → Runtime, or Settings → Runtime in Developer mode).</li>
-        <li>Update the llama.cpp runtime for your hardware (CUDA, Vulkan, ROCm or Metal){buildNum ? <> to one based on <strong>{a.firstBuild}</strong> or newer</> : null}, then select it.</li>
-        <li>If the stable channel has no new runtime yet, switch the runtime update channel to <strong>Beta</strong>, or wait a few days.</li>
-        <li>Restart LM Studio and load {family} again.</li>
-      </ol>
-    </section>
-
-    <section class="space-y-4">
-      <h2 class="text-2xl font-bold text-white">Fix in Ollama</h2>
-      <p class="text-slate-300">Ollama bundles its own engine. You need an Ollama release published after {added}. Update, quit the tray/menu-bar app fully so the old server stops, then try again.</p>
-      <pre class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs overflow-x-auto text-emerald-300"><code>ollama --version
-
-# Linux
-curl -fsSL https://ollama.com/install.sh | sh
-sudo systemctl restart ollama
-
-# macOS (Homebrew)
-brew upgrade ollama && brew services restart ollama</code></pre>
-      <p class="text-xs text-slate-400">Windows: quit Ollama from the system tray, then install the latest version from ollama.com. If the newest Ollama still fails, it has not adopted this architecture yet: use LM Studio or llama.cpp until it does.</p>
-    </section>
-
-    <section class="space-y-4">
-      <h2 class="text-2xl font-bold text-white">Fix in llama.cpp</h2>
-      <p class="text-slate-300">Download release {build} or newer from GitHub, or rebuild from source:</p>
-      <pre class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs overflow-x-auto text-emerald-300"><code>cd llama.cpp
-git pull
-cmake -B build -DGGML_CUDA=ON    # -DGGML_METAL=ON on Mac, -DGGML_VULKAN=ON for AMD/Intel
-cmake --build build --config Release -j
-./build/bin/llama-cli --version  # should report build {buildNum ?? "newer than " + added} or higher</code></pre>
-      <p class="text-xs text-slate-400">The change that added <code>LLM_ARCH_{a.llamaEnum}</code>: <a href={commitUrl} class="text-indigo-400 hover:underline" rel="nofollow noopener" target="_blank">{a.addedCommit.slice(0, 9)}</a>.</p>
-    </section>
-
-    {a.models.length > 0 && (
-      <section class="space-y-4">
-        <h2 class="text-2xl font-bold text-white">Models that use the {a.arch} architecture</h2>
-        <p class="text-slate-300">These popular GGUF uploads all need the updated runtime. Size at 4-bit is an estimate (about 0.59 bytes per parameter).</p>
-        <div class="overflow-x-auto rounded-xl border border-slate-800">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-slate-900 text-slate-300 border-b border-slate-800">
-              <tr><th class="px-4 py-3">Model</th><th class="px-4 py-3">Parameters</th><th class="px-4 py-3">~4-bit size</th><th class="px-4 py-3">Max context</th><th class="px-4 py-3">Downloads (30d)</th></tr>
-            </thead>
-            <tbody class="divide-y divide-slate-800 bg-slate-950/60">
-              {a.models.map((m) => (
-                <tr>
-                  <td class="px-4 py-3"><span class="font-semibold text-white">{m.name}</span><br /><span class="text-xs text-slate-500">{m.repo}</span></td>
-                  <td class="px-4 py-3">{m.paramsB ? `${m.paramsB}B` : "–"}</td>
-                  <td class="px-4 py-3">{m.paramsB ? `~${(m.paramsB * 0.59).toFixed(1)} GB` : "–"}</td>
-                  <td class="px-4 py-3">{m.contextLength ? `${Math.round(m.contextLength / 1024)}K` : "–"}</td>
-                  <td class="px-4 py-3">{fmtNum(m.downloads)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        {vramLinks.length > 0 && (
-          <p class="text-sm text-slate-300">Check memory before loading: {vramLinks.map((v, i) => (<>{i > 0 && ", "}<a href={v.href} class="text-indigo-400 hover:underline">{v.name} VRAM requirements</a></>))}.</p>
-        )}
-      </section>
-    )}
-
-    <section class="space-y-4">
-      <h2 class="text-2xl font-bold text-white">Still failing after the update?</h2>
-      <ul class="list-disc pl-5 space-y-2 text-slate-300">
-        <li><strong>Same error:</strong> the app is still using the old runtime. Fully quit it (tray / menu bar), confirm the version, and in LM Studio check which runtime is selected.</li>
-        <li><strong><code>check_tensor_dims</code> or "tensor not found":</strong> the GGUF was converted with an older script before support was final. Download a newer upload from the model's official repo, Unsloth, bartowski or ggml-org.</li>
-        <li><strong>Out of memory:</strong> the file loads but does not fit. Lower GPU offload layers or context length, or pick a smaller quant.</li>
-      </ul>
+    <section class="space-y-3">
+      <h2 class="text-2xl font-bold text-white">Minimum version for {a.arch}</h2>
+      <div class="overflow-x-auto rounded-xl border border-slate-800">
+        <table class="w-full text-sm text-left">
+          <tbody class="divide-y divide-slate-800 bg-slate-950/60">
+            <tr><td class="px-4 py-3 font-semibold text-white">llama.cpp</td><td class="px-4 py-3">{build} or newer</td></tr>
+            <tr><td class="px-4 py-3 font-semibold text-white">LM Studio</td><td class="px-4 py-3">llama.cpp runtime released after {added} (Runtime page; try the Beta channel if stable lags)</td></tr>
+            <tr><td class="px-4 py-3 font-semibold text-white">Ollama</td><td class="px-4 py-3">a release from after {added}; fully quit the old server before testing</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-slate-400">Click-by-click steps for each app: <a href="/guides/fix-ollama-key-not-found-in-model/" class="text-indigo-400 hover:underline">how to update the engine</a>.</p>
     </section>
 
     <section class="space-y-3">
-      <h2 class="text-2xl font-bold text-white">FAQ</h2>
+      <h2 class="text-2xl font-bold text-white">Where {a.arch} came from</h2>
+      <p class="text-slate-300">
+        Support was merged {a.prNumber ? <>in <a href={prUrl} class="text-indigo-400 hover:underline" rel="nofollow noopener" target="_blank">pull request #{a.prNumber}</a></> : <>in commit <a href={commitUrl} class="text-indigo-400 hover:underline" rel="nofollow noopener" target="_blank">{a.addedCommit.slice(0, 9)}</a></>}
+        {a.commitTitle && <> (“{a.commitTitle}”)</>}, which registers <code>LLM_ARCH_{a.llamaEnum}</code>.
+        {daysAgo > 0 && <> That was {daysAgo} days before this page was written, so plenty of installed apps still predate it.</>}
+      </p>
+      <p class="text-slate-300">
+        On Hugging Face, the {a.hfRepoCount} GGUF repos we sampled with this architecture were downloaded about <strong class="text-white">{fmtNum(a.hfDownloads30d)}</strong> times in 30 days.
+        {largest && smallest && largest !== smallest && <> Sizes range from {smallest.paramsB}B ({smallest.name}) to {largest.paramsB}B ({largest.name}).</>}
+        {maxCtx > 0 && <> The longest context window among them is {Math.round(maxCtx / 1024)}K tokens.</>}
+      </p>
+    </section>
+
+    {a.models.length > 0 && (
+      <section class="space-y-3">
+        <h2 class="text-2xl font-bold text-white">{a.arch} models and the hardware they need</h2>
+        <div class="overflow-x-auto rounded-xl border border-slate-800">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-900 text-slate-300 border-b border-slate-800">
+              <tr><th class="px-4 py-3">Model</th><th class="px-4 py-3">Params</th><th class="px-4 py-3">~4-bit</th><th class="px-4 py-3">Smallest fit</th><th class="px-4 py-3">30-day downloads</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800 bg-slate-950/60">
+              {a.models.map((m) => {
+                const v = vramFor(m.slugGuess);
+                return (
+                  <tr>
+                    <td class="px-4 py-3"><span class="font-semibold text-white">{v ? <a href={`/vram-requirements/${v}/`} class="hover:underline">{m.name}</a> : m.name}</span><br /><span class="text-xs text-slate-500">{m.repo}</span></td>
+                    <td class="px-4 py-3">{m.paramsB ? `${m.paramsB}B` : "–"}</td>
+                    <td class="px-4 py-3">{m.paramsB ? `${(m.paramsB * 0.59).toFixed(1)} GB` : "–"}</td>
+                    <td class="px-4 py-3">{fitFor(m.paramsB)}</td>
+                    <td class="px-4 py-3">{fmtNum(m.downloads)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p class="text-xs text-slate-500">Official and well-known quantizer uploads first, then community fine-tunes. Sizes estimated at ~0.59 bytes per parameter plus context and runtime overhead.</p>
+      </section>
+    )}
+
+    {siblings.length > 0 && (
+      <section class="space-y-2">
+        <h2 class="text-xl font-bold text-white">Related architectures</h2>
+        <ul class="list-disc pl-5 text-sm text-slate-300 space-y-1">
+          {siblings.map((x) => (
+            <li><a href={x.manualGuide ?? `/errors/${x.slug}/`} class="text-indigo-400 hover:underline"><code>{x.arch}</code></a>: {x.family.replace(/-/g, " ")}, added {fmtDate(x.addedDate)}</li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <section class="space-y-3">
+      <h2 class="text-xl font-bold text-white">FAQ</h2>
       {faq.map((f) => (
         <details class="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
           <summary class="font-semibold text-white cursor-pointer">{f.q}</summary>
@@ -202,15 +181,9 @@ cmake --build build --config Release -j
       ))}
     </section>
 
-    <section class="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 space-y-3">
-      <h2 class="text-xl font-bold text-white">Related</h2>
-      <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-300">
-        <li><a href="/errors/" class="text-indigo-400 hover:underline">All "key not found in model" errors by architecture</a></li>
-        <li><a href="/guides/fix-ollama-key-not-found-in-model/" class="text-indigo-400 hover:underline">How the "key not found in model" error works</a></li>
-        <li><a href="/guides/fix-lm-studio-failed-to-load-model/" class="text-indigo-400 hover:underline">Fix LM Studio "Failed to load model"</a></li>
-        <li><a href="/vram-requirements/" class="text-indigo-400 hover:underline">VRAM requirements by model</a></li>
-      </ul>
-      <p class="text-xs text-slate-500">Architecture and release data from the llama.cpp repository; download counts from Hugging Face (last 30 days, at {fmtDate(a.createdAt)}).</p>
-    </section>
+    <p class="text-xs text-slate-500 border-t border-slate-800 pt-4">
+      Data: llama.cpp repository history and Hugging Face GGUF metadata, updated {fmtDate(a.refreshedAt ?? a.createdAt)}.
+      More: <a href="/errors/" class="hover:underline">all architectures</a> · <a href="/guides/fix-lm-studio-failed-to-load-model/" class="hover:underline">LM Studio "Failed to load model"</a>
+    </p>
   </article>
 </BaseLayout>

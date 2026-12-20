@@ -777,7 +777,7 @@ export const ERROR_GUIDES_2026: GuideEntry[] = [
     metaDesc: "LM Studio or llama.cpp says \"error loading model hyperparameters: key not found in model: qwen4exp.context_length\"? Your runtime is too old for Qwen4. Update the engine, then reload the GGUF.",
     badge: "Troubleshooting · Qwen4 · LM Studio & llama.cpp",
     readTime: "3 min read",
-    summary: "This error means the GGUF file uses the new Qwen4 architecture (written in the file as `qwen4exp`), but your LM Studio runtime, Ollama or llama.cpp build does not know that architecture yet, so it cannot find the keys it expects. The file is usually fine: update the runtime and load it again.",
+    summary: "This error means the GGUF file uses the `qwen4exp` architecture, shared by Qwen4 (e.g. Qwen4-35B-A3B) and Qwen3.8 Flash Next, but your LM Studio runtime, Ollama or llama.cpp build does not know that architecture yet, so it cannot find the keys it expects. The file is usually fine: update the runtime and load it again.",
     quickFixCmd: "llama-cli --version",
     sections: [
       {

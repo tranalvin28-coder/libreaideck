@@ -55,19 +55,27 @@ def git(*args: str) -> str:
 
 def arch_history() -> dict[str, dict]:
     """arch name -> {enum, sha, date} for architectures added inside the clone's history window."""
-    log = git("log", "--reverse", "--format=@@C %H %cs", "-p", "-U0", "--", "src/llama-arch.cpp")
+    log = git("log", "--reverse", "--format=@@C %H %cs %s", "-p", "-U0", "--", "src/llama-arch.cpp")
     seen: dict[str, dict] = {}
     first_sha = None
-    sha = date = None
+    sha = date = subject = None
     for line in log.splitlines():
         if line.startswith("@@C "):
-            _, sha, date = line.split()
+            parts = line.split(" ", 3)
+            sha, date, subject = parts[1], parts[2], (parts[3] if len(parts) > 3 else "")
             first_sha = first_sha or sha
             continue
         m = re.match(r'^\+\s*\{\s*LLM_ARCH_(\w+),\s*"([^"]+)"\s*\}', line)
         if m and m.group(2) not in seen:
-            seen[m.group(2)] = {"enum": m.group(1), "sha": sha, "date": date, "preWindow": sha == first_sha}
+            seen[m.group(2)] = {"enum": m.group(1), "sha": sha, "date": date, "subject": subject,
+                               "preWindow": sha == first_sha}
     return {k: v for k, v in seen.items() if not v["preWindow"]}
+
+
+def commit_meta(subject: str) -> dict:
+    pr = re.search(r"\(#(\d+)\)\s*$", subject or "")
+    title = re.sub(r"\s*\(#\d+\)\s*$", "", subject or "").strip()
+    return {"commitTitle": title or None, "prNumber": int(pr.group(1)) if pr else None}
 
 
 def build_tags() -> dict[str, str]:
@@ -134,6 +142,28 @@ def slugify(name: str) -> str:
     return s
 
 
+def models_for(rs: list[dict], limit: int = 8) -> list[dict]:
+    """Official / well-known quantizer uploads first, then community fine-tunes, deduplicated by name."""
+    rs = sorted(rs, key=lambda r: -r["downloads"])
+    trusted = [r for r in rs if r["id"].split("/")[0].lower() in TRUSTED and not NOISE.search(r["id"])]
+    clean = [r for r in rs if r not in trusted and not NOISE.search(r["id"])]
+    rest = [r for r in rs if r not in trusted and r not in clean]
+    models, names = [], set()
+    for r in trusted + clean + rest:
+        name = clean_name(r["id"])
+        if name.lower() in names:
+            continue
+        names.add(name.lower())
+        tot = (r["gguf"] or {}).get("total")
+        models.append({"name": name, "repo": r["id"], "downloads": r["downloads"],
+                       "paramsB": round(tot / 1e9, 1) if tot and tot > 5e8 else None,
+                       "contextLength": (r["gguf"] or {}).get("context_length") or None,
+                       "slugGuess": slugify(name)})
+        if len(models) >= limit:
+            break
+    return models
+
+
 def main() -> int:
     data = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {"archs": []}
     have = {a["arch"] for a in data["archs"]}
@@ -146,6 +176,25 @@ def main() -> int:
     by_arch: dict[str, list[dict]] = {}
     for r in repos:
         by_arch.setdefault(r["gguf"]["architecture"], []).append(r)
+
+    if len(repos) >= 200:
+        for e in data["archs"]:
+            rs = by_arch.get(e["arch"])
+            if rs:
+                e["models"] = models_for(rs)
+                e["hfDownloads30d"] = sum(r["downloads"] for r in rs)
+                e["hfRepoCount"] = len(rs)
+                e["refreshedAt"] = today.isoformat()
+    for e in data["archs"]:
+        if "commitTitle" not in e:
+            subj = hist.get(e["arch"], {}).get("subject")
+            if subj is None:
+                try:
+                    subj = git("log", "-1", "--format=%s", e["addedCommit"]).strip()
+                except subprocess.CalledProcessError:
+                    subj = ""
+            e.update(commit_meta(subj))
+            print(f"[backfill] {e['arch']}: {e['commitTitle']}")
 
     cands = []
     for arch, info in hist.items():
@@ -160,29 +209,14 @@ def main() -> int:
     cands.sort(reverse=True)
     if not cands:
         print("No new architectures with enough downloads.")
+        if data["archs"]:
+            OUT.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         return 0
 
     tags = build_tags()
     added = []
     for total, arch, info, rs in cands[:MAX_NEW]:
-        rs = sorted(rs, key=lambda r: -r["downloads"])
-        clean = [r for r in rs if not NOISE.search(r["id"])] or rs
-        trusted = [r for r in clean if r["id"].split("/")[0].lower() in TRUSTED]
-        clean = trusted + [r for r in clean if r not in trusted]
-        models, names = [], set()
-        for r in clean:
-            name = clean_name(r["id"])
-            key = name.lower()
-            if key in names:
-                continue
-            names.add(key)
-            tot = (r["gguf"] or {}).get("total")
-            models.append({"name": name, "repo": r["id"], "downloads": r["downloads"],
-                           "paramsB": round(tot / 1e9, 1) if tot else None,
-                           "contextLength": (r["gguf"] or {}).get("context_length"),
-                           "slugGuess": slugify(name)})
-            if len(models) >= 6:
-                break
+        models = models_for(rs)
         e = {
             "arch": arch,
             "slug": "key-not-found-" + re.sub(r"[^a-z0-9]+", "-", arch.lower()).strip("-"),
@@ -190,6 +224,7 @@ def main() -> int:
             "llamaEnum": info["enum"],
             "addedDate": info["date"],
             "addedCommit": info["sha"],
+            **commit_meta(info.get("subject", "")),
             "firstBuild": first_build(info["sha"], tags),
             "hfDownloads30d": total,
             "hfRepoCount": len(rs),
