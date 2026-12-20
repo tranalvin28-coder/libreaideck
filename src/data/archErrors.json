@@ -8,8 +8,8 @@
       "addedDate": "2026-12-17",
       "addedCommit": "80ca635e13fe0baadbb82861e5937b0400ce7ba2",
       "firstBuild": "b13445",
-      "hfDownloads30d": 761500,
-      "hfRepoCount": 2,
+      "hfDownloads30d": 1286701,
+      "hfRepoCount": 15,
       "models": [
         {
           "name": "NemoChonk-Nano-95B-A7B-Preview",
@@ -18,10 +18,69 @@
           "paramsB": 95.2,
           "contextLength": 1048576,
           "slugGuess": "nemochonk-nano-95b-a7b-preview"
+        },
+        {
+          "name": "NemoChonk-Nano-95B-A7B",
+          "repo": "AtomicChat/NemoChonk-Nano-95B-A7B-GGUF",
+          "downloads": 151778,
+          "paramsB": 95.2,
+          "contextLength": 1048576,
+          "slugGuess": "nemochonk-nano-95b-a7b"
+        },
+        {
+          "name": "NemoChonk-Nano-95B-A7B-Preview-Maya",
+          "repo": "peasantsmith/NemoChonk-Nano-95B-A7B-Preview-Maya-GGUF",
+          "downloads": 79422,
+          "paramsB": 98.5,
+          "contextLength": 1048576,
+          "slugGuess": "nemochonk-nano-95b-a7b-preview-maya"
+        },
+        {
+          "name": "NemoChonk-Flash-422B-A24B-Preview",
+          "repo": "Xylolabs/NemoChonk-Flash-422B-A24B-Preview-GGUF",
+          "downloads": 13968,
+          "paramsB": 422.2,
+          "contextLength": 1048576,
+          "slugGuess": "nemochonk-flash-422b-a24b-preview"
+        },
+        {
+          "name": "NemoChonk-Nano-95B-A7B-Preview-APEX",
+          "repo": "mudler/NemoChonk-Nano-95B-A7B-Preview-APEX-GGUF",
+          "downloads": 10111,
+          "paramsB": 95.2,
+          "contextLength": 1048576,
+          "slugGuess": "nemochonk-nano-95b-a7b-preview-apex"
+        },
+        {
+          "name": "NemoChonk-Nano-95B-A7B-Preview-Derisked",
+          "repo": "Zapdev-Labs/NemoChonk-Nano-95B-A7B-Preview-Derisked-GGUF",
+          "downloads": 6367,
+          "paramsB": 95.2,
+          "contextLength": 1048576,
+          "slugGuess": "nemochonk-nano-95b-a7b-preview-derisked"
+        },
+        {
+          "name": "NemoChonk-Nano-95B-A7B-OBLITERATED",
+          "repo": "OBLITERATUS/NemoChonk-Nano-95B-A7B-OBLITERATED-GGUF",
+          "downloads": 5436,
+          "paramsB": 95.2,
+          "contextLength": 1048576,
+          "slugGuess": "nemochonk-nano-95b-a7b-obliterated"
+        },
+        {
+          "name": "NemoChonk-Nano-95B-A7B-Preview-Gyro",
+          "repo": "agentionai/NemoChonk-Nano-95B-A7B-Preview-Gyro-GGUF",
+          "downloads": 0,
+          "paramsB": 95.2,
+          "contextLength": 1048576,
+          "slugGuess": "nemochonk-nano-95b-a7b-preview-gyro"
         }
       ],
       "manualGuide": null,
-      "createdAt": "2026-12-20"
+      "createdAt": "2026-12-20",
+      "refreshedAt": "2026-12-20",
+      "commitTitle": "model : add Mistral NemoChonk Nano and Flash support",
+      "prNumber": 35028
     },
     {
       "arch": "minicpm5_moe",
@@ -31,20 +90,23 @@
       "addedDate": "2026-11-29",
       "addedCommit": "e18d1b21505423004e48b85403e3c699407e97c1",
       "firstBuild": "b12847",
-      "hfDownloads30d": 327679,
-      "hfRepoCount": 1,
+      "hfDownloads30d": 474922,
+      "hfRepoCount": 3,
       "models": [
         {
           "name": "MiniCPM5-15B-A2.5B",
           "repo": "openbmb/MiniCPM5-15B-A2.5B-GGUF",
-          "downloads": 327679,
+          "downloads": 345750,
           "paramsB": 15.0,
           "contextLength": 524288,
           "slugGuess": "minicpm-5-15b-a2-5b"
         }
       ],
       "manualGuide": null,
-      "createdAt": "2026-12-20"
+      "createdAt": "2026-12-20",
+      "refreshedAt": "2026-12-20",
+      "commitTitle": "models : add MiniCPM5 MoE support",
+      "prNumber": 32644
     },
     {
       "arch": "hy_v4_flash",
@@ -54,20 +116,39 @@
       "addedDate": "2026-11-25",
       "addedCommit": "c943331339fb503503b21cc490f08d986bfdb1cf",
       "firstBuild": "b12755",
-      "hfDownloads30d": 543318,
-      "hfRepoCount": 1,
+      "hfDownloads30d": 631223,
+      "hfRepoCount": 3,
       "models": [
+        {
+          "name": "Hy4-flash",
+          "repo": "bartowski/Hy4-flash-GGUF",
+          "downloads": 10345,
+          "paramsB": 218.9,
+          "contextLength": 1048576,
+          "slugGuess": "hy-4-flash"
+        },
         {
           "name": "Hy4-Flash-Maya",
           "repo": "peasantsmith/Hy4-Flash-Maya-GGUF",
-          "downloads": 543318,
+          "downloads": 423305,
           "paramsB": 218.9,
           "contextLength": 1048576,
           "slugGuess": "hy-4-flash-maya"
+        },
+        {
+          "name": "Hy4-flash-Uncensored",
+          "repo": "alesha-pro/Hy4-flash-Uncensored-GGUF",
+          "downloads": 197573,
+          "paramsB": 222.7,
+          "contextLength": 1048576,
+          "slugGuess": "hy-4-flash-uncensored"
         }
       ],
       "manualGuide": null,
-      "createdAt": "2026-12-20"
+      "createdAt": "2026-12-20",
+      "refreshedAt": "2026-12-20",
+      "commitTitle": "model : add hy_v4_flash on the DSA iSWA cache",
+      "prNumber": 32960
     },
     {
       "arch": "inkling2_loop",
@@ -77,8 +158,8 @@
       "addedDate": "2026-11-20",
       "addedCommit": "29b52d398b294509746ec0a3f28948a3107c0213",
       "firstBuild": "b12600",
-      "hfDownloads30d": 18623718,
-      "hfRepoCount": 4,
+      "hfDownloads30d": 22399663,
+      "hfRepoCount": 20,
       "models": [
         {
           "name": "Inkling-2-Mini",
@@ -87,10 +168,69 @@
           "paramsB": 26.1,
           "contextLength": 1048576,
           "slugGuess": "inkling-2-mini"
+        },
+        {
+          "name": "Inkling-2-Mini-Unbound",
+          "repo": "nokeepai/Inkling-2-Mini-Unbound-GGUF",
+          "downloads": 636658,
+          "paramsB": 26.1,
+          "contextLength": 1048576,
+          "slugGuess": "inkling-2-mini-unbound"
+        },
+        {
+          "name": "Inkling-2-Mini-Cyber",
+          "repo": "sergiogmn/Inkling-2-Mini-Cyber-GGUF",
+          "downloads": 557851,
+          "paramsB": 26.1,
+          "contextLength": 1048576,
+          "slugGuess": "inkling-2-mini-cyber"
+        },
+        {
+          "name": "Inkling-2-Mini-GSQ-RCO",
+          "repo": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+          "downloads": 511509,
+          "paramsB": 26.1,
+          "contextLength": 1048576,
+          "slugGuess": "inkling-2-mini-gsq-rco"
+        },
+        {
+          "name": "Inkling-2-Mini-3D-Coder",
+          "repo": "ccore/Inkling-2-Mini-3D-Coder",
+          "downloads": 319024,
+          "paramsB": 26.1,
+          "contextLength": 1048576,
+          "slugGuess": "inkling-2-mini-3d-coder"
+        },
+        {
+          "name": "Inkling-2-Mini-Hermes-Agent-LoRA",
+          "repo": "AtomicChat/Inkling-2-Mini-Hermes-Agent-LoRA",
+          "downloads": 254859,
+          "paramsB": null,
+          "contextLength": null,
+          "slugGuess": "inkling-2-mini-hermes-agent-lora"
+        },
+        {
+          "name": "caveling-2-mini",
+          "repo": "caveman-so/caveling-2-mini-GGUF",
+          "downloads": 230121,
+          "paramsB": 26.1,
+          "contextLength": 1048576,
+          "slugGuess": "caveling-2-mini"
+        },
+        {
+          "name": "Majorana-1",
+          "repo": "SyzygyResearch/Majorana-1-GGUF",
+          "downloads": 28378,
+          "paramsB": 2.8,
+          "contextLength": 1048576,
+          "slugGuess": "majorana-1"
         }
       ],
       "manualGuide": null,
-      "createdAt": "2026-12-20"
+      "createdAt": "2026-12-20",
+      "refreshedAt": "2026-12-20",
+      "commitTitle": "model : Inkling 2 Mini",
+      "prNumber": 32694
     },
     {
       "arch": "lfm3",
@@ -100,28 +240,79 @@
       "addedDate": "2026-10-27",
       "addedCommit": "19cce6919992fdffd92e0ac152caaf1e2b8f254e",
       "firstBuild": "b11938",
-      "hfDownloads30d": 1227155,
-      "hfRepoCount": 2,
+      "hfDownloads30d": 2962916,
+      "hfRepoCount": 16,
       "models": [
         {
           "name": "LFM3-1.7B",
           "repo": "LiquidAI/LFM3-1.7B-GGUF",
-          "downloads": 426719,
+          "downloads": 433346,
           "paramsB": 1.7,
           "contextLength": 262144,
           "slugGuess": "lfm-3-1-7b"
         },
         {
+          "name": "LFM3-Audio-2B",
+          "repo": "LiquidAI/LFM3-Audio-2B-GGUF",
+          "downloads": 410222,
+          "paramsB": 1.7,
+          "contextLength": 128000,
+          "slugGuess": "lfm-3-audio-2b"
+        },
+        {
+          "name": "LFM3-VL-2B",
+          "repo": "LiquidAI/LFM3-VL-2B-GGUF",
+          "downloads": 248800,
+          "paramsB": 1.7,
+          "contextLength": 128000,
+          "slugGuess": "lfm-3-vl-2b"
+        },
+        {
+          "name": "LFM3-Omni-2B",
+          "repo": "LiquidAI/LFM3-Omni-2B-GGUF",
+          "downloads": 189951,
+          "paramsB": 1.7,
+          "contextLength": 128000,
+          "slugGuess": "lfm-3-omni-2b"
+        },
+        {
+          "name": "d1-Omni-2B",
+          "repo": "LiquidAI/d1-Omni-2B-GGUF",
+          "downloads": 129227,
+          "paramsB": 1.7,
+          "contextLength": 128000,
+          "slugGuess": "d-1-omni-2b"
+        },
+        {
+          "name": "d1-2B",
+          "repo": "LiquidAI/d1-2B-GGUF",
+          "downloads": 36111,
+          "paramsB": 1.7,
+          "contextLength": 128000,
+          "slugGuess": "d-1-2b"
+        },
+        {
           "name": "tif1-lfm3-runs",
           "repo": "tracinginsights/tif1-lfm3-runs",
-          "downloads": 800436,
+          "downloads": 859717,
           "paramsB": 1.7,
           "contextLength": 262144,
           "slugGuess": "tif-1-lfm-3-runs"
+        },
+        {
+          "name": "Liquid-Fusion-VL-2B",
+          "repo": "adriandj3/Liquid-Fusion-VL-2B",
+          "downloads": 14198,
+          "paramsB": 1.7,
+          "contextLength": 128000,
+          "slugGuess": "liquid-fusion-vl-2b"
         }
       ],
       "manualGuide": null,
-      "createdAt": "2026-12-20"
+      "createdAt": "2026-12-20",
+      "refreshedAt": "2026-12-20",
+      "commitTitle": "model : add LiquidAI/LFM3-1.7B and LiquidAI/LFM3-VL-2B",
+      "prNumber": 31252
     },
     {
       "arch": "deepseek41",
@@ -131,8 +322,8 @@
       "addedDate": "2026-10-25",
       "addedCommit": "74bca3950054eed1795f525cb9cf06bfe796492d",
       "firstBuild": "b11870",
-      "hfDownloads30d": 2557990,
-      "hfRepoCount": 3,
+      "hfDownloads30d": 4075455,
+      "hfRepoCount": 19,
       "models": [
         {
           "name": "DeepSeek-V4.1-Flash-1214",
@@ -145,14 +336,65 @@
         {
           "name": "DeepSeek-V4.1-Flash-1017",
           "repo": "unsloth/DeepSeek-V4.1-Flash-1017-GGUF",
-          "downloads": 641428,
+          "downloads": 628227,
           "paramsB": 748.5,
           "contextLength": 1048576,
           "slugGuess": "deepseek-v-4-1-flash-1017"
+        },
+        {
+          "name": "DeepSeek-V4.1-Flash-1214-Maya",
+          "repo": "peasantsmith/DeepSeek-V4.1-Flash-1214-Maya-GGUF",
+          "downloads": 228044,
+          "paramsB": 748.5,
+          "contextLength": 1048576,
+          "slugGuess": "deepseek-v-4-1-flash-1214-maya"
+        },
+        {
+          "name": "DeepSeek-V4.1-Flash-1214-GSQ-RCO",
+          "repo": "AtomicChat/DeepSeek-V4.1-Flash-1214-GSQ-RCO-GGUF",
+          "downloads": 61628,
+          "paramsB": 748.5,
+          "contextLength": 1048576,
+          "slugGuess": "deepseek-v-4-1-flash-1214-gsq-rco"
+        },
+        {
+          "name": "DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO",
+          "repo": "AtomicChat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF",
+          "downloads": 446872,
+          "paramsB": null,
+          "contextLength": null,
+          "slugGuess": "deepseek-v-4-1-flash-1214-uncensored-gsq-rco"
+        },
+        {
+          "name": "DeepSeek-V4.1-Flash-1017-Uncensored-GSQ-RCO",
+          "repo": "AtomicChat/DeepSeek-V4.1-Flash-1017-Uncensored-GSQ-RCO-GGUF",
+          "downloads": 340924,
+          "paramsB": 551.9,
+          "contextLength": 1048576,
+          "slugGuess": "deepseek-v-4-1-flash-1017-uncensored-gsq-rco"
+        },
+        {
+          "name": "Huihui-DeepSeek-V4.1-Flash-1017-abliterated",
+          "repo": "huihui-ai/Huihui-DeepSeek-V4.1-Flash-1017-abliterated-GGUF",
+          "downloads": 304175,
+          "paramsB": 1.7,
+          "contextLength": 1048576,
+          "slugGuess": "huihui-deepseek-v-4-1-flash-1017-abliterated"
+        },
+        {
+          "name": "DeepSeek-V4.1-Flash-Abliterated",
+          "repo": "audreyt/DeepSeek-V4.1-Flash-Abliterated-GGUF",
+          "downloads": 202250,
+          "paramsB": 754.6,
+          "contextLength": null,
+          "slugGuess": "deepseek-v-4-1-flash-abliterated"
         }
       ],
       "manualGuide": null,
-      "createdAt": "2026-12-20"
+      "createdAt": "2026-12-20",
+      "refreshedAt": "2026-12-20",
+      "commitTitle": "model: DSV4.1 flash",
+      "prNumber": 31086
     },
     {
       "arch": "flint",
@@ -175,7 +417,10 @@
         }
       ],
       "manualGuide": null,
-      "createdAt": "2026-12-20"
+      "createdAt": "2026-12-20",
+      "refreshedAt": "2026-12-20",
+      "commitTitle": "models : add Flint model (FlintForCausalLM)",
+      "prNumber": 30928
     },
     {
       "arch": "k2-horizon",
@@ -185,20 +430,23 @@
       "addedDate": "2026-10-06",
       "addedCommit": "4625240437c6821ee5c2da99e12d4817c6a8f07f",
       "firstBuild": "b11454",
-      "hfDownloads30d": 1707864,
+      "hfDownloads30d": 1718604,
       "hfRepoCount": 1,
       "models": [
         {
           "name": "Diplodocus-preview",
           "repo": "OsaurusAI/Diplodocus-preview-GGUF",
-          "downloads": 1707864,
+          "downloads": 1718604,
           "paramsB": 9.0,
           "contextLength": 524288,
           "slugGuess": "diplodocus-preview"
         }
       ],
       "manualGuide": null,
-      "createdAt": "2026-12-20"
+      "createdAt": "2026-12-20",
+      "refreshedAt": "2026-12-20",
+      "commitTitle": "model : add K2 Horizon dense and MoVA support",
+      "prNumber": 29535
     },
     {
       "arch": "glm5-next",
@@ -208,8 +456,8 @@
       "addedDate": "2026-09-30",
       "addedCommit": "649dcb1036fd47d01a83b56c5e35913e65c277ba",
       "firstBuild": "b11279",
-      "hfDownloads30d": 939229,
-      "hfRepoCount": 1,
+      "hfDownloads30d": 1823552,
+      "hfRepoCount": 3,
       "models": [
         {
           "name": "GLM-5.3-Flash",
@@ -218,10 +466,29 @@
           "paramsB": 320.8,
           "contextLength": 1048576,
           "slugGuess": "glm-5-3-flash"
+        },
+        {
+          "name": "GLM-5.3-Flash-CYBERSECURITY",
+          "repo": "SyndicateLabs/GLM-5.3-Flash-CYBERSECURITY-GGUF",
+          "downloads": 401513,
+          "paramsB": 313.3,
+          "contextLength": 1048576,
+          "slugGuess": "glm-5-3-flash-cybersecurity"
+        },
+        {
+          "name": "Huihui-GLM-5.3-Flash-abliterated",
+          "repo": "huihui-ai/Huihui-GLM-5.3-Flash-abliterated-GGUF",
+          "downloads": 482810,
+          "paramsB": 320.8,
+          "contextLength": 1048576,
+          "slugGuess": "huihui-glm-5-3-flash-abliterated"
         }
       ],
       "manualGuide": null,
-      "createdAt": "2026-12-20"
+      "createdAt": "2026-12-20",
+      "refreshedAt": "2026-12-20",
+      "commitTitle": "add GLM-5.3-Flash (GLM5-Next) support",
+      "prNumber": 27773
     },
     {
       "arch": "spark2_5",
@@ -231,13 +498,13 @@
       "addedDate": "2026-09-06",
       "addedCommit": "3ad1ba7336986d98592d3e28cafd1a406715351f",
       "firstBuild": "b10828",
-      "hfDownloads30d": 2280645,
-      "hfRepoCount": 2,
+      "hfDownloads30d": 4189476,
+      "hfRepoCount": 7,
       "models": [
         {
           "name": "Sharp-Spark-X2.5-4B",
           "repo": "peculiar-ragdoll/Sharp-Spark-X2.5-4B-GGUF",
-          "downloads": 1179482,
+          "downloads": 1186221,
           "paramsB": 4.1,
           "contextLength": 1048576,
           "slugGuess": "sharp-spark-x-2-5-4b"
@@ -245,14 +512,49 @@
         {
           "name": "Spark-X2.6-4B",
           "repo": "XHToken/Spark-X2.6-4B-GGUF",
-          "downloads": 1101163,
+          "downloads": 1103140,
           "paramsB": 4.4,
           "contextLength": 1048576,
           "slugGuess": "spark-x-2-6-4b"
+        },
+        {
+          "name": "Spark-X2.5-4B",
+          "repo": "abenzerps/Spark-X2.5-4B-GGUF",
+          "downloads": 441205,
+          "paramsB": 4.1,
+          "contextLength": 1048576,
+          "slugGuess": "spark-x-2-5-4b"
+        },
+        {
+          "name": "Spark-X2.5-1.7B",
+          "repo": "XHToken/Spark-X2.5-1.7B-GGUF",
+          "downloads": 292441,
+          "paramsB": 1.7,
+          "contextLength": 1048576,
+          "slugGuess": "spark-x-2-5-1-7b"
+        },
+        {
+          "name": "Spark-X2.6-1.7B",
+          "repo": "XHToken/Spark-X2.6-1.7B-GGUF",
+          "downloads": 33970,
+          "paramsB": 2.0,
+          "contextLength": 1048576,
+          "slugGuess": "spark-x-2-6-1-7b"
+        },
+        {
+          "name": "Spark-X2.5-4B-Heretic-jp",
+          "repo": "soyaakinohara/Spark-X2.5-4B-Heretic-jp-gguf",
+          "downloads": 799303,
+          "paramsB": 4.1,
+          "contextLength": 1048576,
+          "slugGuess": "spark-x-2-5-4b-heretic-jp"
         }
       ],
       "manualGuide": null,
-      "createdAt": "2026-12-20"
+      "createdAt": "2026-12-20",
+      "refreshedAt": "2026-12-20",
+      "commitTitle": "[Model] Support for Spark2_5ForCausalLM  implementation",
+      "prNumber": 27868
     },
     {
       "arch": "qwen4exp",
@@ -262,8 +564,8 @@
       "addedDate": "2026-08-27",
       "addedCommit": "6c84c7d5d8833c6e0df69628f75a0f599797934e",
       "firstBuild": "b10660",
-      "hfDownloads30d": 37639329,
-      "hfRepoCount": 1,
+      "hfDownloads30d": 137847669,
+      "hfRepoCount": 126,
       "models": [
         {
           "name": "Qwen4-35B-A3B",
@@ -272,10 +574,69 @@
           "paramsB": 56.4,
           "contextLength": 1048576,
           "slugGuess": "qwen-4-35b-a3b"
+        },
+        {
+          "name": "Qwen3.8-Flash-Next",
+          "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+          "downloads": 9379864,
+          "paramsB": 176.9,
+          "contextLength": 262144,
+          "slugGuess": "qwen-3-8-flash-next"
+        },
+        {
+          "name": "ukisai_Swift-Qwen4-35B-A3B",
+          "repo": "bartowski/ukisai_Swift-Qwen4-35B-A3B-GGUF",
+          "downloads": 126778,
+          "paramsB": 56.4,
+          "contextLength": 1048576,
+          "slugGuess": "ukisai-swift-qwen-4-35b-a3b"
+        },
+        {
+          "name": "j4n4_Flux-35B-A3B-CyberAgent",
+          "repo": "bartowski/j4n4_Flux-35B-A3B-CyberAgent-GGUF",
+          "downloads": 122285,
+          "paramsB": 56.4,
+          "contextLength": 1048576,
+          "slugGuess": "j-4n-4-flux-35b-a3b-cyberagent"
+        },
+        {
+          "name": "Qwen3.8-Flash-Next-GSQ-RCO",
+          "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+          "downloads": 8290442,
+          "paramsB": 176.9,
+          "contextLength": 262144,
+          "slugGuess": "qwen-3-8-flash-next-gsq-rco"
+        },
+        {
+          "name": "Qwen3.8-Flash-Next-Gyro",
+          "repo": "agentionai/Qwen3.8-Flash-Next-Gyro-GGUF",
+          "downloads": 3514891,
+          "paramsB": 125.7,
+          "contextLength": 262144,
+          "slugGuess": "qwen-3-8-flash-next-gyro"
+        },
+        {
+          "name": "Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO",
+          "repo": "ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+          "downloads": 3148948,
+          "paramsB": 176.9,
+          "contextLength": 262144,
+          "slugGuess": "swift-1-5-qwen-3-8-flash-next-gsq-rco"
+        },
+        {
+          "name": "Qwen4-35B-A3B-Unbound",
+          "repo": "nokeepai/Qwen4-35B-A3B-Unbound-GGUF",
+          "downloads": 2455939,
+          "paramsB": 56.4,
+          "contextLength": 1048576,
+          "slugGuess": "qwen-4-35b-a3b-unbound"
         }
       ],
       "manualGuide": "/guides/fix-key-not-found-qwen4exp-context-length/",
-      "createdAt": "2026-12-20"
+      "createdAt": "2026-12-20",
+      "refreshedAt": "2026-12-20",
+      "commitTitle": "model: add Qwen3.8-Flash-Next (qwen4exp)",
+      "prNumber": 27742
     },
     {
       "arch": "bailingmoe3",
@@ -306,7 +667,10 @@
         }
       ],
       "manualGuide": null,
-      "createdAt": "2026-12-20"
+      "createdAt": "2026-12-20",
+      "refreshedAt": "2026-12-20",
+      "commitTitle": "model : BailingMoE3 Support",
+      "prNumber": 26608
     },
     {
       "arch": "kimi-k3",
@@ -316,7 +680,7 @@
       "addedDate": "2026-08-15",
       "addedCommit": "ad1de39e0708e3ced9c71bb3c82d93a2c046a73f",
       "firstBuild": "b10448",
-      "hfDownloads30d": 356231,
+      "hfDownloads30d": 357179,
       "hfRepoCount": 2,
       "models": [
         {
@@ -330,14 +694,17 @@
         {
           "name": "Kimi-K3-UD-Q4_K_XL-layers",
           "repo": "meshllm/Kimi-K3-UD-Q4_K_XL-layers",
-          "downloads": 216818,
+          "downloads": 217766,
           "paramsB": 1.2,
           "contextLength": 1048576,
           "slugGuess": "kimi-k-3-ud-q-4-k-xl-layers"
         }
       ],
       "manualGuide": null,
-      "createdAt": "2026-12-20"
+      "createdAt": "2026-12-20",
+      "refreshedAt": "2026-12-20",
+      "commitTitle": "model: add Kimi-K3 text model",
+      "prNumber": 26185
     },
     {
       "arch": "muse-glimmer",
@@ -347,8 +714,8 @@
       "addedDate": "2026-08-10",
       "addedCommit": "62bf73d25c53b8161f8a22894d4f90c4aebbd7d0",
       "firstBuild": "b10353",
-      "hfDownloads30d": 709087,
-      "hfRepoCount": 3,
+      "hfDownloads30d": 1025038,
+      "hfRepoCount": 21,
       "models": [
         {
           "name": "Muse-Glimmer-30B",
@@ -360,15 +727,66 @@
         },
         {
           "name": "Muse-Glimmer-1.5-30B",
-          "repo": "unsloth/Muse-Glimmer-1.5-30B-GGUF",
-          "downloads": 134024,
+          "repo": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "downloads": 160103,
           "paramsB": 27.9,
           "contextLength": 1048576,
           "slugGuess": "muse-glimmer-1-5-30b"
+        },
+        {
+          "name": "Muse-Glimmer-1.5-30B-KLDQ-v4",
+          "repo": "Akahsizrr/Muse-Glimmer-1.5-30B-KLDQ-v4-GGUF",
+          "downloads": 2181,
+          "paramsB": 27.9,
+          "contextLength": 1048576,
+          "slugGuess": "muse-glimmer-1-5-30b-kldq-v-4"
+        },
+        {
+          "name": "Muse-Glimmer-1.5-30B-VAL-APEX-MiniPlus-V3",
+          "repo": "IsValorum/Muse-Glimmer-1.5-30B-VAL-APEX-MiniPlus-V3-GGUF",
+          "downloads": 725,
+          "paramsB": 27.9,
+          "contextLength": 1048576,
+          "slugGuess": "muse-glimmer-1-5-30b-val-apex-miniplus-v-3"
+        },
+        {
+          "name": "Muse-Glimmer-1.5-30B-CoffeyRoast",
+          "repo": "noMasGPUs/Muse-Glimmer-1.5-30B-CoffeyRoast-GGUF",
+          "downloads": 49,
+          "paramsB": 27.9,
+          "contextLength": 1048576,
+          "slugGuess": "muse-glimmer-1-5-30b-coffeyroast"
+        },
+        {
+          "name": "Muse-Glimmer-1.5-30B-OBLITERATED",
+          "repo": "OBLITERATUS/Muse-Glimmer-1.5-30B-OBLITERATED",
+          "downloads": 0,
+          "paramsB": 27.9,
+          "contextLength": 1048576,
+          "slugGuess": "muse-glimmer-1-5-30b-obliterated"
+        },
+        {
+          "name": "Muse-Glimmer-1.5-30B-Uncensored",
+          "repo": "AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF",
+          "downloads": 58407,
+          "paramsB": 27.9,
+          "contextLength": 1048576,
+          "slugGuess": "muse-glimmer-1-5-30b-uncensored"
+        },
+        {
+          "name": "Muse-Glimmer-1.5-30B-abliterated",
+          "repo": "mrfakename/Muse-Glimmer-1.5-30B-abliterated-GGUF",
+          "downloads": 9164,
+          "paramsB": null,
+          "contextLength": null,
+          "slugGuess": "muse-glimmer-1-5-30b-abliterated"
         }
       ],
       "manualGuide": null,
-      "createdAt": "2026-12-20"
+      "createdAt": "2026-12-20",
+      "refreshedAt": "2026-12-20",
+      "commitTitle": "model: Muse Glimmer Support",
+      "prNumber": 26841
     },
     {
       "arch": "deepseek4",
@@ -396,10 +814,29 @@
           "paramsB": 284.3,
           "contextLength": 1048576,
           "slugGuess": "deepseek-v-4"
+        },
+        {
+          "name": "Huihui-DeepSeek-V4-Flash-abliterated-ds4",
+          "repo": "huihui-ai/Huihui-DeepSeek-V4-Flash-abliterated-ds4-GGUF",
+          "downloads": 1011092,
+          "paramsB": 284.3,
+          "contextLength": 1048576,
+          "slugGuess": "huihui-deepseek-v-4-flash-abliterated-ds-4"
+        },
+        {
+          "name": "Huihui-DeepSeek-V4-Flash-0731-abliterated",
+          "repo": "huihui-ai/Huihui-DeepSeek-V4-Flash-0731-abliterated-GGUF",
+          "downloads": 377313,
+          "paramsB": 284.3,
+          "contextLength": 1048576,
+          "slugGuess": "huihui-deepseek-v-4-flash-0731-abliterated"
         }
       ],
       "manualGuide": null,
-      "createdAt": "2026-12-20"
+      "createdAt": "2026-12-20",
+      "refreshedAt": "2026-12-20",
+      "commitTitle": "DeepSeek V4",
+      "prNumber": 24162
     },
     {
       "arch": "gemma4",
@@ -409,7 +846,7 @@
       "addedDate": "2026-04-02",
       "addedCommit": "63f8fe0ef4d134378fcdd67f50b05dff3cee179b",
       "firstBuild": "b8637",
-      "hfDownloads30d": 38676551,
+      "hfDownloads30d": 38923126,
       "hfRepoCount": 56,
       "models": [
         {
@@ -459,10 +896,29 @@
           "paramsB": 7.5,
           "contextLength": 131072,
           "slugGuess": "gemma-4-e-4b"
+        },
+        {
+          "name": "gemma-4-31B-it",
+          "repo": "unsloth/gemma-4-31B-it-GGUF",
+          "downloads": 942093,
+          "paramsB": 30.7,
+          "contextLength": 262144,
+          "slugGuess": "gemma-4-31b"
+        },
+        {
+          "name": "gemma-4-E2B-it-qat-mobile",
+          "repo": "unsloth/gemma-4-E2B-it-qat-mobile-GGUF",
+          "downloads": 850877,
+          "paramsB": 4.6,
+          "contextLength": 131072,
+          "slugGuess": "gemma-4-e-2b-it-qat-mobile"
         }
       ],
       "manualGuide": null,
-      "createdAt": "2026-12-20"
+      "createdAt": "2026-12-20",
+      "refreshedAt": "2026-12-20",
+      "commitTitle": "model, mtmd: fix gguf conversion for audio/vision mmproj",
+      "prNumber": 21309
     },
     {
       "arch": "glm-dsa",
@@ -485,7 +941,10 @@
         }
       ],
       "manualGuide": null,
-      "createdAt": "2026-12-20"
+      "createdAt": "2026-12-20",
+      "refreshedAt": "2026-12-20",
+      "commitTitle": "model: support GLM MoE DSA arch (NOTE: indexer is not yet supported)",
+      "prNumber": 19460
     },
     {
       "arch": "qwen35",
@@ -495,7 +954,7 @@
       "addedDate": "2026-02-10",
       "addedCommit": "fc0fe4004985d6749a7a05e250d161f9dbe41d65",
       "firstBuild": "b7990",
-      "hfDownloads30d": 112562642,
+      "hfDownloads30d": 112830145,
       "hfRepoCount": 115,
       "models": [
         {
@@ -545,10 +1004,29 @@
           "paramsB": 0.8,
           "contextLength": 262144,
           "slugGuess": "qwen-3-5-0-8b"
+        },
+        {
+          "name": "Ornith-1.0-9B",
+          "repo": "unsloth/Ornith-1.0-9B-GGUF",
+          "downloads": 608514,
+          "paramsB": 9.0,
+          "contextLength": 262144,
+          "slugGuess": "ornith-1-0-9b"
+        },
+        {
+          "name": "Qwen3.5-27B",
+          "repo": "unsloth/Qwen3.5-27B-GGUF",
+          "downloads": 438620,
+          "paramsB": 26.9,
+          "contextLength": 262144,
+          "slugGuess": "qwen-3-5-27b"
         }
       ],
       "manualGuide": null,
-      "createdAt": "2026-12-20"
+      "createdAt": "2026-12-20",
+      "refreshedAt": "2026-12-20",
+      "commitTitle": "models : support qwen3.5 series",
+      "prNumber": 19468
     },
     {
       "arch": "qwen35moe",
@@ -558,7 +1036,7 @@
       "addedDate": "2026-02-10",
       "addedCommit": "fc0fe4004985d6749a7a05e250d161f9dbe41d65",
       "firstBuild": "b7990",
-      "hfDownloads30d": 26124473,
+      "hfDownloads30d": 26152700,
       "hfRepoCount": 33,
       "models": [
         {
@@ -580,7 +1058,7 @@
         {
           "name": "Ornith-1.5-122B",
           "repo": "unsloth/Ornith-1.5-122B-GGUF",
-          "downloads": 1360805,
+          "downloads": 1365706,
           "paramsB": 124.6,
           "contextLength": 262144,
           "slugGuess": "ornith-1-5-122b"
@@ -608,10 +1086,29 @@
           "paramsB": 35.5,
           "contextLength": 262144,
           "slugGuess": "qwen-qwen-3-6-35b-a3b"
+        },
+        {
+          "name": "MiniCPM-V-4.7-35B-A3B",
+          "repo": "openbmb/MiniCPM-V-4.7-35B-A3B-gguf",
+          "downloads": 220740,
+          "paramsB": 34.7,
+          "contextLength": 262144,
+          "slugGuess": "minicpm-v-4-7-35b-a3b"
+        },
+        {
+          "name": "Ornith-1.5-35B-A3B",
+          "repo": "bartowski/Ornith-1.5-35B-A3B-GGUF",
+          "downloads": 49514,
+          "paramsB": 35.5,
+          "contextLength": 262144,
+          "slugGuess": "ornith-1-5-35b-a3b"
         }
       ],
       "manualGuide": null,
-      "createdAt": "2026-12-20"
+      "createdAt": "2026-12-20",
+      "refreshedAt": "2026-12-20",
+      "commitTitle": "models : support qwen3.5 series",
+      "prNumber": 19468
     },
     {
       "arch": "nemotron_h_moe",
@@ -621,7 +1118,7 @@
       "addedDate": "2025-12-16",
       "addedCommit": "2995341730f18deb64faa4538bda113328fd791f",
       "firstBuild": "b7418",
-      "hfDownloads30d": 1117293,
+      "hfDownloads30d": 1117563,
       "hfRepoCount": 5,
       "models": [
         {
@@ -635,7 +1132,7 @@
         {
           "name": "NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB",
           "repo": "nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB-GGUF",
-          "downloads": 178173,
+          "downloads": 178443,
           "paramsB": 74.0,
           "contextLength": 262144,
           "slugGuess": "nvidia-nemotron-3-5-bolt-74b-a9b-24gb"
@@ -650,7 +1147,10 @@
         }
       ],
       "manualGuide": null,
-      "createdAt": "2026-12-20"
+      "createdAt": "2026-12-20",
+      "refreshedAt": "2026-12-20",
+      "commitTitle": "llama : add support for NVIDIA Nemotron 3 Nano",
+      "prNumber": 18058
     },
     {
       "arch": "qwen3next",
@@ -678,10 +1178,29 @@
           "paramsB": 79.7,
           "contextLength": 262144,
           "slugGuess": "qwen-3-next-80b-a3b"
+        },
+        {
+          "name": "Qwen3-Coder-Next-Uncensored-Heretic",
+          "repo": "llmfan46/Qwen3-Coder-Next-Uncensored-Heretic-GGUF",
+          "downloads": 885952,
+          "paramsB": 79.7,
+          "contextLength": 262144,
+          "slugGuess": "qwen-3-coder-next-uncensored-heretic"
+        },
+        {
+          "name": "huihui-ai_Qwen3-Coder-Next-abliterated",
+          "repo": "bartowski/huihui-ai_Qwen3-Coder-Next-abliterated-GGUF",
+          "downloads": 150043,
+          "paramsB": 79.7,
+          "contextLength": 262144,
+          "slugGuess": "huihui-ai-qwen-3-coder-next-abliterated"
         }
       ],
       "manualGuide": null,
-      "createdAt": "2026-12-20"
+      "createdAt": "2026-12-20",
+      "refreshedAt": "2026-12-20",
+      "commitTitle": "model : Qwen3 Next",
+      "prNumber": 16095
     }
   ],
   "updatedAt": "2026-12-20T10:20:20Z"
