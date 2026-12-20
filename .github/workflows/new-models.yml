@@ -106,4 +106,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/data/autoModels.json golden-can-urls.txt src/data/archErrors.json
           git commit -m "chore(models): add new models and architecture error pages [skip ci]"
+          # Another run may have pushed meanwhile (e.g. two manual runs): rebase, then push
+          git pull --rebase -X theirs origin main || { git rebase --abort; echo "::warning::rebase failed, data will be regenerated next run"; exit 0; }
           git push
