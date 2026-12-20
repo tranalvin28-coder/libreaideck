@@ -369,7 +369,320 @@
       ],
       "manualGuide": null,
       "createdAt": "2026-12-20"
+    },
+    {
+      "arch": "deepseek4",
+      "slug": "key-not-found-deepseek4",
+      "family": "DeepSeek-V4-Flash-0731",
+      "llamaEnum": "DEEPSEEK4",
+      "addedDate": "2026-06-29",
+      "addedCommit": "8c146a8366304c871efc26057cc90370ccf58dad",
+      "firstBuild": "b9840",
+      "hfDownloads30d": 2336770,
+      "hfRepoCount": 5,
+      "models": [
+        {
+          "name": "DeepSeek-V4-Flash-0731",
+          "repo": "unsloth/DeepSeek-V4-Flash-0731-GGUF",
+          "downloads": 168149,
+          "paramsB": 284.3,
+          "contextLength": 1048576,
+          "slugGuess": "deepseek-v-4-flash-0731"
+        },
+        {
+          "name": "deepseek-v4",
+          "repo": "antirez/deepseek-v4-gguf",
+          "downloads": 449845,
+          "paramsB": 284.3,
+          "contextLength": 1048576,
+          "slugGuess": "deepseek-v-4"
+        }
+      ],
+      "manualGuide": null,
+      "createdAt": "2026-12-20"
+    },
+    {
+      "arch": "gemma4",
+      "slug": "key-not-found-gemma4",
+      "family": "gemma-4-26B-A4B-it",
+      "llamaEnum": "GEMMA4",
+      "addedDate": "2026-04-02",
+      "addedCommit": "63f8fe0ef4d134378fcdd67f50b05dff3cee179b",
+      "firstBuild": "b8637",
+      "hfDownloads30d": 38676551,
+      "hfRepoCount": 56,
+      "models": [
+        {
+          "name": "gemma-4-26B-A4B-it",
+          "repo": "unsloth/gemma-4-26B-A4B-it-GGUF",
+          "downloads": 5750734,
+          "paramsB": 25.2,
+          "contextLength": 262144,
+          "slugGuess": "gemma-4-26b-a4b"
+        },
+        {
+          "name": "TheDrummer_Artemis-31B-v1.2",
+          "repo": "bartowski/TheDrummer_Artemis-31B-v1.2-GGUF",
+          "downloads": 3789910,
+          "paramsB": 30.7,
+          "contextLength": 262144,
+          "slugGuess": "thedrummer-artemis-31b-v-1-2"
+        },
+        {
+          "name": "gemma-4-12b-it",
+          "repo": "unsloth/gemma-4-12b-it-GGUF",
+          "downloads": 2339249,
+          "paramsB": 11.9,
+          "contextLength": 262144,
+          "slugGuess": "gemma-4-12b"
+        },
+        {
+          "name": "gemma-4-E2B-it",
+          "repo": "unsloth/gemma-4-E2B-it-GGUF",
+          "downloads": 1284070,
+          "paramsB": 4.6,
+          "contextLength": 131072,
+          "slugGuess": "gemma-4-e-2b"
+        },
+        {
+          "name": "gemma-4-12B-it-qat",
+          "repo": "google/gemma-4-12B-it-qat-q4_0-gguf",
+          "downloads": 1259630,
+          "paramsB": 11.9,
+          "contextLength": 262144,
+          "slugGuess": "gemma-4-12b-it-qat"
+        },
+        {
+          "name": "gemma-4-E4B-it",
+          "repo": "unsloth/gemma-4-E4B-it-GGUF",
+          "downloads": 1102366,
+          "paramsB": 7.5,
+          "contextLength": 131072,
+          "slugGuess": "gemma-4-e-4b"
+        }
+      ],
+      "manualGuide": null,
+      "createdAt": "2026-12-20"
+    },
+    {
+      "arch": "glm-dsa",
+      "slug": "key-not-found-glm-dsa",
+      "family": "GLM-5.3",
+      "llamaEnum": "GLM_DSA",
+      "addedDate": "2026-02-13",
+      "addedCommit": "752584d5f5f30bff8f24a765f858645a9ef7d5d9",
+      "firstBuild": "b8036",
+      "hfDownloads30d": 434189,
+      "hfRepoCount": 1,
+      "models": [
+        {
+          "name": "GLM-5.3",
+          "repo": "unsloth/GLM-5.3-GGUF",
+          "downloads": 434189,
+          "paramsB": 753.9,
+          "contextLength": 1048576,
+          "slugGuess": "glm-5-3"
+        }
+      ],
+      "manualGuide": null,
+      "createdAt": "2026-12-20"
+    },
+    {
+      "arch": "qwen35",
+      "slug": "key-not-found-qwen35",
+      "family": "Qwen3.8-27B",
+      "llamaEnum": "QWEN35",
+      "addedDate": "2026-02-10",
+      "addedCommit": "fc0fe4004985d6749a7a05e250d161f9dbe41d65",
+      "firstBuild": "b7990",
+      "hfDownloads30d": 112562642,
+      "hfRepoCount": 115,
+      "models": [
+        {
+          "name": "Qwen3.8-27B",
+          "repo": "unsloth/Qwen3.8-27B-GGUF",
+          "downloads": 8953972,
+          "paramsB": 27.3,
+          "contextLength": 262144,
+          "slugGuess": "qwen-3-8-27b"
+        },
+        {
+          "name": "Qwen3.5-9B",
+          "repo": "unsloth/Qwen3.5-9B-GGUF",
+          "downloads": 3743637,
+          "paramsB": 9.0,
+          "contextLength": 262144,
+          "slugGuess": "qwen-3-5-9b"
+        },
+        {
+          "name": "MiMo-V2.6-Distill-Qwen-9B",
+          "repo": "bartowski/MiMo-V2.6-Distill-Qwen-9B-GGUF",
+          "downloads": 2246290,
+          "paramsB": 9.0,
+          "contextLength": 262144,
+          "slugGuess": "mimo-v-2-6-distill-qwen-9b"
+        },
+        {
+          "name": "Qwen3.5-4B",
+          "repo": "unsloth/Qwen3.5-4B-GGUF",
+          "downloads": 2083823,
+          "paramsB": 4.2,
+          "contextLength": 262144,
+          "slugGuess": "qwen-3-5-4b"
+        },
+        {
+          "name": "Qwen3.5-2B",
+          "repo": "unsloth/Qwen3.5-2B-GGUF",
+          "downloads": 1028283,
+          "paramsB": 1.9,
+          "contextLength": 262144,
+          "slugGuess": "qwen-3-5-2b"
+        },
+        {
+          "name": "Qwen3.5-0.8B",
+          "repo": "unsloth/Qwen3.5-0.8B-GGUF",
+          "downloads": 850779,
+          "paramsB": 0.8,
+          "contextLength": 262144,
+          "slugGuess": "qwen-3-5-0-8b"
+        }
+      ],
+      "manualGuide": null,
+      "createdAt": "2026-12-20"
+    },
+    {
+      "arch": "qwen35moe",
+      "slug": "key-not-found-qwen35moe",
+      "family": "Qwen3.6-35B-A3B-MTP",
+      "llamaEnum": "QWEN35MOE",
+      "addedDate": "2026-02-10",
+      "addedCommit": "fc0fe4004985d6749a7a05e250d161f9dbe41d65",
+      "firstBuild": "b7990",
+      "hfDownloads30d": 26124473,
+      "hfRepoCount": 33,
+      "models": [
+        {
+          "name": "Qwen3.6-35B-A3B-MTP",
+          "repo": "unsloth/Qwen3.6-35B-A3B-MTP-GGUF",
+          "downloads": 3373120,
+          "paramsB": 35.5,
+          "contextLength": 262144,
+          "slugGuess": "qwen-3-6-35b-a3b-mtp"
+        },
+        {
+          "name": "Qwen3.6-35B-A3B",
+          "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+          "downloads": 2346283,
+          "paramsB": 34.7,
+          "contextLength": 262144,
+          "slugGuess": "qwen-3-6-35b-a3b"
+        },
+        {
+          "name": "Ornith-1.5-122B",
+          "repo": "unsloth/Ornith-1.5-122B-GGUF",
+          "downloads": 1360805,
+          "paramsB": 124.6,
+          "contextLength": 262144,
+          "slugGuess": "ornith-1-5-122b"
+        },
+        {
+          "name": "Qwen3.5-35B-A3B",
+          "repo": "unsloth/Qwen3.5-35B-A3B-GGUF",
+          "downloads": 520602,
+          "paramsB": 34.7,
+          "contextLength": 262144,
+          "slugGuess": "qwen-3-5-35b-a3b"
+        },
+        {
+          "name": "thomsonreuters_Thomson-1.0-Small",
+          "repo": "bartowski/thomsonreuters_Thomson-1.0-Small-GGUF",
+          "downloads": 464776,
+          "paramsB": 34.7,
+          "contextLength": 262144,
+          "slugGuess": "thomsonreuters-thomson-1-0-small"
+        },
+        {
+          "name": "Qwen_Qwen3.6-35B-A3B",
+          "repo": "bartowski/Qwen_Qwen3.6-35B-A3B-GGUF",
+          "downloads": 261323,
+          "paramsB": 35.5,
+          "contextLength": 262144,
+          "slugGuess": "qwen-qwen-3-6-35b-a3b"
+        }
+      ],
+      "manualGuide": null,
+      "createdAt": "2026-12-20"
+    },
+    {
+      "arch": "nemotron_h_moe",
+      "slug": "key-not-found-nemotron-h-moe",
+      "family": "NVIDIA-Nemotron-3.5-Lightning-30B-A3B",
+      "llamaEnum": "NEMOTRON_H_MOE",
+      "addedDate": "2025-12-16",
+      "addedCommit": "2995341730f18deb64faa4538bda113328fd791f",
+      "firstBuild": "b7418",
+      "hfDownloads30d": 1117293,
+      "hfRepoCount": 5,
+      "models": [
+        {
+          "name": "NVIDIA-Nemotron-3.5-Lightning-30B-A3B",
+          "repo": "ggml-org/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+          "downloads": 500375,
+          "paramsB": 31.6,
+          "contextLength": 262144,
+          "slugGuess": "nvidia-nemotron-3-5-lightning-30b-a3b"
+        },
+        {
+          "name": "NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB",
+          "repo": "nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB-GGUF",
+          "downloads": 178173,
+          "paramsB": 74.0,
+          "contextLength": 262144,
+          "slugGuess": "nvidia-nemotron-3-5-bolt-74b-a9b-24gb"
+        },
+        {
+          "name": "Nemotron-Labs-Cascade-3-30B-A3B-FiskQ",
+          "repo": "0xref/Nemotron-Labs-Cascade-3-30B-A3B-FiskQ-GGUF",
+          "downloads": 0,
+          "paramsB": 31.6,
+          "contextLength": 1048576,
+          "slugGuess": "nemotron-labs-cascade-3-30b-a3b-fiskq"
+        }
+      ],
+      "manualGuide": null,
+      "createdAt": "2026-12-20"
+    },
+    {
+      "arch": "qwen3next",
+      "slug": "key-not-found-qwen3next",
+      "family": "Qwen3-Coder-Next",
+      "llamaEnum": "QWEN3NEXT",
+      "addedDate": "2025-11-28",
+      "addedCommit": "ff55414c42522adbeaa1bd9c52c0e9db16942484",
+      "firstBuild": "b7186",
+      "hfDownloads30d": 1556822,
+      "hfRepoCount": 4,
+      "models": [
+        {
+          "name": "Qwen3-Coder-Next",
+          "repo": "unsloth/Qwen3-Coder-Next-GGUF",
+          "downloads": 309466,
+          "paramsB": 79.7,
+          "contextLength": 262144,
+          "slugGuess": "qwen-3-coder-next"
+        },
+        {
+          "name": "Qwen3-Next-80B-A3B-Instruct",
+          "repo": "unsloth/Qwen3-Next-80B-A3B-Instruct-GGUF",
+          "downloads": 211361,
+          "paramsB": 79.7,
+          "contextLength": 262144,
+          "slugGuess": "qwen-3-next-80b-a3b"
+        }
+      ],
+      "manualGuide": null,
+      "createdAt": "2026-12-20"
     }
   ],
-  "updatedAt": "2026-12-20T10:11:00Z"
+  "updatedAt": "2026-12-20T10:20:20Z"
 }

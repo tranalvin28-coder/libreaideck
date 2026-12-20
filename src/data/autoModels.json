@@ -10,7 +10,7 @@
       "cudaOnly": false,
       "ollamaCmd": "# No GGUF build found yet. Search \"Molmo3-8B GGUF\" on Hugging Face, then:\nllama-server -m Molmo3-8B-Q4_K_M.gguf -ngl 99 -c 8192",
       "family": "allenai",
-      "useCase": "New open-weight model from allenai on Hugging Face (8.7B parameters), published 2026-12-02.",
+      "useCase": "Molmo3 is a family of fully open vision-language models from the Allen Institute for AI (Ai2), focused on spatial and 3D understanding and grounding. Open-weight model from allenai (8.7B parameters), published 2026-12-02.",
       "quantNote": "Estimated at about 7.1 GB at Q4_K_M with an 8K context (weights + KV cache + runtime overhead). Figures are estimates from the model's published size and config.",
       "source": {
         "repo": "https://huggingface.co/allenai/Molmo3-8B",
@@ -24,7 +24,8 @@
         "rtx-3090-24gb",
         "macbook-pro-24gb"
       ],
-      "addedAt": "2026-12-19"
+      "addedAt": "2026-12-19",
+      "cardChecked": true
     },
     {
       "slug": "nemotron-labs-cascade-3-30b-a3b",
@@ -36,7 +37,7 @@
       "cudaOnly": false,
       "ollamaCmd": "# No GGUF build found yet. Search \"Nemotron-Labs-Cascade-3-30B-A3B GGUF\" on Hugging Face, then:\nllama-server -m Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M.gguf -ngl 99 -c 8192",
       "family": "nvidia",
-      "useCase": "New open-weight model from nvidia on Hugging Face (31.6B parameters, Mixture-of-Experts with about 3B active per token), published 2026-12-18.",
+      "useCase": "We introduce Nemotron-Labs Cascade-3, an open 30B Mixture-of-Experts (MoE) model with 3B activated parameters that delivers best-in-class agentic coding capabilities. Open-weight model from nvidia (31.6B parameters, Mixture-of-Experts with about 3B active per token), published 2026-12-18.",
       "quantNote": "Estimated at about 19.9 GB at Q4_K_M with an 8K context (weights + KV cache + runtime overhead). All weights must fit in memory even though only part is active per token. Figures are estimates from the model's published size and config.",
       "source": {
         "repo": "https://huggingface.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B",
@@ -50,7 +51,8 @@
         "macbook-pro-24gb"
       ],
       "addedAt": "2026-12-19",
-      "activeParamsB": 3.0
+      "activeParamsB": 3.0,
+      "cardChecked": true
     },
     {
       "slug": "dr-tulu-2-4b",
@@ -62,7 +64,7 @@
       "cudaOnly": false,
       "ollamaCmd": "ollama run hf.co/bartowski/allenai_DR-Tulu2-4B-GGUF:Q4_K_M",
       "family": "allenai",
-      "useCase": "New open-weight model from allenai on Hugging Face (4.5B parameters), published 2026-11-30.",
+      "useCase": "DR-Tulu2-4B is a fully open, dense 4B-parameter model for Deep Research built on Qwen3.5-4B. It answers questions over multiple turns by searching for sources, reading documents, and reasoning about what it finds. It achieves state-of-the-art results among open Deep Research agents on 9 of 10 benchmarks. Open-weight model from allenai (4.5B parameters), published 2026-11-30.",
       "quantNote": "Estimated at about 4.5 GB at Q4_K_M with an 8K context (weights + KV cache + runtime overhead). Figures are estimates from the model's published size and config.",
       "source": {
         "repo": "https://huggingface.co/allenai/DR-Tulu2-4B",
@@ -76,7 +78,8 @@
         "rtx-3090-24gb",
         "macbook-pro-24gb"
       ],
-      "addedAt": "2026-12-19"
+      "addedAt": "2026-12-19",
+      "cardChecked": true
     },
     {
       "slug": "sico-gui-4b",
@@ -88,7 +91,7 @@
       "cudaOnly": false,
       "ollamaCmd": "# No GGUF build found yet. Search \"Sico-GUI-4B GGUF\" on Hugging Face, then:\nllama-server -m Sico-GUI-4B-Q4_K_M.gguf -ngl 99 -c 8192",
       "family": "microsoft",
-      "useCase": "New open-weight model from microsoft on Hugging Face (4.5B parameters), published 2026-12-04.",
+      "useCase": "In the Sico project, we explore Data–Model Co-Evolution—a closed-loop approach in which the model's interactions shape the next round of data, and the updated data refines the model for the next round. Repeating this loop lets data and model evolve together. Open-weight model from microsoft (4.5B parameters), published 2026-12-04.",
       "quantNote": "Estimated at about 4.5 GB at Q4_K_M with an 8K context (weights + KV cache + runtime overhead). Figures are estimates from the model's published size and config.",
       "source": {
         "repo": "https://huggingface.co/microsoft/Sico-GUI-4B",
@@ -102,8 +105,9 @@
         "rtx-3090-24gb",
         "macbook-pro-24gb"
       ],
-      "addedAt": "2026-12-19"
+      "addedAt": "2026-12-19",
+      "cardChecked": true
     }
   ],
-  "updatedAt": "2026-12-19T18:18:33Z"
+  "updatedAt": "2026-12-20T10:20:03Z"
 }
