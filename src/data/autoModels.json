@@ -109,35 +109,6 @@
       "cardChecked": true
     },
     {
-      "slug": "thedrummer-artemis-31b-v1-2",
-      "name": "TheDrummer Artemis 31B v1.2 (30.7B)",
-      "shortName": "TheDrummer Artemis 31B v1.2",
-      "paramsB": 30.7,
-      "kvPer1kGB": 0.276,
-      "type": "llm",
-      "cudaOnly": false,
-      "ollamaCmd": "ollama run hf.co/bartowski/TheDrummer_Artemis-31B-v1.2-GGUF:Q4_K_M",
-      "family": "bartowski",
-      "useCase": "The files marked true in the Split column above are stored as multiple parts in a folder. To download all the parts to a local folder, run: Open-weight model from bartowski (30.7B parameters), published 2026-09-25.",
-      "quantNote": "Estimated at about 21.2 GB at Q4_K_M with an 8K context (weights + KV cache + runtime overhead). One of the most-downloaded GGUFs on Hugging Face (3,789,910 downloads in 30 days); KV cache is estimated from model size.",
-      "source": {
-        "repo": "https://huggingface.co/bartowski/TheDrummer_Artemis-31B-v1.2-GGUF",
-        "createdAt": "2026-09-25",
-        "gguf": "bartowski/TheDrummer_Artemis-31B-v1.2-GGUF",
-        "architecture": "gemma4",
-        "contextLength": 262144
-      },
-      "golden": [
-        "rtx-3060-12gb",
-        "rtx-4060-ti-16gb",
-        "rtx-3090-24gb",
-        "macbook-pro-24gb"
-      ],
-      "addedAt": "2026-12-20",
-      "cardChecked": true,
-      "sourceType": "gguf-demand"
-    },
-    {
       "slug": "qwen-3-4b-instruct-2507",
       "name": "Qwen3 4B Instruct 2507 (4B)",
       "shortName": "Qwen3 4B Instruct 2507",
@@ -166,7 +137,66 @@
       "addedAt": "2026-12-20",
       "cardChecked": true,
       "sourceType": "gguf-demand"
+    },
+    {
+      "slug": "deepseek-v4-1-flash-1214",
+      "name": "DeepSeek V4.1 Flash 1214 (748.5B)",
+      "shortName": "DeepSeek V4.1 Flash 1214",
+      "paramsB": 748.5,
+      "kvPer1kGB": 0.07,
+      "type": "llm",
+      "cudaOnly": false,
+      "ollamaCmd": "ollama run hf.co/unsloth/DeepSeek-V4.1-Flash-1214-GGUF:Q4_K_M",
+      "family": "unsloth",
+      "useCase": "Compared with DeepSeek-V4.1-Flash-1017, DeepSeek-V4.1-Flash-1214 keeps total output length comparable while using parallel tool calling to substantially reduce tool-call round trips and wait time, dramatically shortening end-to-end task completion time. Open-weight model from unsloth (748.5B parameters), published 2026-12-14.",
+      "quantNote": "Estimated at about 443.0 GB at Q4_K_M with an 8K context (weights + KV cache + runtime overhead). One of the most-downloaded GGUFs on Hugging Face (1,618,145 downloads in 30 days); KV cache is estimated from model size.",
+      "source": {
+        "repo": "https://huggingface.co/unsloth/DeepSeek-V4.1-Flash-1214-GGUF",
+        "createdAt": "2026-12-14",
+        "gguf": "unsloth/DeepSeek-V4.1-Flash-1214-GGUF",
+        "architecture": "deepseek41",
+        "contextLength": 1048576
+      },
+      "golden": [
+        "mac-studio-512gb",
+        "mac-studio-128gb",
+        "rtx-4090-24gb"
+      ],
+      "addedAt": "2026-12-20",
+      "cardChecked": true,
+      "sourceType": "gguf-demand"
+    },
+    {
+      "slug": "nemochonk-nano-95b-a7b-preview",
+      "name": "NemoChonk Nano 95B A7B Preview (95.2B MoE)",
+      "shortName": "NemoChonk Nano 95B A7B Preview",
+      "paramsB": 95.2,
+      "kvPer1kGB": 0.05,
+      "type": "llm",
+      "cudaOnly": false,
+      "ollamaCmd": "ollama run hf.co/unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF:Q4_K_M",
+      "family": "unsloth",
+      "useCase": "Mistral 5 Nano Preview, part of the NemoChonk family, matches the frontier performance of other open-source frontier models in a mixture-of-experts package with 95.2B total parameters and 6.7B active parameters, small enough to serve on a single GPU. Open-weight model from unsloth (95.2B parameters, Mixture-of-Experts with about 7B active per token), published 2026-12-18.",
+      "quantNote": "Estimated at about 57.4 GB at Q4_K_M with an 8K context (weights + KV cache + runtime overhead). All weights must fit in memory even though only part is active per token. One of the most-downloaded GGUFs on Hugging Face (1,597,000 downloads in 30 days); KV cache is estimated from model size.",
+      "source": {
+        "repo": "https://huggingface.co/unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+        "createdAt": "2026-12-18",
+        "gguf": "unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+        "architecture": "nemochonk",
+        "contextLength": 1048576
+      },
+      "golden": [
+        "dual-rtx-3090-48gb",
+        "mac-studio-64gb",
+        "mac-studio-128gb",
+        "dgx-spark-128gb",
+        "rtx-3090-24gb"
+      ],
+      "addedAt": "2026-12-20",
+      "cardChecked": true,
+      "sourceType": "gguf-demand",
+      "activeParamsB": 7.0
     }
   ],
-  "updatedAt": "2026-12-20T11:06:46Z"
+  "updatedAt": "2026-12-20T11:11:20Z"
 }
