@@ -207,7 +207,9 @@ GGUF_MAX_NEW = 2
 
 
 def clean_gguf_name(repo_id: str) -> str:
-    n = repo_id.split("/", 1)[1]
+    org, n = repo_id.split("/", 1)
+    if org.lower() == "bartowski" and "_" in n:  # bartowski names repos "<author>_<model>-GGUF"
+        n = n.split("_", 1)[1]
     n = re.sub(r"^(LiquidAI|Qwen|google|nvidia|mistralai|ibm-granite|allenai)_", "", n)
     n = re.sub(r"[-_.]?(i1-)?gguf$", "", n, flags=re.I)
     n = re.sub(r"[-_](UD-)?(I?Q\d\w*|F16|BF16|MXFP4\w*|qat(-q4_0)?(-unquantized)?)$", "", n, flags=re.I)
@@ -320,6 +322,15 @@ def main() -> int:
             have.add(e["slug"])
             added.append(e)
             print(f"[add] {e['slug']} ({e['paramsB']}B, kv {e['kvPer1kGB']} GB/1k) from {it['id']}")
+    # Self-heal: drop GGUF-demand entries that duplicate a hand-written model (e.g. "artemis-31b-v1-2" vs "artemis-31b")
+    manual = set(re.findall(r'slug: "([a-z0-9-]+)"', CAN_MATRIX.read_text(encoding="utf-8")))
+    dupes = [e for e in data["models"] if e.get("sourceType") == "gguf-demand"
+             and any(e["slug"] != h and len(h) > 8 and re.sub(r"^[a-z]+-", "", e["slug"]).startswith(h) or e["slug"].startswith(h + "-") for h in manual)]
+    removed_slugs = {e["slug"] for e in dupes}
+    if dupes:
+        data["models"] = [e for e in data["models"] if e["slug"] not in removed_slugs]
+        print(f"[dedupe] removed {sorted(removed_slugs)}")
+
     # Source 2: popular GGUFs that still have no page
     n_gguf = 0
     for c in gguf_candidates(have):
@@ -346,13 +357,17 @@ def main() -> int:
                                     (e.get("source") or {}).get("createdAt", ""), summ)
             backfilled += 1
         e["cardChecked"] = True
-    if not added and not backfilled:
+    if not added and not backfilled and not removed_slugs:
         print("No new models.")
         return 0
     if backfilled:
         print(f"[card] added model-card summaries to {backfilled} entries")
     data["updatedAt"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     AUTO.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    if removed_slugs and GOLDEN_TXT.exists():
+        keep = [u for u in GOLDEN_TXT.read_text(encoding="utf-8").split()
+                if not any(u.endswith(f"-run-{sl}/") or u.endswith(f"/{sl}/") for sl in removed_slugs)]
+        GOLDEN_TXT.write_text("\n".join(keep) + "\n", encoding="utf-8")
     golden = set(GOLDEN_TXT.read_text(encoding="utf-8").split()) if GOLDEN_TXT.exists() else set()
     new_urls = [f"https://libreaideck.com/can/{hw}-run-{e['slug']}/" for e in added for hw in e["golden"]]
     new_urls += [f"https://libreaideck.com/vram-requirements/{e['slug']}/" for e in added]

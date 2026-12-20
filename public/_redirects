@@ -71,3 +71,5 @@
 /can/macbook-pro-24gb-run-llama-3-3-8b /can/macbook-pro-24gb-run-llama-3-1-8b/ 301
 /can/cpu-only-16gb-ram-run-llama-3-3-8b/ /can/cpu-only-16gb-ram-run-llama-3-1-8b/ 301
 /can/cpu-only-16gb-ram-run-llama-3-3-8b /can/cpu-only-16gb-ram-run-llama-3-1-8b/ 301
+/vram-requirements/thedrummer-artemis-31b-v1-2/ /vram-requirements/artemis-31b/ 301
+/vram-requirements/thedrummer-artemis-31b-v1-2 /vram-requirements/artemis-31b/ 301
