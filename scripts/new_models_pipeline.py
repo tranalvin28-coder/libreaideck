@@ -51,6 +51,44 @@ def exists(repo_id: str) -> bool:
         return False
 
 
+def summarize_readme(text: str) -> str | None:
+    """First real prose paragraph of a model card, cleaned of markdown, max ~320 chars."""
+    text = re.sub(r"^---\n.*?\n---\n", "", text, flags=re.S)
+    text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    text = re.sub(r"```.*?```", "", text, flags=re.S)
+    for para in re.split(r"\n\s*\n", text):
+        p = para.strip()
+        if not p or p[0] in "#<!|[>-*0123456789" or p.startswith(("http", "**Note", "Note:", "Warning")):
+            continue
+        p = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", p)
+        p = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", p)
+        p = re.sub(r"<[^>]+>", "", p)
+        p = re.sub(r"[*_`]+", "", p)
+        p = re.sub(r"\s+", " ", p).strip()
+        if len(p) < 80 or p.lower().startswith(("license", "citation", "this model card", "this repository contains")):
+            continue
+        if len(p) > 320:
+            cut = p[:320]
+            end = max(cut.rfind(". "), cut.rfind("! "))
+            p = cut[: end + 1] if end > 120 else cut.rsplit(" ", 1)[0] + "…"
+        return p
+    return None
+
+
+def card_summary(repo: str) -> str | None:
+    try:
+        req = urllib.request.Request(f"https://huggingface.co/{repo}/raw/main/README.md", headers=UA)
+        with urllib.request.urlopen(req, timeout=25) as r:
+            return summarize_readme(r.read().decode("utf-8", "replace"))
+    except Exception:
+        return None
+
+
+def describe(org: str, params_b: float, moe: str, created: str, summary: str | None) -> str:
+    base = f"Open-weight model from {org} ({params_b:g}B parameters{moe}), published {created}."
+    return f"{summary} {base}" if summary else f"New {base[0].lower()}{base[1:]}"
+
+
 def slugify(name: str) -> str:
     s = name.lower()
     s = re.sub(r"-(instruct|it|chat|thinking|hf)$", "", s)
@@ -135,13 +173,14 @@ def build_entry(info: dict) -> dict | None:
         "cudaOnly": False,
         "ollamaCmd": ollama_cmd,
         "family": org,
-        "useCase": f"New open-weight model from {org} on Hugging Face ({params_b:g}B parameters{moe}), published {created}.",
+        "useCase": describe(org, params_b, moe, created, card_summary(repo)),
         "quantNote": (f"Estimated at about {q4} GB at Q4_K_M with an 8K context (weights + KV cache + runtime overhead). "
                       f"{'All weights must fit in memory even though only part is active per token. ' if active else ''}"
                       f"Figures are estimates from the model's published size and config."),
         "source": {"repo": f"https://huggingface.co/{repo}", "createdAt": created, "gguf": gguf},
         "golden": golden_for(q4),
         "addedAt": dt.date.today().isoformat(),
+        "cardChecked": True,
     }
     if active:
         e["activeParamsB"] = active
@@ -190,9 +229,25 @@ def main() -> int:
             have.add(e["slug"])
             added.append(e)
             print(f"[add] {e['slug']} ({e['paramsB']}B, kv {e['kvPer1kGB']} GB/1k) from {it['id']}")
-    if not added:
+    # Backfill model-card summaries for earlier entries that only have the generic line
+    backfilled = 0
+    for e in data["models"]:
+        if e.get("cardChecked"):
+            continue
+        repo = (e.get("source") or {}).get("repo", "").replace("https://huggingface.co/", "")
+        summ = card_summary(repo) if repo else None
+        if summ:
+            moe = (f", Mixture-of-Experts with about {e['activeParamsB']:g}B active per token"
+                   if e.get("activeParamsB") else "")
+            e["useCase"] = describe(e.get("family", ""), e["paramsB"], moe,
+                                    (e.get("source") or {}).get("createdAt", ""), summ)
+            backfilled += 1
+        e["cardChecked"] = True
+    if not added and not backfilled:
         print("No new models.")
         return 0
+    if backfilled:
+        print(f"[card] added model-card summaries to {backfilled} entries")
     data["updatedAt"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     AUTO.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     golden = set(GOLDEN_TXT.read_text(encoding="utf-8").split()) if GOLDEN_TXT.exists() else set()

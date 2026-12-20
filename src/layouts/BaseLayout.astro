@@ -24,7 +24,35 @@ const _trimWord = (str: string, max: number) => {
   const trimmed = (sp > max * 0.6 ? cut.slice(0, sp) : cut).replace(/\s*\([^)]*$/, "");
   return trimmed.replace(/[\s\-|,:;&+(]+$/, "") + "…";
 };
-const safeTitle = _trimWord(title, 66);
+// Shorten long titles by dropping whole trailing segments (" | Brand", " + Which GPUs Fit",
+// " (2026)", text after "?") instead of cutting mid-phrase with "…".
+const _trimTitle = (str: string, max: number) => {
+  let t = String(str || "").replace(/\s+/g, " ").trim();
+  if (t.length <= max) return t;
+  t = t.replace(/\s*\|\s*LibreAIDeck$/i, "");
+  const q = t.indexOf("? ");
+  if (q > 20 && q + 1 <= max) {
+    // "Can X Run Y? Yes (~16 tok/s)": keep the verdict, drop the trailing details
+    let v = t;
+    while (v.length > max && /\s\([^()]*\)?$/.test(v)) v = v.replace(/\s\([^()]*\)?$/, "");
+    return v.length <= max ? v : t.slice(0, q + 1);
+  }
+  const seps = [" | ", " + ", " — ", " – ", ": ", " & ", " (", ", "];
+  while (t.length > max) {
+    let cut = -1;
+    for (const sep of seps) {
+      const i = t.lastIndexOf(sep);
+      if (i > 20 && i > cut) cut = i;
+    }
+    if (cut < 0) break;
+    t = t.slice(0, cut).replace(/[\s,;:&+(—–-]+$/, "");
+  }
+  if (t.length <= max) return t;
+  const words = t.slice(0, max + 1).split(" ");
+  words.pop();
+  return words.join(" ").replace(/[\s,;:&+(—–-]+$/, "");
+};
+const safeTitle = _trimTitle(title, 66);
 const safeDescription = _trimWord(description, 158);
 
 ---

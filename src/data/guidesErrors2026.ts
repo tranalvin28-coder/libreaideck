@@ -309,7 +309,7 @@ export const ERROR_GUIDES_2026: GuideEntry[] = [
     slug: "fix-lm-studio-failed-to-load-model",
     title: "Fix LM Studio \"Failed to load model\"",
     metaTitle: "Fix LM Studio \"Failed to Load Model\" Error (2026 Checklist)",
-    metaDesc: "Fix LM Studio Failed to load model errors: lower GPU offload and context length, update the llama.cpp runtime, and verify GGUF compatibility.",
+    metaDesc: "Fix LM Studio \"Failed to load model\": out of memory, key not found in model (qwen4exp, gemma4), or check_tensor_dims. Update the runtime, lower GPU offload and context.",
     badge: "Troubleshooting · LM Studio",
     readTime: "4 min read",
     summary: "LM Studio fails to load a model for three main reasons: it does not fit in memory with your current GPU offload and context settings, the runtime is too old for a new model architecture, or the download is broken.",
@@ -343,6 +343,8 @@ export const ERROR_GUIDES_2026: GuideEntry[] = [
       }
     ],
     relatedLinks: [
+      { label: "Error says \"key not found in model\"? (qwen4exp, gemma4, deepseek41)", href: "/guides/fix-ollama-key-not-found-in-model/" },
+      { label: "Fix qwen4exp.context_length (Qwen4)", href: "/guides/fix-key-not-found-qwen4exp-context-length/" },
       { label: "LM Studio tool page", href: "/tool/lm-studio/" },
       { label: "Model VRAM requirements", href: "/vram-requirements/" },
       { label: "Ollama vs LM Studio speed tuning", href: "/guides/speed-up-ollama-lm-studio-flash-attention-kv-cache/" }
