@@ -10,14 +10,22 @@ HOST = "libreaideck.com"
 KEY = "feaf625eaa1c411da29dd49933b8eae5"
 
 
+def _diff(path):
+    return subprocess.run(["git", "diff", "-U0", "--", path], capture_output=True, text=True).stdout
+
+
 def new_urls():
-    diff = subprocess.run(["git", "diff", "-U0", "--", "golden-can-urls.txt", "src/data/autoModels.json"],
-                          capture_output=True, text=True).stdout
-    urls = set(re.findall(r"^\+(https://libreaideck\.com/\S+)$", diff, re.M))
-    for slug in re.findall(r'^\+\s*"slug":\s*"([^"]+)"', diff, re.M):
+    urls = set(re.findall(r"^\+(https://libreaideck\.com/\S+)$", _diff("golden-can-urls.txt"), re.M))
+    models = re.findall(r'^\+\s*"slug":\s*"([^"]+)"', _diff("src/data/autoModels.json"), re.M)
+    for slug in models:
         urls.add(f"https://{HOST}/vram-requirements/{slug}/")
-    if urls:
+    if models:
         urls.add(f"https://{HOST}/vram-requirements/")
+    errs = re.findall(r'^\+\s*"slug":\s*"(key-not-found-[^"]+)"', _diff("src/data/archErrors.json"), re.M)
+    for slug in errs:
+        urls.add(f"https://{HOST}/errors/{slug}/")
+    if errs:
+        urls.add(f"https://{HOST}/errors/")
     return sorted(urls)
 
 

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import archData from "../../data/archErrors.json";
 import {
   HARDWARE_LIST,
   MODEL_LIST,
@@ -21,6 +22,9 @@ interface Props {
 
 const { model } = Astro.props;
 const isLLM = model.type === "llm";
+const loadError = (((archData as any).archs ?? []) as any[]).find((a) =>
+  (a.models ?? []).some((m: any) => m.slugGuess === model.slug || (model.slug.length > 6 && m.slugGuess.startsWith(model.slug))));
+const loadErrorHref = loadError ? (loadError.manualGuide ?? `/errors/${loadError.slug}/`) : null;
 const q4 = calcFootprint(model, 0.59, 8192);
 const quantRows = QUANT_OPTIONS.map((q) => ({ ...q, ...calcFootprint(model, q.mult, 8192) }));
 const ctxRows = isLLM
@@ -104,6 +108,9 @@ const related = MODEL_LIST.filter((m) => m.slug !== model.slug && m.type === mod
         {cheapestSmooth ? <> The smallest card in our list that runs it fully in memory is the <a href={`/gpu/${cheapestSmooth.hw.slug}/`} class="text-emerald-400 hover:underline font-semibold">{cheapestSmooth.hw.name}</a>.</> : <> No single consumer GPU in our list fits it at Q4.</>}
       </p>
       <p class="text-xs text-slate-400 mt-2">Use case: {model.useCase}</p>
+      {loadErrorHref && (
+        <p class="text-sm mt-3 text-rose-300">Getting <code>key not found in model: {loadError.arch}.context_length</code> when you load it? <a href={loadErrorHref} class="underline hover:text-rose-200">Here is the fix</a>.</p>
+      )}
     </header>
 
     <section class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 mb-8">
