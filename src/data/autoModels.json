@@ -196,7 +196,67 @@
       "cardChecked": true,
       "sourceType": "gguf-demand",
       "activeParamsB": 7.0
+    },
+    {
+      "slug": "hy-mt-2-7b",
+      "name": "Hy MT2 7B (7.5B)",
+      "shortName": "Hy MT2 7B",
+      "paramsB": 7.5,
+      "kvPer1kGB": 0.067,
+      "type": "llm",
+      "cudaOnly": false,
+      "ollamaCmd": "ollama run hf.co/tencent/Hy-MT2-7B-GGUF:Q4_K_M",
+      "family": "tencent",
+      "useCase": "Hy-MT2 is a family of “fast-thinking” multilingual translation models designed for complex real-world scenarios. It includes three model sizes: 1.8B, 7B, and 30B-A3B (MoE), all of which support translation among 33 languages and effectively follow translation instructions in multiple languages. Open-weight model from tencent (7.5B parameters), published 2026-05-20.",
+      "quantNote": "Estimated at about 5.8 GB at Q4_K_M with an 8K context (weights + KV cache + runtime overhead). One of the most-downloaded GGUFs on Hugging Face (1,459,295 downloads in 30 days); KV cache is estimated from model size.",
+      "source": {
+        "repo": "https://huggingface.co/tencent/Hy-MT2-7B-GGUF",
+        "createdAt": "2026-05-20",
+        "gguf": "tencent/Hy-MT2-7B-GGUF",
+        "architecture": "hunyuan-dense",
+        "contextLength": 262144
+      },
+      "golden": [
+        "rtx-4060-8gb",
+        "rtx-3060-12gb",
+        "rtx-4060-ti-16gb",
+        "rtx-3090-24gb",
+        "macbook-pro-24gb"
+      ],
+      "addedAt": "2026-12-21",
+      "cardChecked": true,
+      "sourceType": "gguf-demand"
+    },
+    {
+      "slug": "ornith-1-5-122b",
+      "name": "Ornith 1.5 122B (124.6B)",
+      "shortName": "Ornith 1.5 122B",
+      "paramsB": 124.6,
+      "kvPer1kGB": 0.07,
+      "type": "llm",
+      "cudaOnly": false,
+      "ollamaCmd": "ollama run hf.co/unsloth/Ornith-1.5-122B-GGUF:Q4_K_M",
+      "family": "unsloth",
+      "useCase": "Chirp Chirp! 🐦 We are introducing Ornith-1.5, a major step toward building foundation models through end-to-end self-improvement. Open-weight model from unsloth (124.6B parameters), published 2026-10-20.",
+      "quantNote": "Estimated at about 74.9 GB at Q4_K_M with an 8K context (weights + KV cache + runtime overhead). One of the most-downloaded GGUFs on Hugging Face (1,365,706 downloads in 30 days); KV cache is estimated from model size.",
+      "source": {
+        "repo": "https://huggingface.co/unsloth/Ornith-1.5-122B-GGUF",
+        "createdAt": "2026-10-20",
+        "gguf": "unsloth/Ornith-1.5-122B-GGUF",
+        "architecture": "qwen35moe",
+        "contextLength": 262144
+      },
+      "golden": [
+        "dual-rtx-3090-48gb",
+        "mac-studio-64gb",
+        "mac-studio-128gb",
+        "dgx-spark-128gb",
+        "rtx-3090-24gb"
+      ],
+      "addedAt": "2026-12-21",
+      "cardChecked": true,
+      "sourceType": "gguf-demand"
     }
   ],
-  "updatedAt": "2026-12-20T11:11:20Z"
+  "updatedAt": "2026-12-21T02:21:28Z"
 }
