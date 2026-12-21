@@ -40,7 +40,7 @@ jobs:
       - name: Check if model data changed
         id: diff
         run: |
-          if git diff --quiet src/data/autoModels.json golden-can-urls.txt src/data/archErrors.json; then
+          if git diff --quiet src/data/autoModels.json golden-can-urls.txt src/data/archErrors.json public/_redirects; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -104,7 +104,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/data/autoModels.json golden-can-urls.txt src/data/archErrors.json
+          git add src/data/autoModels.json golden-can-urls.txt src/data/archErrors.json public/_redirects
           git commit -m "chore(models): add new models and architecture error pages [skip ci]"
           # Another run may have pushed meanwhile (e.g. two manual runs): rebase, then push
           git pull --rebase -X theirs origin main || { git rebase --abort; echo "::warning::rebase failed, data will be regenerated next run"; exit 0; }

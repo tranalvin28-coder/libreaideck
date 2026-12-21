@@ -25,6 +25,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 AUTO = ROOT / "src" / "data" / "autoModels.json"
 CAN_MATRIX = ROOT / "src" / "data" / "canMatrix.ts"
 GOLDEN_TXT = ROOT / "golden-can-urls.txt"
+REDIRECTS = ROOT / "public" / "_redirects"
 
 ORGS = ["Qwen", "google", "meta-llama", "deepseek-ai", "mistralai", "openai", "microsoft",
         "nvidia", "ibm-granite", "zai-org", "moonshotai", "MiniMaxAI", "allenai", "LiquidAI"]
@@ -123,7 +124,42 @@ def existing_slugs() -> set[str]:
     txt = CAN_MATRIX.read_text(encoding="utf-8")
     slugs = set(re.findall(r'slug: "([a-z0-9-]+)"', txt))
     if AUTO.exists():
-        slugs |= {m["slug"] for m in json.loads(AUTO.read_text(encoding="utf-8")).get("models", [])}
+        data = json.loads(AUTO.read_text(encoding="utf-8"))
+        slugs |= {m["slug"] for m in data.get("models", [])}
+        slugs |= set(data.get("removed", []))  # retired models are never added again
+    return slugs
+
+
+def hardware_slugs() -> list[str]:
+    txt = CAN_MATRIX.read_text(encoding="utf-8")
+    i = txt.index("export const HARDWARE_LIST")
+    return re.findall(r'slug: "([a-z0-9-]+)"', txt[i:txt.index("];", i)])
+
+
+def retire(data: dict, slugs: set[str], why: str) -> set[str]:
+    """Delete models whose pages are not worth indexing: drop them from autoModels.json, remember them in
+    "removed" so they are never re-added, drop their golden URLs, and 301 their old URLs to the hub pages."""
+    slugs = {e["slug"] for e in data["models"] if e["slug"] in slugs}
+    if not slugs:
+        return set()
+    data["models"] = [e for e in data["models"] if e["slug"] not in slugs]
+    data["removed"] = sorted(set(data.get("removed", [])) | slugs)
+    hw = hardware_slugs()
+    lines = []
+    for sl in sorted(slugs):
+        lines += [f"/vram-requirements/{sl}/ /vram-requirements/ 301", f"/vram-requirements/{sl} /vram-requirements/ 301"]
+        for h in hw:
+            lines += [f"/can/{h}-run-{sl}/ /can/ 301", f"/can/{h}-run-{sl} /can/ 301"]
+    old = REDIRECTS.read_text(encoding="utf-8") if REDIRECTS.exists() else ""
+    have = set(old.splitlines())
+    new = [l for l in lines if l not in have]
+    if new:
+        REDIRECTS.write_text(old.rstrip("\n") + "\n" + f"# retired models ({why})\n" + "\n".join(new) + "\n", encoding="utf-8")
+    if GOLDEN_TXT.exists():
+        keep = [u for u in GOLDEN_TXT.read_text(encoding="utf-8").split()
+                if not any(u.endswith(f"-run-{sl}/") or u.endswith(f"/{sl}/") for sl in slugs)]
+        GOLDEN_TXT.write_text("\n".join(keep) + "\n", encoding="utf-8")
+    print(f"[retire] {sorted(slugs)}: {why}")
     return slugs
 
 
@@ -327,6 +363,13 @@ def enforce_existing(data: dict) -> set[str]:
     Failing models keep their /vram-requirements/ page but get no indexable /can/ pairs;
     passing models are trimmed to GOLDEN_PER_MODEL pairs. Returns the golden URLs to drop."""
     drop: set[str] = set()
+    failing = set()
+    for e in data["models"]:
+        if not quality_ok(e, []):
+            failing.add(e["slug"])
+    if failing:
+        retire(data, failing, "failed the SEO gate: no model-card text or no trusted GGUF build")
+        drop.add("retired")
     for e in data["models"]:
         old = list(e.get("golden") or [])
         why: list[str] = []
