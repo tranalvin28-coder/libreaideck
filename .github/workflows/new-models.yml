@@ -34,7 +34,7 @@ jobs:
       - name: Find new model architectures (load-error pages)
         env:
           LLAMA_CPP_DIR: /tmp/llama.cpp
-          ARCH_MAX_NEW: ${{ github.event_name == 'workflow_dispatch' && '10' || '4' }}
+          ARCH_MAX_NEW: '1'
         run: python3 scripts/arch_errors_pipeline.py || echo "::warning::architecture pipeline failed, continuing"
 
       - name: Check if model data changed

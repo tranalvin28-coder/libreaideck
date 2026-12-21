@@ -32,7 +32,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT = ROOT / "src" / "data" / "archErrors.json"
 LLAMA = pathlib.Path(os.environ.get("LLAMA_CPP_DIR", "/tmp/llama.cpp"))
 MIN_DOWNLOADS = int(os.environ.get("ARCH_MIN_DOWNLOADS", "300000"))
-MAX_NEW = int(os.environ.get("ARCH_MAX_NEW", "4"))
+MAX_NEW = int(os.environ.get("ARCH_MAX_NEW", "1"))
 MAX_AGE_DAYS = 400
 
 # Architectures that already have a hand-written guide: listed on the hub, no generated page.

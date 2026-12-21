@@ -33,7 +33,10 @@ SKIP_NAME = re.compile(r"(gguf|awq|gptq|fp8|fp4|nvfp4|int4|int8|w4a16|mlx|onnx|e
 MAX_AGE_DAYS = 21
 MIN_LIKES = 30
 MAX_PARAMS_B = 80
-MAX_NEW = 3
+MAX_NEW = 1            # at most ONE new model per day, from either source
+MAX_AUTO_MODELS = 40   # hard cap on auto-added models; past it nothing new is added
+GOLDEN_PER_MODEL = 2   # indexable /can/ pages per new model (the two most-searched GPUs for its size)
+MIN_SUMMARY_CHARS = 120  # model-card summary needed, so the page has text of its own (not thin)
 UA = {"User-Agent": "LibreAIDeck-NewModels/1.0 (+https://libreaideck.com)", "Accept": "application/json"}
 
 
@@ -125,16 +128,53 @@ def existing_slugs() -> set[str]:
 
 
 def golden_for(total_q4: float) -> list[str]:
+    return _golden_all(total_q4)[:GOLDEN_PER_MODEL]
+
+
+def _golden_all(total_q4: float) -> list[str]:
     if total_q4 > 120:
         return ["mac-studio-512gb", "mac-studio-128gb", "rtx-4090-24gb"]
     if total_q4 > 40:
         return ["dual-rtx-3090-48gb", "mac-studio-64gb", "mac-studio-128gb", "dgx-spark-128gb", "rtx-3090-24gb"]
-    hw = ["rtx-3060-12gb", "rtx-4060-ti-16gb", "rtx-3090-24gb", "macbook-pro-24gb"]
+    hw = ["rtx-3060-12gb", "macbook-pro-24gb", "rtx-4060-ti-16gb", "rtx-3090-24gb"]
     if total_q4 <= 9:
-        hw.insert(0, "rtx-4060-8gb")
+        hw = ["rtx-4060-8gb", "rtx-3060-12gb", "macbook-pro-24gb", "rtx-3090-24gb"]
+    elif total_q4 > 16:
+        hw = ["rtx-3090-24gb", "macbook-pro-24gb", "rtx-4090-24gb"]
     if total_q4 > 22:
         hw.append("rtx-5090-32gb")
     return hw
+
+
+def base_key(slug: str) -> str:
+    """Slug with release suffixes removed, so 'qwen-3-4b-instruct-2507' and 'qwen-3-4b' count as the same model."""
+    k = re.sub(r"-(instruct|it|chat|thinking|hf|preview|exp|base|latest)\b", "", slug)
+    k = re.sub(r"-(\d{4}|\d{6})$", "", k)          # date stamps like -2507, -1214
+    k = re.sub(r"-v-?\d+(-\d+)?$", "", k)           # trailing version tags
+    return k.strip("-")
+
+
+def is_duplicate(slug: str, have: set[str]) -> bool:
+    k = base_key(slug)
+    for h in have:
+        hk = base_key(h)
+        if k == hk or (len(hk) > 8 and (k.startswith(hk + "-") or hk.startswith(k + "-"))):
+            return True
+    return False
+
+
+def quality_ok(e: dict, reason: list[str]) -> bool:
+    """SEO gate: a new model only gets pages if they will have real, model-specific content."""
+    src = e.get("source") or {}
+    use = e.get("useCase", "")
+    summary = use.split(" Open-weight model from ")[0] if " Open-weight model from " in use else ""
+    if len(summary) < MIN_SUMMARY_CHARS:
+        reason.append("no model-card summary (page would be thin)")
+    if not src.get("gguf"):
+        reason.append("no GGUF build from a trusted quantizer yet (few people can run it locally)")
+    if not e.get("kvPer1kGB") or not e.get("paramsB"):
+        reason.append("missing size data")
+    return not reason
 
 
 def build_entry(info: dict) -> dict | None:
@@ -203,7 +243,7 @@ NON_LLM_ARCH = re.compile(r"(wan|flux|image|lumina|ltxv|audio|parakeet|whisper|t
                           r"controlvector|hyvid|pig|krea|seedvr|sortformer|voxtral|canary|deberta|dflash|eagle|"
                           r"omnivoice|acestep|mert|yue|sanotts|birefnet|xtts|voxcpm|moss)", re.I)
 GGUF_MIN_DOWNLOADS = 300_000
-GGUF_MAX_NEW = 2
+GGUF_MAX_NEW = 1
 
 
 def clean_gguf_name(repo_id: str) -> str:
@@ -282,6 +322,28 @@ def gguf_entry(c: dict) -> dict:
     return e
 
 
+def enforce_existing(data: dict) -> set[str]:
+    """Re-check every auto-added model against the SEO gate on each run.
+    Failing models keep their /vram-requirements/ page but get no indexable /can/ pairs;
+    passing models are trimmed to GOLDEN_PER_MODEL pairs. Returns the golden URLs to drop."""
+    drop: set[str] = set()
+    for e in data["models"]:
+        old = list(e.get("golden") or [])
+        why: list[str] = []
+        if quality_ok(e, why):
+            q4 = round(e["paramsB"] * 0.59 + e["kvPer1kGB"] * 8.192 + 0.8, 1)
+            new = golden_for(q4)
+            e.pop("seoHold", None)
+        else:
+            new = []
+            e["seoHold"] = "; ".join(why)
+        if new != old:
+            e["golden"] = new
+            drop |= {f"https://libreaideck.com/can/{hw}-run-{e['slug']}/" for hw in old if hw not in new}
+            print(f"[seo gate] {e['slug']}: indexed pairs {len(old)} -> {len(new)}" + (f" ({e['seoHold']})" if not new else ""))
+    return drop
+
+
 def main() -> int:
     now = dt.datetime.now(dt.timezone.utc)
     have = existing_slugs()
@@ -306,7 +368,11 @@ def main() -> int:
             cands.append(it)
     cands.sort(key=lambda x: -int(x.get("likes") or 0))
     data = json.loads(AUTO.read_text(encoding="utf-8")) if AUTO.exists() else {"models": []}
+    gated_drop = enforce_existing(data)
     added = []
+    if len(data["models"]) >= MAX_AUTO_MODELS:
+        print(f"[cap] {len(data['models'])} auto models already (cap {MAX_AUTO_MODELS}); adding nothing.")
+        cands = []
     for it in cands:
         if len(added) >= MAX_NEW:
             break
@@ -317,7 +383,14 @@ def main() -> int:
             continue
         info.setdefault("id", it["id"])
         e = build_entry(info)
-        if e and e["slug"] not in have:
+        why: list[str] = []
+        if not e or is_duplicate(e["slug"], have):
+            print(f"[skip dup/invalid] {it['id']}")
+            continue
+        if not quality_ok(e, why):
+            print(f"[skip quality] {it['id']}: {'; '.join(why)}")
+            continue
+        if e["slug"] not in have:
             data["models"].append(e)
             have.add(e["slug"])
             added.append(e)
@@ -333,10 +406,17 @@ def main() -> int:
 
     # Source 2: popular GGUFs that still have no page
     n_gguf = 0
-    for c in gguf_candidates(have):
+    for c in ([] if added or len(data["models"]) >= MAX_AUTO_MODELS else gguf_candidates(have)):
         if n_gguf >= GGUF_MAX_NEW:
             break
         e = gguf_entry(c)
+        why = []
+        if is_duplicate(e["slug"], have):
+            print(f"[skip dup] {c['repo']}")
+            continue
+        if not quality_ok(e, why):
+            print(f"[skip quality] {c['repo']}: {'; '.join(why)}")
+            continue
         data["models"].append(e)
         have.add(e["slug"])
         added.append(e)
@@ -357,7 +437,7 @@ def main() -> int:
                                     (e.get("source") or {}).get("createdAt", ""), summ)
             backfilled += 1
         e["cardChecked"] = True
-    if not added and not backfilled and not removed_slugs:
+    if not added and not backfilled and not removed_slugs and not gated_drop:
         print("No new models.")
         return 0
     if backfilled:
@@ -367,6 +447,9 @@ def main() -> int:
     if removed_slugs and GOLDEN_TXT.exists():
         keep = [u for u in GOLDEN_TXT.read_text(encoding="utf-8").split()
                 if not any(u.endswith(f"-run-{sl}/") or u.endswith(f"/{sl}/") for sl in removed_slugs)]
+        GOLDEN_TXT.write_text("\n".join(keep) + "\n", encoding="utf-8")
+    if gated_drop and GOLDEN_TXT.exists():
+        keep = [u for u in GOLDEN_TXT.read_text(encoding="utf-8").split() if u not in gated_drop]
         GOLDEN_TXT.write_text("\n".join(keep) + "\n", encoding="utf-8")
     golden = set(GOLDEN_TXT.read_text(encoding="utf-8").split()) if GOLDEN_TXT.exists() else set()
     new_urls = [f"https://libreaideck.com/can/{hw}-run-{e['slug']}/" for e in added for hw in e["golden"]]
