@@ -277,3 +277,6 @@ https://libreaideck.com/can/dual-rtx-3090-48gb-run-nemochonk-nano-95b-a7b-previe
 https://libreaideck.com/can/mac-studio-64gb-run-nemochonk-nano-95b-a7b-preview/
 https://libreaideck.com/vram-requirements/deepseek-v4-1-flash-1214/
 https://libreaideck.com/vram-requirements/nemochonk-nano-95b-a7b-preview/
+https://libreaideck.com/can/rtx-4060-8gb-run-qwen-2-5-1-5b/
+https://libreaideck.com/can/rtx-3060-12gb-run-qwen-2-5-1-5b/
+https://libreaideck.com/vram-requirements/qwen-2-5-1-5b/

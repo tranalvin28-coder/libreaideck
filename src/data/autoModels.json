@@ -105,9 +105,36 @@
       "cardChecked": true,
       "sourceType": "gguf-demand",
       "activeParamsB": 7.0
+    },
+    {
+      "slug": "qwen-2-5-1-5b",
+      "name": "Qwen2.5 1.5B (1.8B)",
+      "shortName": "Qwen2.5 1.5B",
+      "paramsB": 1.8,
+      "kvPer1kGB": 0.04,
+      "type": "llm",
+      "cudaOnly": false,
+      "ollamaCmd": "ollama run hf.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF:Q4_K_M",
+      "family": "Qwen",
+      "useCase": "Qwen2.5 is the latest series of Qwen large language models. For Qwen2.5, we release a number of base language models and instruction-tuned language models ranging from 0.5 to 72 billion parameters. Qwen2.5 brings the following improvements upon Qwen2: Open-weight model from Qwen (1.8B parameters), published 2024-09-17.",
+      "quantNote": "Estimated at about 2.2 GB at Q4_K_M with an 8K context (weights + KV cache + runtime overhead). One of the most-downloaded GGUFs on Hugging Face (1,351,806 downloads in 30 days); KV cache is estimated from model size.",
+      "source": {
+        "repo": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+        "createdAt": "2024-09-17",
+        "gguf": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+        "architecture": "qwen2",
+        "contextLength": 8192
+      },
+      "golden": [
+        "rtx-4060-8gb",
+        "rtx-3060-12gb"
+      ],
+      "addedAt": "2026-12-22",
+      "cardChecked": true,
+      "sourceType": "gguf-demand"
     }
   ],
-  "updatedAt": "2026-12-21T02:21:28Z",
+  "updatedAt": "2026-12-22T02:13:09Z",
   "removed": [
     "hy-mt-2-7b",
     "molmo-3-8b",
