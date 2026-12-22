@@ -1,8 +1,3 @@
-# Permanent 301 trailing-slash normalization for LibreAIDeck
-/alternatives/:slug /alternatives/:slug/ 301
-/tool/:slug /tool/:slug/ 301
-/vram/:tier /vram/:tier/ 301
-/compare/:slug /compare/:slug/ 301
 /alternatives /alternatives/ 301
 /compare /compare/ 301
 /can-i-run-it /can-i-run-it/ 301
@@ -20,14 +15,8 @@
 
 # Sitemap lives at /sitemap-index.xml
 /sitemap.xml /sitemap-index.xml 301
-
-# Old URL structure (seen as 404 in Search Console) -> current pages
-/tools/:slug/ /tool/:slug/ 301
-/tools/:slug /tool/:slug/ 301
 /tools/ /best-offline-ai-tools/ 301
 /tools /best-offline-ai-tools/ 301
-/alternative-to/:slug/ /alternatives/:slug/ 301
-/alternative-to/:slug /alternatives/:slug/ 301
 /alternative-to/ /alternatives/ 301
 /alternative-to /alternatives/ 301
 /vram/12gb/ /best-offline-ai-for-rtx-3060-12gb/ 301
@@ -40,10 +29,6 @@
 /vram/4gb /best-offline-ai-for-4gb-vram/ 301
 /best-offline-ai-for-8gb-vram/ /vram/8gb/ 301
 /best-offline-ai-for-8gb-vram /vram/8gb/ 301
-/alternatives/:slug// /alternatives/:slug/ 301
-/tool/:slug// /tool/:slug/ 301
-/vram/:tier// /vram/:tier/ 301
-/compare/:slug// /compare/:slug/ 301
 /alternatives/dall-e/ /alternatives/dall-e-3/ 301
 /alternatives/kling/ /alternatives/kling-ai/ 301
 /alternatives/tripo/ /alternatives/tripo-ai/ 301
@@ -295,3 +280,21 @@
 /can/dgx-spark-128gb-run-sico-gui-4b /can/ 301
 /can/mac-studio-512gb-run-sico-gui-4b/ /can/ 301
 /can/mac-studio-512gb-run-sico-gui-4b /can/ 301
+
+
+# Dynamic rules (placeholders) last: Cloudflare counts every rule after the first dynamic one toward the 100 dynamic-rule limit
+# Permanent 301 trailing-slash normalization for LibreAIDeck
+/alternatives/:slug /alternatives/:slug/ 301
+/tool/:slug /tool/:slug/ 301
+/vram/:tier /vram/:tier/ 301
+/compare/:slug /compare/:slug/ 301
+
+# Old URL structure (seen as 404 in Search Console) -> current pages
+/tools/:slug/ /tool/:slug/ 301
+/tools/:slug /tool/:slug/ 301
+/alternative-to/:slug/ /alternatives/:slug/ 301
+/alternative-to/:slug /alternatives/:slug/ 301
+/alternatives/:slug// /alternatives/:slug/ 301
+/tool/:slug// /tool/:slug/ 301
+/vram/:tier// /vram/:tier/ 301
+/compare/:slug// /compare/:slug/ 301

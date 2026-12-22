@@ -154,7 +154,13 @@ def retire(data: dict, slugs: set[str], why: str) -> set[str]:
     have = set(old.splitlines())
     new = [l for l in lines if l not in have]
     if new:
-        REDIRECTS.write_text(old.rstrip("\n") + "\n" + f"# retired models ({why})\n" + "\n".join(new) + "\n", encoding="utf-8")
+        block = f"# retired models ({why})\n" + "\n".join(new) + "\n"
+        marker = "# Dynamic rules (placeholders) last"
+        if marker in old:  # static rules must stay above the dynamic block (Cloudflare 100 dynamic-rule limit)
+            i = old.index(marker)
+            REDIRECTS.write_text(old[:i].rstrip("\n") + "\n" + block + "\n" + old[i:], encoding="utf-8")
+        else:
+            REDIRECTS.write_text(old.rstrip("\n") + "\n" + block, encoding="utf-8")
     if GOLDEN_TXT.exists():
         keep = [u for u in GOLDEN_TXT.read_text(encoding="utf-8").split()
                 if not any(u.endswith(f"-run-{sl}/") or u.endswith(f"/{sl}/") for sl in slugs)]
