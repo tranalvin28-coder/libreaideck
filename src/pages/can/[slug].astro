@@ -57,6 +57,9 @@ const verdictShort =
       : verdict === "cuda_only"
         ? `No — ${model.shortName} requires an NVIDIA CUDA GPU and does not run natively on ${hw.shortName}.`
         : `No — ${model.shortName} (Q4_K_M) requires ${q4.totalGB} GB, exceeding ${hw.shortName}'s ${hw.usableGB} GB usable ceiling by ${(q4.totalGB - hw.usableGB).toFixed(1)} GB.`;
+// Bing flags short descriptions: add what the page covers when the verdict alone is short.
+const metaDescription = verdictShort.length >= 120 ? verdictShort
+  : [`${verdictShort} VRAM at each quantization, expected speed and setup settings.`, `${verdictShort} VRAM by quantization and speed.`].find((d) => d.length <= 160) ?? verdictShort;
 
 const faqItems = [
   { q: `Can ${hw.name} run ${model.name} locally?`, a: verdictShort },
@@ -136,7 +139,7 @@ const barColor =
   verdict === "smooth" ? "bg-emerald-400" : verdict === "tight" ? "bg-amber-400" : "bg-rose-500";
 ---
 
-<BaseLayout title={pageTitle} description={verdictShort} noindex={!isGolden}>
+<BaseLayout title={pageTitle} description={metaDescription} noindex={!isGolden}>
   <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
   <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
 
