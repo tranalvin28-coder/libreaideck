@@ -331,6 +331,12 @@ for (const m of ((autoModels as any).models ?? []) as Array<{ slug: string; gold
   for (const hw of m.golden ?? []) GOLDEN_SLUGS.add(`${hw}-run-${m.slug}`);
 }
 
+// Only golden pairs get a /can/ page (Dec 24, 2026): the other hardware x model pairs were noindex and are no longer built.
+// Use canHref() for every link to a pair so a missing page links to the model's VRAM page instead.
+export function canHref(hwSlug: string, modelSlug: string): string {
+  return GOLDEN_SLUGS.has(`${hwSlug}-run-${modelSlug}`) ? `/can/${hwSlug}-run-${modelSlug}/` : `/vram-requirements/${modelSlug}/`;
+}
+
 export function isGoldenPair(hwSlug: string, modelSlug: string): boolean {
   return GOLDEN_SLUGS.has(`${hwSlug}-run-${modelSlug}`);
 }

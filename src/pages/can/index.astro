@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { HARDWARE_LIST, MODEL_LIST, evaluatePair } from "../../data/canMatrix";
+import { canHref, HARDWARE_LIST, MODEL_LIST, evaluatePair } from "../../data/canMatrix";
 ---
 
 <BaseLayout
@@ -37,7 +37,7 @@ import { HARDWARE_LIST, MODEL_LIST, evaluatePair } from "../../data/canMatrix";
                     : "bg-rose-500";
               return (
                 <a
-                  href={`/can/${hw.slug}-run-${m.slug}/`}
+                  href={canHref(hw.slug, m.slug)}
                   class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-950/80 hover:bg-slate-800 border border-slate-800 text-xs transition"
                 >
                   <span class="text-slate-200 truncate">{m.shortName}</span>

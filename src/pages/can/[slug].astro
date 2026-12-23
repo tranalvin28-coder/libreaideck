@@ -8,6 +8,7 @@ import {
   getNeighborComparisons,
   getActionPlan,
   isGoldenPair,
+  canHref,
   type HardwareSpec,
   type ModelSpec,
 } from "../../data/canMatrix";
@@ -16,6 +17,7 @@ export async function getStaticPaths() {
   const paths = [];
   for (const hw of HARDWARE_LIST) {
     for (const model of MODEL_LIST) {
+      if (!isGoldenPair(hw.slug, model.slug)) continue;
       paths.push({
         params: { slug: `${hw.slug}-run-${model.slug}` },
         props: { hw, model },
@@ -409,7 +411,7 @@ const barColor =
                   {c.isCurrent ? (
                     <span class="text-emerald-300">{c.hw.shortName} (Current)</span>
                   ) : (
-                    <a href={`/can/${c.hw.slug}-run-${model.slug}/`} class="text-sky-400 hover:underline">{c.hw.shortName}</a>
+                    <a href={canHref(c.hw.slug, model.slug)} class="text-sky-400 hover:underline">{c.hw.shortName}</a>
                   )}
                 </td>
                 <td class="px-4 py-3">{c.hw.usableGB} GB</td>
@@ -432,7 +434,7 @@ const barColor =
         <h2 class="text-xl font-bold mb-3">Best Models Verified to Run Smoothly on {hw.shortName}</h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           {alternatives.map(({ model: alt, ev }) => (
-            <a href={`/can/${hw.slug}-run-${alt.slug}/`} class="block bg-slate-900/80 hover:bg-slate-800/80 border border-slate-800 rounded-xl p-4 transition">
+            <a href={canHref(hw.slug, alt.slug)} class="block bg-slate-900/80 hover:bg-slate-800/80 border border-slate-800 rounded-xl p-4 transition">
               <div class="flex items-center justify-between gap-2 mb-1.5">
                 <span class="font-bold text-white text-sm">{alt.shortName}</span>
                 <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">{ev.q4.totalGB} GB</span>
@@ -466,7 +468,7 @@ const barColor =
         <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-3">More Models on {hw.shortName}</h3>
         <ul class="space-y-2 text-sm">
           {sameHwLinks.map((m) => (
-            <li><a href={`/can/${hw.slug}-run-${m.slug}/`} class="text-emerald-400 hover:underline">Can {hw.shortName} run {m.shortName}? →</a></li>
+            <li><a href={canHref(hw.slug, m.slug)} class="text-emerald-400 hover:underline">Can {hw.shortName} run {m.shortName}? →</a></li>
           ))}
         </ul>
       </div>
@@ -474,7 +476,7 @@ const barColor =
         <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-3">{model.shortName} on Other Hardware</h3>
         <ul class="space-y-2 text-sm">
           {sameModelLinks.map((h) => (
-            <li><a href={`/can/${h.slug}-run-${model.slug}/`} class="text-emerald-400 hover:underline">Can {h.shortName} run {model.shortName}? →</a></li>
+            <li><a href={canHref(h.slug, model.slug)} class="text-emerald-400 hover:underline">Can {h.shortName} run {model.shortName}? →</a></li>
           ))}
         </ul>
       </div>

@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import archData from "../../data/archErrors.json";
-import {
+import { canHref,
   HARDWARE_LIST,
   MODEL_LIST,
   QUANT_OPTIONS,
@@ -166,7 +166,7 @@ const related = MODEL_LIST.filter((m) => m.slug !== model.slug && m.type === mod
               return (
                 <tr class="border-t border-slate-800">
                   <td class="py-2 pr-4">
-                    <a href={`/can/${hw.slug}-run-${model.slug}/`} class="text-emerald-400 hover:underline">{hw.name}</a> <a href={`/gpu/${hw.slug}/`} class="ml-1.5 text-[11px] text-slate-400 hover:text-sky-400">(specs)</a>
+                    <a href={canHref(hw.slug, model.slug)} class="text-emerald-400 hover:underline">{hw.name}</a> <a href={`/gpu/${hw.slug}/`} class="ml-1.5 text-[11px] text-slate-400 hover:text-sky-400">(specs)</a>
                   </td>
                   <td class="py-2 pr-4 font-mono text-slate-300">{hw.usableGB} GB</td>
                   <td class="py-2 pr-4"><span class={`px-2 py-0.5 rounded text-xs font-semibold ${cls}`}>{label}</span></td>
