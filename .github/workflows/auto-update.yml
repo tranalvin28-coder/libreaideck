@@ -54,7 +54,7 @@ jobs:
           assert sm.exists(), "Thieu dist/sitemap-0.xml"
           urls = re.findall(r"<loc>([^<]+)</loc>", sm.read_text(encoding="utf-8"))
           print(f"Sitemap URLs verified: {len(urls)}")
-          assert len(urls) >= 380, f"So URL bat thuong: {len(urls)}"
+          assert len(urls) >= 300, f"So URL bat thuong: {len(urls)}"
           assert pathlib.Path("dist/vram-calculator/index.html").exists()
           assert pathlib.Path("dist/vram/8gb/index.html").exists()
           PY

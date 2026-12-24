@@ -389,7 +389,7 @@ def enforce_existing(data: dict) -> set[str]:
         if new != old:
             e["golden"] = new
             drop |= {f"https://libreaideck.com/can/{hw}-run-{e['slug']}/" for hw in old if hw not in new}
-            print(f"[seo gate] {e['slug']}: indexed pairs {len(old)} -> {len(new)}" + (f" ({e['seoHold']})" if not new else ""))
+            print(f"[seo gate] {e['slug']}: indexed pairs {len(old)} -> {len(new)}" + (f" ({e['seoHold']})" if e.get("seoHold") else ""))
     return drop
 
 
