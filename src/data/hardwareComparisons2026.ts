@@ -249,7 +249,7 @@ export const HARDWARE_COMPARISONS_2026: HwComparison[] = [
     amazonRight: "https://www.amazon.com/s?k=Mac+Mini+M4+24GB&tag=libreaideck-20",
     relatedLinks: [
       { label: "Fix Slow Local LLMs on Mac (MLX Guide)", href: "/guides/fix-slow-local-llm-macbook-apple-silicon-mlx/" },
-      { label: "MacBook 16GB + Gemma 4 12B Benchmark", href: "/can/macbook-16gb-run-gemma-4-12b/" },
+      { label: "MacBook 16GB + Gemma 4 12B Benchmark", href: "/vram-requirements/gemma-4-12b/" },
       { label: "VRAM & Unified Memory Calculator", href: "/vram-calculator/" }
     ]
   },

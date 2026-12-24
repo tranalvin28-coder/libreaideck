@@ -100,7 +100,7 @@ export const GUIDES_2026: GuideEntry[] = [
     relatedLinks: [
       { label: "ComfyUI vs Automatic1111 (2026)", href: "/compare/comfyui-vs-automatic1111-stable-diffusion-webui/" },
       { label: "Best 12GB VRAM Models", href: "/vram/12gb/" },
-      { label: "RTX 4060 8GB + FLUX.1 Schnell", href: "/can/rtx-4060-8gb-run-flux-1-schnell/" }
+      { label: "RTX 4060 8GB + FLUX.1 Schnell", href: "/vram-requirements/flux-1-schnell/" }
     ]
   },
   {
@@ -206,7 +206,7 @@ export const GUIDES_2026: GuideEntry[] = [
     ],
     relatedLinks: [
       { label: "MacBook Air 8GB Local AI Guide", href: "/best-offline-ai-for-macbook-air-8gb/" },
-      { label: "MacBook 16GB + Gemma 4 12B", href: "/can/macbook-16gb-run-gemma-4-12b/" },
+      { label: "MacBook 16GB + Gemma 4 12B", href: "/vram-requirements/gemma-4-12b/" },
       { label: "VRAM & Unified Memory Calculator", href: "/vram-calculator/" }
     ]
   }

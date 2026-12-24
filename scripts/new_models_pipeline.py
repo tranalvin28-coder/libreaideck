@@ -36,7 +36,7 @@ MIN_LIKES = 30
 MAX_PARAMS_B = 80
 MAX_NEW = 1            # at most ONE new model per day, from either source
 MAX_AUTO_MODELS = 40   # hard cap on auto-added models; past it nothing new is added
-GOLDEN_PER_MODEL = 2   # indexable /can/ pages per new model (the two most-searched GPUs for its size)
+GOLDEN_PER_MODEL = 0   # Dec 24, 2026: no new /can/ pages (near-duplicate template); new models get their VRAM page only
 MIN_SUMMARY_CHARS = 120  # model-card summary needed, so the page has text of its own (not thin)
 UA = {"User-Agent": "LibreAIDeck-NewModels/1.0 (+https://libreaideck.com)", "Accept": "application/json"}
 

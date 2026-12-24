@@ -331,6 +331,38 @@ for (const m of ((autoModels as any).models ?? []) as Array<{ slug: string; gold
   for (const hw of m.golden ?? []) GOLDEN_SLUGS.add(`${hw}-run-${m.slug}`);
 }
 
+// Dec 24, 2026 (Claude SEO programmatic audit): /can/ pages were ~6% unique text (template with names and numbers swapped).
+// Only the pairs Google actually showed in search (Search Console, 6 months) keep a page; every other pair links to the
+// model's VRAM page and its old URL 301s there. New models no longer get /can/ pages (GOLDEN_PER_MODEL = 0 in the pipeline).
+export const CAN_KEEP = new Set<string>([
+  "rtx-3060-12gb-run-qwen-3-6-35b-a3b",
+  "rtx-4060-8gb-run-qwen-3-5-9b",
+  "cpu-only-16gb-ram-run-qwen-3-5-9b",
+  "rtx-5070-12gb-run-flux-1-dev",
+  "macbook-pro-24gb-run-qwen-3-6-35b-a3b",
+  "rtx-3090-24gb-run-wan-2-2-14b",
+  "rtx-3080-10gb-run-qwen-3-5-9b",
+  "cpu-only-16gb-ram-run-qwen-2-5-7b",
+  "rtx-5060-8gb-run-gemma-4-e4b",
+  "rtx-5060-8gb-run-qwen-image-2-1-turbo",
+  "rtx-5060-8gb-run-wan-2-2-1-3b",
+  "rtx-4090-24gb-run-wan-2-2-14b",
+  "rtx-4060-ti-16gb-run-qwen-3-6-35b-a3b",
+  "rtx-5070-ti-16gb-run-qwen-3-6-27b",
+  "rtx-3080-10gb-run-deepseek-r1-14b",
+  "rtx-3090-24gb-run-qwen-2-5-32b",
+  "macbook-pro-24gb-run-qwen-2-5-32b",
+  "macbook-16gb-run-gpt-oss-20b",
+  "cpu-only-16gb-ram-run-llama-3-1-8b",
+  "rtx-5090-32gb-run-inkling-2-mini",
+  "rtx-4060-8gb-run-flux-1-dev",
+  "macbook-air-8gb-run-deepseek-r1-8b",
+  "macbook-pro-24gb-run-deepseek-r1-32b",
+  "rtx-5060-8gb-run-qwen-2-5-7b",
+  "rtx-3080-10gb-run-llama-3-1-8b",
+]);
+for (const s of [...GOLDEN_SLUGS]) if (!CAN_KEEP.has(s)) GOLDEN_SLUGS.delete(s);
+
 // Only golden pairs get a /can/ page (Dec 24, 2026): the other hardware x model pairs were noindex and are no longer built.
 // Use canHref() for every link to a pair so a missing page links to the model's VRAM page instead.
 export function canHref(hwSlug: string, modelSlug: string): string {
