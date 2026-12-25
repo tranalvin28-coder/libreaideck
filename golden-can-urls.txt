@@ -30,3 +30,4 @@ https://libreaideck.com/vram-requirements/deepseek-v4-1-flash-1214/
 https://libreaideck.com/vram-requirements/nemochonk-nano-95b-a7b-preview/
 https://libreaideck.com/vram-requirements/qwen-2-5-1-5b/
 https://libreaideck.com/vram-requirements/gemma-4-e-2b/
+https://libreaideck.com/vram-requirements/qwen-3-5-2b/
