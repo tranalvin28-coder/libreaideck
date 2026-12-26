@@ -1,8 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
-const title = "Fix \"key not found in model\" Error (Ollama, LM Studio)";
-const description = "LM Studio \"failed to load model\": key not found in model: qwen4exp, gemma4 or deepseek41 .context_length? Your runtime is too old for that model. Update it in 2 minutes.";
+const title = "Fix \"key not found in model\": qwen4exp, gemma4 (LM Studio)";
+const description = "qwen4exp.context_length means your runtime is older than Qwen4: update to llama.cpp b12969 (Dec 3, 2026) or newer. Same fix for gemma4 and deepseek41.";
 const canonical = "https://libreaideck.com/guides/fix-ollama-key-not-found-in-model/";
 
 const articleSchema = {
@@ -11,7 +11,7 @@ const articleSchema = {
   "headline": title,
   "description": description,
   "datePublished": "2026-12-18",
-  "dateModified": "2026-12-20",
+  "dateModified": "2026-12-26",
   "author": { "@type": "Organization", "name": "LibreAIDeck" },
   "publisher": { "@type": "Organization", "name": "LibreAIDeck", "url": "https://libreaideck.com" },
   "mainEntityOfPage": canonical
@@ -77,7 +77,7 @@ const faqSchema = {
 
     <header class="space-y-4 border-b border-slate-800 pb-6">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-950/60 border border-rose-500/30 text-xs font-medium text-rose-300">
-        GGUF Troubleshooting • Updated Dec 20, 2026
+        GGUF Troubleshooting • Updated Dec 26, 2026
       </div>
       <h1 class="text-3xl sm:text-4xl font-bold text-white tracking-tight">
         Fix <code>error loading model hyperparameters: key not found in model</code>
@@ -85,6 +85,11 @@ const faqSchema = {
       <p class="text-slate-300 text-base sm:text-lg">
         If <a href="/tool/ollama/" class="text-indigo-400 hover:underline">Ollama</a>, <a href="/tool/llama-cpp/" class="text-indigo-400 hover:underline">llama.cpp</a>, or <a href="/tool/lm-studio/" class="text-indigo-400 hover:underline">LM Studio</a> crashes immediately with <code>failed to load model: error loading model hyperparameters: key not found in model: &lt;arch&gt;.context_length</code> (for example <code>gemma3.context_length</code>, <code>qwen3.context_length</code>, or an experimental prefix like <code>qwen4exp.context_length</code>), your GGUF file is usually not broken—your local runtime is older than the model architecture.
       </p>
+      <div id="qwen4exp" class="rounded-xl border border-emerald-700/50 bg-emerald-950/20 p-4 text-sm space-y-2">
+        <p class="font-semibold text-emerald-300">Error ends with <code>qwen4exp.context_length</code>? (Qwen4, Qwen3.8 Flash Next)</p>
+        <p>You need a runtime built on <strong>llama.cpp b12969 (Dec 3, 2026) or newer</strong>. In LM Studio, open Runtime, update the llama.cpp runtime for your GPU (CUDA, Vulkan or Metal), select it, restart and load the model again. With llama.cpp, run <code>llama-cli --version</code> and rebuild if it is older. With Ollama, update the app and pull the model from the Ollama library.</p>
+        <p><strong>Updated and still failing?</strong> If the error now says <code>unknown pre-tokenizer type: 'qwen4'</code>, your runtime is between b10660 and b12969: it knows the architecture but not the tokenizer, so update again. If the error is the same as before, the runtime you picked is not the active one, or the GGUF was made before official support: download it again from Unsloth, bartowski or the official Qwen repo. <a href="/guides/fix-key-not-found-qwen4exp-context-length/" class="text-indigo-400 hover:underline">Full Qwen4 steps</a>.</p>
+      </div>
       <div class="rounded-xl border border-amber-700/50 bg-amber-950/20 p-4 text-sm space-y-3">
         <p class="font-semibold text-amber-300">Find your exact error</p>
         <div class="overflow-x-auto">
