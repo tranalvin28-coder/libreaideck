@@ -31,12 +31,12 @@
     "First run downloads layout and table models locally",
     "Scanned image-heavy PDFs take longer on CPU-only hardware"
   ],
-  "last_verified": "2026-11-26",
+  "last_verified": "2026-12-26",
   "vram_note": "Docling requires 8GB RAM on CPU",
   "setup_checklist": [
-    "Verify at least 8GB system RAM is free (0GB VRAM CPU-only mode) before starting Docling.",
-    "Test Docling on a short sample file first to verify local latency, batch size, and output format (Markdown, JSON, SRT, or WAV).",
-    "Test a prompt or task with network access restricted to confirm Docling runs offline with zero external data leakage.",
-    "Benchmark Docling against Adobe Acrobat OCR on latency, output quality, and monthly cost savings for your exact workload."
+    "Install with pip install docling. Docling needs Python 3.10 or newer (3.9 support ended in version 2.70.0).",
+    "Convert one PDF first. The first run downloads the layout and table models; after that Docling works offline.",
+    "Born-digital PDF (text you can select)? Turn OCR off with --no-ocr. In the Docling team's benchmark that cut conversion time by about 60% on CPU.",
+    "Table-heavy reports are the slowest part: table structure takes about 1.7 s per table on an 8-thread x86 CPU, 0.7 s on an M3 Max."
   ]
 }

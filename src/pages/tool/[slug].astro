@@ -107,7 +107,7 @@ const customCtrDescs: Record<string, string> = {
   "hunyuan3d-2": "Hunyuan3D-2 needs about 6GB VRAM for shape generation and about 16GB for shape plus texture (official figures). Which GPUs fit and offline setup.",
   "comfyui": "ComfyUI runs from 4GB VRAM and 8GB RAM; what fits depends on the model (SD 1.5, SDXL, FLUX, Wan). Specs per GPU and low-VRAM launch flags.",
   "wan2-1": "Wan 2.1's 1.3B text-to-video model needs about 8.2GB VRAM at 480p; the 14B models need 24GB+ or heavy offloading. Setup and low-VRAM tips.",
-  "docling": "Docling runs on CPU with 8GB RAM, no GPU needed. Install steps, offline model download and tips to speed up PDF conversion.",
+  "docling": "Docling runs on CPU, no GPU needed: about 3 s a page on an 8-thread x86 CPU, 1.3 s on an M3 Max, 0.5 s on an L4 GPU. Setup and speed tips.",
   "kokoro-tts": "Kokoro TTS (82M) runs on CPU with about 4GB RAM, no GPU needed. Offline install, voice options and CPU vs GPU speed.",
   "paddleocr": "PaddleOCR runs on CPU with about 4GB RAM; a GPU is optional. Offline install, model download and setup steps.",
   "koboldcpp": "KoboldCpp runs 3B–4B models on CPU (about 3GB RAM); 7B–8B at Q4 run smoothly with about 6GB VRAM. GPU layers, context size and setup.",
@@ -305,6 +305,26 @@ const workflowProfile = getToolWorkflowProfile({
       </p>
     </section>
 
+
+    {tool.slug === "docling" && (
+      <section class="rounded-xl border border-slate-700 bg-slate-900/60 p-4 text-sm space-y-3" id="docling-speed">
+        <h2 class="text-lg font-bold text-white">How fast is Docling on CPU, Mac and GPU?</h2>
+        <p class="text-slate-300 leading-relaxed">Docling does not need a GPU. These are the Docling team's own measurements on 89 PDFs (4,008 pages), with OCR and table structure on, from their technical report on arXiv.</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="text-slate-400 border-b border-slate-700"><tr><th class="py-2 pr-3">Hardware</th><th class="py-2 pr-3">Average per page</th><th class="py-2 pr-3">Typical page (median)</th><th class="py-2">100-page PDF, roughly</th></tr></thead>
+            <tbody class="text-slate-200">
+              <tr class="border-b border-slate-800"><td class="py-2 pr-3">x86 CPU, 8 threads (AMD EPYC, 32GB RAM)</td><td class="py-2 pr-3">3.1 s</td><td class="py-2 pr-3">0.79 s</td><td class="py-2">about 5 min</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-2 pr-3">Apple M3 Max (64GB)</td><td class="py-2 pr-3">1.26 s</td><td class="py-2 pr-3">0.32 s</td><td class="py-2">about 2 min</td></tr>
+              <tr><td class="py-2 pr-3">NVIDIA L4 GPU (24GB VRAM)</td><td class="py-2 pr-3">0.48 s</td><td class="py-2 pr-3">0.11 s</td><td class="py-2">under 1 min</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-slate-300 leading-relaxed"><strong class="text-white">What slows it down:</strong> OCR. On the x86 CPU, OCR took about 13 s per scanned page, against 0.6 s for the layout model and 1.7 s per table. Turning OCR off saved about 60% of the time on CPU and Mac; turning off both OCR and table structure saved about 75%. So a born-digital PDF converts much faster than a scan.</p>
+        <p class="text-slate-300 leading-relaxed"><strong class="text-white">Compared with other tools</strong> on the same x86 CPU, in seconds per page: Docling 3.1, MinerU 3.3, Unstructured 4.2, Marker over 16. On the L4 GPU MinerU was faster (0.21 s against Docling's 0.49 s).</p>
+        <p class="text-xs text-slate-500">Source: <a href="https://arxiv.org/abs/2501.17887" class="text-indigo-400 hover:underline" rel="noopener">Docling: An Efficient Open-Source Toolkit for AI-driven Document Conversion</a> (arXiv 2501.17887), runtime and profiling sections. Read 26 December 2026. The report does not give a minimum RAM figure; our 8GB note is a working minimum for single documents, and large batches need more.</p>
+      </section>
+    )}
 
     {(tool.slug === "wan2-2" || tool.slug === "wan2-1" || tool.slug === "comfyui") && (
       <div class="rounded-xl border border-indigo-500/35 bg-indigo-950/25 px-4 py-3 text-sm flex flex-wrap items-center justify-between gap-2">
