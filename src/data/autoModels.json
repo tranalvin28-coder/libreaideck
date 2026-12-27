@@ -189,9 +189,33 @@
       "addedAt": "2026-12-26",
       "cardChecked": true,
       "sourceType": "gguf-demand"
+    },
+    {
+      "slug": "qwen-3-5-0-8b",
+      "name": "Qwen3.5 0.8B (0.8B)",
+      "shortName": "Qwen3.5 0.8B",
+      "paramsB": 0.8,
+      "kvPer1kGB": 0.04,
+      "type": "llm",
+      "cudaOnly": false,
+      "ollamaCmd": "ollama run hf.co/unsloth/Qwen3.5-0.8B-GGUF:Q4_K_M",
+      "family": "unsloth",
+      "useCase": "Over recent months, we have intensified our focus on developing foundation models that deliver exceptional utility and performance. Open-weight model from unsloth (0.8B parameters), published 2026-03-01.",
+      "quantNote": "Estimated at about 1.6 GB at Q4_K_M with an 8K context (weights + KV cache + runtime overhead). One of the most-downloaded GGUFs on Hugging Face (1,036,793 downloads in 30 days); KV cache is estimated from model size.",
+      "source": {
+        "repo": "https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF",
+        "createdAt": "2026-03-01",
+        "gguf": "unsloth/Qwen3.5-0.8B-GGUF",
+        "architecture": "qwen35",
+        "contextLength": 262144
+      },
+      "golden": [],
+      "addedAt": "2026-12-27",
+      "cardChecked": true,
+      "sourceType": "gguf-demand"
     }
   ],
-  "updatedAt": "2026-12-26T02:05:27Z",
+  "updatedAt": "2026-12-27T07:18:18Z",
   "removed": [
     "hy-mt-2-7b",
     "molmo-3-8b",

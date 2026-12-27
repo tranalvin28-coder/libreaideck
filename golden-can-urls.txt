@@ -32,3 +32,4 @@ https://libreaideck.com/vram-requirements/qwen-2-5-1-5b/
 https://libreaideck.com/vram-requirements/gemma-4-e-2b/
 https://libreaideck.com/vram-requirements/qwen-3-5-2b/
 https://libreaideck.com/vram-requirements/gemma-4-e-4b/
+https://libreaideck.com/vram-requirements/qwen-3-5-0-8b/
