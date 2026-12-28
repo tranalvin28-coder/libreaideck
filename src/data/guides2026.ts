@@ -212,51 +212,70 @@ export const GUIDES_2026: GuideEntry[] = [
   }
 ,
   {
-    slug: "how-much-disk-space-does-ollama-take",
-    title: "How Much Disk Space Does Ollama Take? (App + Model Sizes 2026)",
-    metaTitle: "How Much Space Does Ollama Take? Disk & Model Sizes (2026)",
-    metaDesc: "Ollama takes ~1.5-4.5 GB for the app plus 2-40 GB per GGUF model. See exact SSD sizes by model, storage folders, and how to move OLLAMA_MODELS.",
-    badge: "Storage & Setup · Ollama",
-    readTime: "4 min read",
-    summary: "The base Ollama application takes ~1.5 GB on Linux, ~1.8 GB on macOS, and ~4.2 GB on Windows (including bundled CUDA/ROCm libraries). However, downloaded GGUF weights add 2 GB to 40+ GB per model—meaning a realistic local AI setup typically needs 30 GB to 100 GB of free NVMe SSD space.",
-    quickFixCmd: "ollama list && du -sh ~/.ollama/models",
-    sections: [
+    "slug": "how-much-disk-space-does-ollama-take",
+    "title": "How Much Disk Space Does Ollama Take? Storage Size per Model (2026)",
+    "metaTitle": "Ollama Storage Size: How Many GB Each Model Takes (2026)",
+    "metaDesc": "Ollama itself is small; models take 1.3 GB to 43 GB each. Real sizes from the Ollama library, where models are stored, and how to check and free space.",
+    "badge": "Storage & Setup · Ollama",
+    "readTime": "4 min read",
+    "summary": "Almost all of Ollama's disk use is the models, not the app. Sizes from the Ollama library: llama3.2:1b is 1.3 GB, llama3.2:3b 2.0 GB, llama3.1:8b 4.9 GB, qwen2.5-coder:14b 9.0 GB, qwen2.5-coder:32b 20 GB and llama3.1:70b 43 GB. Plan on 10-30 GB of free SSD space for a few everyday models, and 50 GB or more if you want a 70B model. Run ollama list to see what you already have.",
+    "quickFixCmd": "ollama list",
+    "sections": [
       {
-        heading: "1. Base App Size vs. Downloaded Model Weights",
-        body: "Ollama separates its runtime binary from model weights stored as SHA-256 blobs. While the installer itself is relatively small, keeping 3 to 5 models for coding, reasoning, and vision quickly consumes 30-60 GB on your primary OS drive.",
-        bullets: [
-          "Ollama Runtime Binary: ~1.5 GB (Linux), ~1.8 GB (macOS), ~4.2 GB (Windows with NVIDIA CUDA libraries).",
-          "3B-4B Models (Llama 3.2 3B, Qwen 2.5 3B Q4_K_M): ~2.0-2.6 GB per model.",
-          "7B-9B Models (Qwen 3.5 9B, Llama 3.1 8B, DeepSeek-R1 8B Q4_K_M): ~4.9-5.8 GB per model.",
-          "12B-14B Models (Gemma 4 12B, DeepSeek-R1 14B Q4_K_M): ~8.1-9.5 GB per model.",
-          "32B-35B Models (Qwen 3.6 35B-A3B, Qwen 2.5 Coder 32B Q4_K_M): ~19.5-22.0 GB per model.",
-          "70B Models (Llama 3.3 70B Q4_K_M): ~40-43 GB per model."
+        "heading": "1. How many GB each Ollama model takes",
+        "body": "The size on the Ollama library page is the download size, and it is also roughly what the model takes on disk. These are the default tags (4-bit Q4_K_M unless stated), as listed on ollama.com on 27-28 December 2026. Other quantizations (q8_0, fp16) are much larger: an fp16 tag is about 3-4x the default.",
+        "bullets": [
+          "llama3.2:1b: 1.3 GB",
+          "qwen2.5-coder:3b: 1.9 GB",
+          "llama3.2:3b: 2.0 GB",
+          "qwen2.5-coder:7b: 4.7 GB",
+          "llama3.1:8b: 4.9 GB",
+          "qwen2.5-coder:14b: 9.0 GB",
+          "qwen2.5-coder:32b: 20 GB",
+          "llama3.1:70b: 43 GB"
         ]
       },
       {
-        heading: "2. Default Ollama Model Storage Folders by OS",
-        body: "If your C: drive or MacBook internal SSD is filling up, check these default directories where Ollama stores downloaded GGUF blobs and manifests:",
-        bullets: [
-          "Windows: C:\\Users\\<username>\\.ollama\\models",
-          "macOS: ~/.ollama/models (inside your user Home folder)",
-          "Linux (systemd service): /usr/share/ollama/.ollama/models (or ~/.ollama/models for manual user runs)"
+        "heading": "2. Rule of thumb for models not on this list",
+        "body": "At the default 4-bit quantization a model needs a little over half a gigabyte per billion parameters: about 0.6 GB per 1B. So a 12B model is around 7-8 GB and a 27B model around 16-17 GB. The exact figure is always on the model's Tags page on ollama.com, next to each tag. To read the size of any GGUF on Hugging Face before you download it, use the VRAM calculator linked below."
+      },
+      {
+        "heading": "3. Where Ollama stores models",
+        "body": "These are the default folders from the Ollama FAQ. Models are saved as blob files plus small manifest files, so you will not see one neat file per model. Tags that share layers only store those layers once.",
+        "bullets": [
+          "macOS: ~/.ollama/models",
+          "Linux (standard installer, runs as the ollama user): /usr/share/ollama/.ollama/models",
+          "Windows: C:\\Users\\%username%\\.ollama\\models"
         ]
       },
       {
-        heading: "3. Move Ollama Models to a Secondary SSD (OLLAMA_MODELS)",
-        body: "You do not need to reinstall Ollama to free up space on your boot drive. Move the existing models folder to a secondary NVMe drive and set the OLLAMA_MODELS environment variable, then restart Ollama.",
-        code: "# Windows (PowerShell - set permanent user variable):\n[System.Environment]::SetEnvironmentVariable('OLLAMA_MODELS', 'D:\\OllamaModels', 'User')\n\n# macOS / Linux (add to ~/.zshrc or ~/.bashrc):\nexport OLLAMA_MODELS=\"/Volumes/ExternalSSD/ollama-models\""
+        "heading": "4. Check how much space Ollama is using",
+        "body": "ollama list shows every model you have downloaded and its size. To see the total for the whole folder, use du on macOS or Linux, or check the folder's Properties in Windows Explorer.",
+        "code": "# every model and its size\nollama list\n\n# total size of the models folder (macOS / manual Linux install)\ndu -sh ~/.ollama/models\n\n# Linux with the standard installer\nsudo du -sh /usr/share/ollama/.ollama/models\n\n# Windows PowerShell\n\"{0:N1} GB\" -f ((Get-ChildItem $env:USERPROFILE\\.ollama\\models -Recurse | Measure-Object Length -Sum).Sum / 1GB)"
       },
       {
-        heading: "4. Clean Up Unused Models & Half-Downloaded Blobs",
-        body: "Interrupted `ollama pull` downloads can leave partial files inside `~/.ollama/models/blobs/`, and old quantizations stay on disk until explicitly removed. Always use `ollama rm` instead of deleting individual blob files manually.",
-        code: "# List installed models with exact GB sizes:\nollama list\n\n# Remove an unused model cleanly:\nollama rm deepseek-r1:14b"
+        "heading": "5. Free up space",
+        "body": "Remove models with ollama rm rather than deleting blob files by hand, so the manifests stay consistent. If your system drive is small, move the whole store to another drive by setting OLLAMA_MODELS and restarting Ollama. On Linux with the standard installer the ollama user needs read and write access to the new folder.",
+        "code": "# delete a model you no longer use\nollama rm llama3.1:70b\n\n# Linux: give the ollama service access to a new folder, then set OLLAMA_MODELS\nsudo chown -R ollama:ollama /mnt/data/ollama-models"
+      },
+      {
+        "heading": "6. Disk space is not RAM or VRAM",
+        "body": "A model also needs memory to run, and that is more than its file size because of the context (KV cache). ollama ps shows how much memory a loaded model is actually using and whether it sits on the GPU or the CPU. If the model is bigger than your VRAM, part of it runs on the CPU and gets much slower."
       }
     ],
-    relatedLinks: [
-      { label: "Live Hugging Face GGUF Size & VRAM Calculator", href: "/vram-calculator/" },
-      { label: "Run Any Hugging Face GGUF in Ollama", href: "/guides/run-hugging-face-gguf-in-ollama/" },
-      { label: "Does Ollama Work Offline? RAM & Setup Guide", href: "/tool/ollama/" }
+    "relatedLinks": [
+      {
+        "label": "Move Ollama models to another drive",
+        "href": "/guides/move-ollama-models-to-another-drive/"
+      },
+      {
+        "label": "GGUF size and VRAM calculator",
+        "href": "/vram-calculator/"
+      },
+      {
+        "label": "What runs on an 8GB GPU",
+        "href": "/vram/8gb/"
+      }
     ]
   }
 ];

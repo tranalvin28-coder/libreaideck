@@ -1,0 +1,161 @@
+{
+  "how-much-disk-space-does-ollama-take": {
+    "slug": "how-much-disk-space-does-ollama-take",
+    "title": "How Much Disk Space Does Ollama Take? Storage Size per Model (2026)",
+    "metaTitle": "Ollama Storage Size: How Many GB Each Model Takes (2026)",
+    "metaDesc": "Ollama itself is small; models take 1.3 GB to 43 GB each. Real sizes from the Ollama library, where models are stored, and how to check and free space.",
+    "badge": "Storage & Setup · Ollama",
+    "readTime": "4 min read",
+    "summary": "Almost all of Ollama's disk use is the models, not the app. Sizes from the Ollama library: llama3.2:1b is 1.3 GB, llama3.2:3b 2.0 GB, llama3.1:8b 4.9 GB, qwen2.5-coder:14b 9.0 GB, qwen2.5-coder:32b 20 GB and llama3.1:70b 43 GB. Plan on 10-30 GB of free SSD space for a few everyday models, and 50 GB or more if you want a 70B model. Run ollama list to see what you already have.",
+    "quickFixCmd": "ollama list",
+    "sections": [
+      {
+        "heading": "1. How many GB each Ollama model takes",
+        "body": "The size on the Ollama library page is the download size, and it is also roughly what the model takes on disk. These are the default tags (4-bit Q4_K_M unless stated), as listed on ollama.com on 27-28 December 2026. Other quantizations (q8_0, fp16) are much larger: an fp16 tag is about 3-4x the default.",
+        "bullets": [
+          "llama3.2:1b: 1.3 GB",
+          "qwen2.5-coder:3b: 1.9 GB",
+          "llama3.2:3b: 2.0 GB",
+          "qwen2.5-coder:7b: 4.7 GB",
+          "llama3.1:8b: 4.9 GB",
+          "qwen2.5-coder:14b: 9.0 GB",
+          "qwen2.5-coder:32b: 20 GB",
+          "llama3.1:70b: 43 GB"
+        ]
+      },
+      {
+        "heading": "2. Rule of thumb for models not on this list",
+        "body": "At the default 4-bit quantization a model needs a little over half a gigabyte per billion parameters: about 0.6 GB per 1B. So a 12B model is around 7-8 GB and a 27B model around 16-17 GB. The exact figure is always on the model's Tags page on ollama.com, next to each tag. To read the size of any GGUF on Hugging Face before you download it, use the VRAM calculator linked below."
+      },
+      {
+        "heading": "3. Where Ollama stores models",
+        "body": "These are the default folders from the Ollama FAQ. Models are saved as blob files plus small manifest files, so you will not see one neat file per model. Tags that share layers only store those layers once.",
+        "bullets": [
+          "macOS: ~/.ollama/models",
+          "Linux (standard installer, runs as the ollama user): /usr/share/ollama/.ollama/models",
+          "Windows: C:\\Users\\%username%\\.ollama\\models"
+        ]
+      },
+      {
+        "heading": "4. Check how much space Ollama is using",
+        "body": "ollama list shows every model you have downloaded and its size. To see the total for the whole folder, use du on macOS or Linux, or check the folder's Properties in Windows Explorer.",
+        "code": "# every model and its size\nollama list\n\n# total size of the models folder (macOS / manual Linux install)\ndu -sh ~/.ollama/models\n\n# Linux with the standard installer\nsudo du -sh /usr/share/ollama/.ollama/models\n\n# Windows PowerShell\n\"{0:N1} GB\" -f ((Get-ChildItem $env:USERPROFILE\\.ollama\\models -Recurse | Measure-Object Length -Sum).Sum / 1GB)"
+      },
+      {
+        "heading": "5. Free up space",
+        "body": "Remove models with ollama rm rather than deleting blob files by hand, so the manifests stay consistent. If your system drive is small, move the whole store to another drive by setting OLLAMA_MODELS and restarting Ollama. On Linux with the standard installer the ollama user needs read and write access to the new folder.",
+        "code": "# delete a model you no longer use\nollama rm llama3.1:70b\n\n# Linux: give the ollama service access to a new folder, then set OLLAMA_MODELS\nsudo chown -R ollama:ollama /mnt/data/ollama-models"
+      },
+      {
+        "heading": "6. Disk space is not RAM or VRAM",
+        "body": "A model also needs memory to run, and that is more than its file size because of the context (KV cache). ollama ps shows how much memory a loaded model is actually using and whether it sits on the GPU or the CPU. If the model is bigger than your VRAM, part of it runs on the CPU and gets much slower."
+      }
+    ],
+    "relatedLinks": [
+      { "label": "Move Ollama models to another drive", "href": "/guides/move-ollama-models-to-another-drive/" },
+      { "label": "GGUF size and VRAM calculator", "href": "/vram-calculator/" },
+      { "label": "What runs on an 8GB GPU", "href": "/vram/8gb/" }
+    ]
+  },
+  "fix-comfyui-pinned-memory-gguf-error": {
+    "slug": "fix-comfyui-pinned-memory-gguf-error",
+    "title": "Fix ComfyUI Pinned Memory Errors with GGUF Models (--disable-pinned-memory)",
+    "metaTitle": "ComfyUI --disable-pinned-memory & --disable-async-offload Fix",
+    "metaDesc": "ComfyUI crashing on pinned memory with GGUF models or low RAM? When to use --disable-pinned-memory, --disable-async-offload and the cache flags.",
+    "badge": "Troubleshooting · ComfyUI",
+    "readTime": "5 min read",
+    "summary": "Pinned (page-locked) host memory lets ComfyUI copy offloaded weights to the GPU faster, but it has to come out of real RAM. On PCs with 16-32 GB of RAM, or when a big GGUF model is offloading, that allocation can fail. Start ComfyUI with --disable-pinned-memory; if it still fails while weights are being streamed, add --disable-async-offload. Then cut RAM use with --cache-none.",
+    "quickFixCmd": "python main.py --disable-pinned-memory --disable-async-offload",
+    "sections": [
+      {
+        "heading": "1. The two flags, and what each one turns off",
+        "body": "Both flags are in ComfyUI's comfy/cli_args.py. Try them one at a time so you know which one fixed it, because each one costs some speed.",
+        "bullets": [
+          "--disable-pinned-memory: stops ComfyUI from using pinned memory. Use this first when the error mentions pinned memory, cudaHostAlloc or a host allocation failure.",
+          "--disable-async-offload: turns off async weight offloading, which is on by default for NVIDIA GPUs. Use it when crashes or stalls happen while weights move between RAM and VRAM.",
+          "--async-offload 1: a middle option that keeps async offload but with one stream instead of the default."
+        ]
+      },
+      {
+        "heading": "2. Where to add them",
+        "body": "Windows portable: edit run_nvidia_gpu.bat and add the flags to the end of the line that starts ComfyUI. Manual install: add them to your python main.py command. Restart ComfyUI after changing them.",
+        "code": ".\\python_embeded\\python.exe -s ComfyUI\\main.py --windows-standalone-build --disable-pinned-memory --disable-async-offload\n\n# manual install\npython main.py --disable-pinned-memory --disable-async-offload"
+      },
+      {
+        "heading": "3. Lower RAM use with the cache flags",
+        "body": "Current ComfyUI caches by RAM pressure by default (--cache-ram). Only one cache mode can be used at a time. On a low-RAM PC, --cache-none uses the least memory but re-runs every node each time. --cache-lru N keeps the results of N nodes, which is not the same as N models and may use more memory.",
+        "code": "# lowest RAM use (slower: every node runs again each time)\npython main.py --disable-pinned-memory --cache-none\n\n# keep a small number of cached node results\npython main.py --disable-pinned-memory --cache-lru 10"
+      },
+      {
+        "heading": "4. Give Windows enough virtual memory",
+        "body": "Large GGUF files and offloaded weights need committed memory. If the Windows page file is very small or turned off, loads can fail even when the GPU has room. Let Windows manage the page file size on an SSD with plenty of free space, close RAM-heavy apps (browsers, Discord, game launchers), then try again."
+      },
+      {
+        "heading": "5. ComfyUI-GGUF says already_installed",
+        "body": "ComfyUI Manager reports already_installed when the ComfyUI-GGUF folder is already in custom_nodes. Reinstalling will not fix a loading error. Restart ComfyUI and read the start-up log: if the node failed to import, the log names the missing package. Update the node through Manager or with git pull in custom_nodes/ComfyUI-GGUF, then install its requirements with the same Python that runs ComfyUI.",
+        "code": "cd ComfyUI/custom_nodes/ComfyUI-GGUF\ngit pull\n# portable build: run from the ComfyUI_windows_portable folder\n.\\python_embeded\\python.exe -m pip install -r ComfyUI\\custom_nodes\\ComfyUI-GGUF\\requirements.txt"
+      },
+      {
+        "heading": "6. GGUF node needs Dynamic VRAM",
+        "body": "Newer ComfyUI-GGUF loaders can require Dynamic VRAM, which ComfyUI turns on by default for NVIDIA on Windows and Linux. If you see an error saying Dynamic VRAM is not enabled, remove --disable-dynamic-vram from your launch line. Note that --lowvram does nothing while Dynamic VRAM is on; see the ComfyUI GPU limit guide below."
+      }
+    ],
+    "relatedLinks": [
+      { "label": "Limit ComfyUI VRAM (--reserve-vram, Dynamic VRAM)", "href": "/guides/comfyui-limit-vram-reserve-vram/" },
+      { "label": "Fix Windows shared GPU memory slowdown", "href": "/guides/fix-nvidia-shared-gpu-memory-slowdown/" },
+      { "label": "Check a GGUF file size before downloading", "href": "/vram-calculator/" }
+    ]
+  },
+  "fix-nvidia-shared-gpu-memory-slowdown": {
+    "slug": "fix-nvidia-shared-gpu-memory-slowdown",
+    "title": "Fix Slow Local AI When Windows Spills VRAM into Shared GPU Memory",
+    "metaTitle": "Shared GPU Memory Slowdown: NVIDIA Sysmem Fallback Fix",
+    "metaDesc": "Local LLM or ComfyUI suddenly crawling on Windows with no out-of-memory error? The NVIDIA driver is spilling VRAM into shared GPU memory. Turn it off per app.",
+    "badge": "Troubleshooting · Windows & CUDA",
+    "readTime": "5 min read",
+    "summary": "Since driver 536.40, NVIDIA on Windows can put CUDA memory in system RAM when VRAM is full instead of returning an out-of-memory error. Windows (WDDM) then pages that memory over PCIe, so the job keeps running but becomes far slower. Driver 546.01 and later let you turn this off per program: NVIDIA Control Panel, Manage 3D settings, Program Settings, add the python.exe or app, set CUDA - Sysmem Fallback Policy to Prefer No Sysmem Fallback.",
+    "quickFixCmd": "nvidia-smi --query-gpu=name,memory.total,memory.used --format=csv -l 1",
+    "sections": [
+      {
+        "heading": "1. Check that this is your problem",
+        "body": "Open Task Manager, Performance, GPU while the job is running. If Dedicated GPU memory is at or near the card's total and Shared GPU memory keeps rising, the driver is spilling into system RAM. The same symptom shows up as tokens per second dropping sharply in Ollama or LM Studio, or ComfyUI steps taking many times longer, with no error.",
+        "code": "# watch dedicated VRAM use once per second\nnvidia-smi --query-gpu=name,memory.total,memory.used --format=csv -l 1"
+      },
+      {
+        "heading": "2. Why there is no out-of-memory error",
+        "body": "On Windows, CUDA asks the WDDM driver model for memory and WDDM manages GPU memory with system memory as a fallback, a bit like virtual memory. NVIDIA added that fallback for CUDA in driver 536.40. The allocation succeeds, so the app never sees an error; the cost shows up as speed instead. The fallback is part of the Windows driver; on Linux the same job usually stops with a normal out-of-memory error instead."
+      },
+      {
+        "heading": "3. Turn the fallback off for one program (driver 546.01+)",
+        "body": "NVIDIA's own instructions set it per program, not globally. Use the exact executable that runs your AI app, for example the python.exe inside ComfyUI's python_embeded folder, not a system-wide Python.",
+        "bullets": [
+          "Start the app, open Task Manager, right-click its python.exe (or ollama.exe / the LM Studio process) and choose Open file location to get the exact path.",
+          "Right-click the desktop, open NVIDIA Control Panel, then 3D Settings, Manage 3D settings, Program Settings.",
+          "Click Add, Browse, and select that executable.",
+          "Set CUDA - Sysmem Fallback Policy to Prefer No Sysmem Fallback and click Apply.",
+          "Restart the app. The change does not apply to a process that is already running.",
+          "To undo it, select the same program and set the policy back to Driver Default."
+        ]
+      },
+      {
+        "heading": "4. What happens after you turn it off",
+        "body": "The app will now get a real out-of-memory error when it runs out of VRAM. That is the point: the app can then use its own offloading, which is much faster than driver paging. In Ollama and llama.cpp that means fewer GPU layers or a smaller quantization; in ComfyUI the built-in offloading takes over. If you get OOM right away, pick a smaller model or quantization rather than switching the fallback back on."
+      },
+      {
+        "heading": "5. Free VRAM the desktop is using",
+        "body": "Windows, browsers and chat apps can hold a gigabyte or more of VRAM on the card that drives your monitor, and that comes straight out of what your model can use.",
+        "bullets": [
+          "Check the per-app numbers in Task Manager, Details tab, with the Dedicated GPU memory column turned on.",
+          "Turn off hardware acceleration in apps you keep open, such as Discord or Slack, and close browser tabs you do not need.",
+          "If your CPU has integrated graphics, plugging the monitor into the motherboard frees the NVIDIA card's VRAM for AI work.",
+          "In ComfyUI, leave room with --reserve-vram; in Ollama, check ollama ps to see whether the model is fully on the GPU."
+        ]
+      }
+    ],
+    "relatedLinks": [
+      { "label": "Limit ComfyUI VRAM (--reserve-vram, Dynamic VRAM)", "href": "/guides/comfyui-limit-vram-reserve-vram/" },
+      { "label": "What runs on an 8GB GPU", "href": "/vram/8gb/" },
+      { "label": "Fix Ollama using CPU instead of GPU", "href": "/guides/fix-ollama-using-cpu-instead-of-gpu/" }
+    ]
+  }
+}

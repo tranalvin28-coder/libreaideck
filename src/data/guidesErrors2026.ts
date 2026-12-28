@@ -558,39 +558,61 @@ export const ERROR_GUIDES_2026: GuideEntry[] = [
     ]
   },
   {
-    slug: "fix-comfyui-pinned-memory-gguf-error",
-    title: "Fix ComfyUI \"Pinned memory\" & GGUF Offload Crash on Windows/Linux",
-    metaTitle: "Fix ComfyUI Pinned Memory Error with GGUF Models (Windows & Linux)",
-    metaDesc: "Getting CUDA pinned host memory allocation errors when loading large GGUF checkpoints in ComfyUI? Disable pinned memory caching, check system pagefile size, and tune offload flags.",
-    badge: "Troubleshooting · ComfyUI",
-    readTime: "4 min read",
-    summary: "ComfyUI uses CUDA pinned host memory to stream offloaded GGUF layers across PCIe faster. On Windows systems with 16GB–32GB RAM or strict WDDM memory limits, reserving large pinned buffers triggers immediate allocation failures.",
-    quickFixCmd: "python main.py --disable-pinned-memory --lowvram",
-    sections: [
+    "slug": "fix-comfyui-pinned-memory-gguf-error",
+    "title": "Fix ComfyUI Pinned Memory Errors with GGUF Models (--disable-pinned-memory)",
+    "metaTitle": "ComfyUI --disable-pinned-memory & --disable-async-offload Fix",
+    "metaDesc": "ComfyUI crashing on pinned memory with GGUF models or low RAM? When to use --disable-pinned-memory, --disable-async-offload and the cache flags.",
+    "badge": "Troubleshooting · ComfyUI",
+    "readTime": "5 min read",
+    "summary": "Pinned (page-locked) host memory lets ComfyUI copy offloaded weights to the GPU faster, but it has to come out of real RAM. On PCs with 16-32 GB of RAM, or when a big GGUF model is offloading, that allocation can fail. Start ComfyUI with --disable-pinned-memory; if it still fails while weights are being streamed, add --disable-async-offload. Then cut RAM use with --cache-none.",
+    "quickFixCmd": "python main.py --disable-pinned-memory --disable-async-offload",
+    "sections": [
       {
-        heading: "1. Disable CUDA Pinned Memory Allocation",
-        body: "ComfyUI exposes a dedicated flag that forces PyTorch to stage offloaded weights in standard pageable host RAM instead of locked pinned memory. Performance impact on PCIe 4.0 x16 is minor (typically 5–8%), while eliminating host-side allocation crashes.",
-        code: "# Run ComfyUI with pinned memory disabled:\npython main.py --disable-pinned-memory --lowvram"
-      },
-      {
-        heading: "2. Increase Windows Virtual Memory (Pagefile) for Multi-Shard GGUF",
-        body: "Loading a 14B–32B GGUF model temporarily maps the file into system virtual address space before transferring tensors to VRAM. If your Windows pagefile is capped at 4GB–8GB on a 16GB RAM machine, loading fails even when GPU VRAM is sufficient.",
-        bullets: [
-          "Open System Properties → Advanced → Performance Settings → Advanced → Virtual Memory.",
-          "Set Custom Size on your NVMe SSD to Initial: `16384` MB and Maximum: `32768` MB.",
-          "Close Chromium/Electron apps (Chrome, Discord, VS Code) that lock 1–2 GB of hardware-accelerated memory."
+        "heading": "1. The two flags, and what each one turns off",
+        "body": "Both flags are in ComfyUI's comfy/cli_args.py. Try them one at a time so you know which one fixed it, because each one costs some speed.",
+        "bullets": [
+          "--disable-pinned-memory: stops ComfyUI from using pinned memory. Use this first when the error mentions pinned memory, cudaHostAlloc or a host allocation failure.",
+          "--disable-async-offload: turns off async weight offloading, which is on by default for NVIDIA GPUs. Use it when crashes or stalls happen while weights move between RAM and VRAM.",
+          "--async-offload 1: a middle option that keeps async offload but with one stream instead of the default."
         ]
       },
       {
-        heading: "3. Prevent Aggressive RAM Caching Across Queue Runs",
-        body: "By default, ComfyUI keeps previously loaded GGUF checkpoints cached in system RAM so switching workflows feels instant. On 16GB–32GB RAM PCs, two cached models exhaust physical memory.",
-        code: "# Keep at most 1 model in RAM cache, or disable caching completely:\npython main.py --disable-pinned-memory --cache-lru 1\n# Strict minimum RAM footprint:\npython main.py --disable-pinned-memory --cache-none"
+        "heading": "2. Where to add them",
+        "body": "Windows portable: edit run_nvidia_gpu.bat and add the flags to the end of the line that starts ComfyUI. Manual install: add them to your python main.py command. Restart ComfyUI after changing them.",
+        "code": ".\\python_embeded\\python.exe -s ComfyUI\\main.py --windows-standalone-build --disable-pinned-memory --disable-async-offload\n\n# manual install\npython main.py --disable-pinned-memory --disable-async-offload"
+      },
+      {
+        "heading": "3. Lower RAM use with the cache flags",
+        "body": "Current ComfyUI caches by RAM pressure by default (--cache-ram). Only one cache mode can be used at a time. On a low-RAM PC, --cache-none uses the least memory but re-runs every node each time. --cache-lru N keeps the results of N nodes, which is not the same as N models and may use more memory.",
+        "code": "# lowest RAM use (slower: every node runs again each time)\npython main.py --disable-pinned-memory --cache-none\n\n# keep a small number of cached node results\npython main.py --disable-pinned-memory --cache-lru 10"
+      },
+      {
+        "heading": "4. Give Windows enough virtual memory",
+        "body": "Large GGUF files and offloaded weights need committed memory. If the Windows page file is very small or turned off, loads can fail even when the GPU has room. Let Windows manage the page file size on an SSD with plenty of free space, close RAM-heavy apps (browsers, Discord, game launchers), then try again."
+      },
+      {
+        "heading": "5. ComfyUI-GGUF says already_installed",
+        "body": "ComfyUI Manager reports already_installed when the ComfyUI-GGUF folder is already in custom_nodes. Reinstalling will not fix a loading error. Restart ComfyUI and read the start-up log: if the node failed to import, the log names the missing package. Update the node through Manager or with git pull in custom_nodes/ComfyUI-GGUF, then install its requirements with the same Python that runs ComfyUI.",
+        "code": "cd ComfyUI/custom_nodes/ComfyUI-GGUF\ngit pull\n# portable build: run from the ComfyUI_windows_portable folder\n.\\python_embeded\\python.exe -m pip install -r ComfyUI\\custom_nodes\\ComfyUI-GGUF\\requirements.txt"
+      },
+      {
+        "heading": "6. GGUF node needs Dynamic VRAM",
+        "body": "Newer ComfyUI-GGUF loaders can require Dynamic VRAM, which ComfyUI turns on by default for NVIDIA on Windows and Linux. If you see an error saying Dynamic VRAM is not enabled, remove --disable-dynamic-vram from your launch line. Note that --lowvram does nothing while Dynamic VRAM is on; see the ComfyUI GPU limit guide below."
       }
     ],
-    relatedLinks: [
-      { label: "Fix Windows Shared GPU Memory Slowdown", href: "/guides/fix-nvidia-shared-gpu-memory-slowdown/" },
-      { label: "Inspect Any Hugging Face GGUF File Size", href: "/vram-calculator/" },
-      { label: "Can RTX 3060 12GB Run Wan 2.2?", href: "/can-an-rtx-3060-12gb-run-wan-2-2/" }
+    "relatedLinks": [
+      {
+        "label": "Limit ComfyUI VRAM (--reserve-vram, Dynamic VRAM)",
+        "href": "/guides/comfyui-limit-vram-reserve-vram/"
+      },
+      {
+        "label": "Fix Windows shared GPU memory slowdown",
+        "href": "/guides/fix-nvidia-shared-gpu-memory-slowdown/"
+      },
+      {
+        "label": "Check a GGUF file size before downloading",
+        "href": "/vram-calculator/"
+      }
     ]
   },
   {
@@ -730,44 +752,64 @@ export const ERROR_GUIDES_2026: GuideEntry[] = [
     ]
   },
   {
-    slug: "fix-nvidia-shared-gpu-memory-slowdown",
-    title: "Fix Slow Local AI When Windows Spills VRAM into Shared GPU Memory",
-    metaTitle: "Fix Slow Local AI on Windows: Disable NVIDIA Shared GPU Memory Fallback",
-    metaDesc: "Local LLM or ComfyUI suddenly dropped from 45 tok/s to 2 tok/s without an OOM error? Windows WDDM Shared GPU Memory fallback is paging VRAM over PCIe. Here is how to fix it.",
-    badge: "Troubleshooting · Windows & CUDA",
-    readTime: "4 min read",
-    summary: "Modern NVIDIA drivers on Windows allow CUDA apps to overflow physical VRAM into 'Shared GPU Memory' (system RAM) instead of throwing an OutOfMemoryError. Even a 400 MB overflow forces every token pass across PCIe, cutting speed by 10x–20x.",
-    quickFixCmd: "nvidia-smi --query-gpu=name,memory.total,memory.used,memory.free --format=csv",
-    sections: [
+    "slug": "fix-nvidia-shared-gpu-memory-slowdown",
+    "title": "Fix Slow Local AI When Windows Spills VRAM into Shared GPU Memory",
+    "metaTitle": "Shared GPU Memory Slowdown: NVIDIA Sysmem Fallback Fix",
+    "metaDesc": "Local LLM or ComfyUI suddenly crawling on Windows with no out-of-memory error? The NVIDIA driver is spilling VRAM into shared GPU memory. Turn it off per app.",
+    "badge": "Troubleshooting · Windows & CUDA",
+    "readTime": "5 min read",
+    "summary": "Since driver 536.40, NVIDIA on Windows can put CUDA memory in system RAM when VRAM is full instead of returning an out-of-memory error. Windows (WDDM) then pages that memory over PCIe, so the job keeps running but becomes far slower. Driver 546.01 and later let you turn this off per program: NVIDIA Control Panel, Manage 3D settings, Program Settings, add the python.exe or app, set CUDA - Sysmem Fallback Policy to Prefer No Sysmem Fallback.",
+    "quickFixCmd": "nvidia-smi --query-gpu=name,memory.total,memory.used --format=csv -l 1",
+    "sections": [
       {
-        heading: "1. Confirm Shared GPU Memory Spill in Task Manager",
-        body: "Open Windows Task Manager → Performance → GPU while generating text or images. If `Dedicated GPU Memory` is pinned at 7.9/8.0 GB (or 11.9/12.0 GB) and `Shared GPU Memory` climbs above 0.5 GB, your workload is paging over PCIe.",
-        code: "# Check exact dedicated VRAM usage in terminal:\nnvidia-smi -l 1"
+        "heading": "1. Check that this is your problem",
+        "body": "Open Task Manager, Performance, GPU while the job is running. If Dedicated GPU memory is at or near the card's total and Shared GPU memory keeps rising, the driver is spilling into system RAM. The same symptom shows up as tokens per second dropping sharply in Ollama or LM Studio, or ComfyUI steps taking many times longer, with no error.",
+        "code": "# watch dedicated VRAM use once per second\nnvidia-smi --query-gpu=name,memory.total,memory.used --format=csv -l 1"
       },
       {
-        heading: "2. Change CUDA Sysmem Fallback Policy in NVIDIA Control Panel",
-        body: "Disabling automatic Sysmem fallback makes ComfyUI, Ollama, and llama.cpp respect true physical VRAM boundaries and trigger proper `--lowvram` or partial layer offloading instead of stalling the entire desktop.",
-        bullets: [
-          "Right-click desktop → open **NVIDIA Control Panel** → **Manage 3D Settings**.",
-          "Scroll to **CUDA - Sysmem Fallback Policy**.",
-          "Change from *Driver Default* to **Prefer No Sysmem Fallback** and click **Apply**.",
-          "Restart ComfyUI or Ollama so the new CUDA context policy takes effect."
+        "heading": "2. Why there is no out-of-memory error",
+        "body": "On Windows, CUDA asks the WDDM driver model for memory and WDDM manages GPU memory with system memory as a fallback, a bit like virtual memory. NVIDIA added that fallback for CUDA in driver 536.40. The allocation succeeds, so the app never sees an error; the cost shows up as speed instead. The fallback is part of the Windows driver; on Linux the same job usually stops with a normal out-of-memory error instead."
+      },
+      {
+        "heading": "3. Turn the fallback off for one program (driver 546.01+)",
+        "body": "NVIDIA's own instructions set it per program, not globally. Use the exact executable that runs your AI app, for example the python.exe inside ComfyUI's python_embeded folder, not a system-wide Python.",
+        "bullets": [
+          "Start the app, open Task Manager, right-click its python.exe (or ollama.exe / the LM Studio process) and choose Open file location to get the exact path.",
+          "Right-click the desktop, open NVIDIA Control Panel, then 3D Settings, Manage 3D settings, Program Settings.",
+          "Click Add, Browse, and select that executable.",
+          "Set CUDA - Sysmem Fallback Policy to Prefer No Sysmem Fallback and click Apply.",
+          "Restart the app. The change does not apply to a process that is already running.",
+          "To undo it, select the same program and set the policy back to Driver Default."
         ]
       },
       {
-        heading: "3. Reclaim 600–900 MB of Windows Desktop VRAM",
-        body: "Windows DWM, Chrome, Discord, and OBS routinely hold 800 MB to 1.4 GB of Dedicated GPU Memory on your primary display adapter, shrinking an 8GB card down to ~6.6 GB usable.",
-        bullets: [
-          "Disable Hardware Acceleration in Discord and Slack settings.",
-          "Close unused browser tabs or switch Chromium flags to ANGLE D3D9/WARP on dedicated AI workstations.",
-          "Pick `Q4_K_M` or `IQ4_XS` checkpoints sized at least 1.0 GB below total card VRAM."
+        "heading": "4. What happens after you turn it off",
+        "body": "The app will now get a real out-of-memory error when it runs out of VRAM. That is the point: the app can then use its own offloading, which is much faster than driver paging. In Ollama and llama.cpp that means fewer GPU layers or a smaller quantization; in ComfyUI the built-in offloading takes over. If you get OOM right away, pick a smaller model or quantization rather than switching the fallback back on."
+      },
+      {
+        "heading": "5. Free VRAM the desktop is using",
+        "body": "Windows, browsers and chat apps can hold a gigabyte or more of VRAM on the card that drives your monitor, and that comes straight out of what your model can use.",
+        "bullets": [
+          "Check the per-app numbers in Task Manager, Details tab, with the Dedicated GPU memory column turned on.",
+          "Turn off hardware acceleration in apps you keep open, such as Discord or Slack, and close browser tabs you do not need.",
+          "If your CPU has integrated graphics, plugging the monitor into the motherboard frees the NVIDIA card's VRAM for AI work.",
+          "In ComfyUI, leave room with --reserve-vram; in Ollama, check ollama ps to see whether the model is fully on the GPU."
         ]
       }
     ],
-    relatedLinks: [
-      { label: "Is 8GB VRAM Enough for Local AI in 2026?", href: "/is-8gb-vram-enough-for-local-ai-in-2026/" },
-      { label: "Best Offline AI for 8GB VRAM", href: "/vram/8gb/" },
-      { label: "Calculate Exact VRAM Before Loading", href: "/vram-calculator/" }
+    "relatedLinks": [
+      {
+        "label": "Limit ComfyUI VRAM (--reserve-vram, Dynamic VRAM)",
+        "href": "/guides/comfyui-limit-vram-reserve-vram/"
+      },
+      {
+        "label": "What runs on an 8GB GPU",
+        "href": "/vram/8gb/"
+      },
+      {
+        "label": "Fix Ollama using CPU instead of GPU",
+        "href": "/guides/fix-ollama-using-cpu-instead-of-gpu/"
+      }
     ]
   },
   {
