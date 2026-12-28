@@ -21,7 +21,7 @@
   ],
   "official_url": "https://huggingface.co/hexgrad/Kokoro-82M",
   "github_repo": "hexgrad/kokoro",
-  "real_test_summary": "Tested generating multi-paragraph narration offline via Python and ONNX runtime on CPU. Produces clear, natural pacing at faster-than-realtime speeds with minimal memory overhead.",
+  "real_test_summary": "Not benchmarked on our own hardware: figures come from the hexgrad/Kokoro-82M model card and file listing (82M parameters, Apache-2.0, 8 languages and 54 voices in v1.0).",
   "pros": [
     "82M parameter footprint runs fast on CPU and low-end GPUs without latency",
     "Apache-2.0 license permits unrestricted commercial voiceover and content creation",
@@ -31,8 +31,8 @@
     "Does not support zero-shot voice cloning from custom reference audio",
     "Smaller language coverage compared to massive multilingual speech models"
   ],
-  "last_verified": "2026-11-26",
-  "vram_note": "Kokoro TTS requires 4GB RAM on CPU",
+  "last_verified": "2026-12-28",
+  "vram_note": "No GPU needed. The model file is 327 MB; the model card gives no official RAM minimum, and 4GB is a comfortable floor.",
   "setup_checklist": [
     "Verify at least 4GB system RAM is free (0GB VRAM CPU-only mode) before starting Kokoro TTS.",
     "Test Kokoro TTS on a short sample file first to verify local latency, batch size, and output format (Markdown, JSON, SRT, or WAV).",

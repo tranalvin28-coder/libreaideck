@@ -1,7 +1,7 @@
 {
   "name": "LTX-Video",
   "slug": "ltx-video",
-  "tagline": "Real-time DiT-based local video generation model producing 24fps clips faster than playback duration on consumer GPUs.",
+  "tagline": "Lightricks' open video models: the small LTX-Video 0.9.x (2B/13B) for consumer GPUs and the 22B LTX-2.3 audio-video model for 32GB+ cards.",
   "category": "Video",
   "pricing_model": "Open-Source",
   "license": "Apache-2.0",
@@ -21,7 +21,7 @@
   ],
   "official_url": "https://github.com/Lightricks/LTX-Video",
   "github_repo": "Lightricks/LTX-Video",
-  "real_test_summary": "Tested quantized LTX-Video workflows locally inside ComfyUI for both text-to-video and image-to-video prompts. Generates 5-second 24fps drafts rapidly for fast visual iteration.",
+  "real_test_summary": "Not benchmarked on our own hardware: figures come from Lightricks' ComfyUI-LTXVideo README and the Hugging Face file listings for LTX-2.3. Check which LTX generation a workflow uses before downloading, because the 0.9.x and 2.x models differ by an order of magnitude in size.",
   "pros": [
     "Significantly faster generation speed than competing open-weight video diffusion models",
     "Supports text-to-video, image-to-video, and video extension in ComfyUI",
@@ -31,9 +31,9 @@
     "Fine details can soften during fast camera motion compared to larger models",
     "Prompt adherence benefits from detailed descriptive scene phrasing"
   ],
-  "last_verified": "2026-11-26",
-  "recommended_vram_gb": 12,
-  "vram_note": "About 8GB for the 2B model at 768×512 with offloading. 12GB+ is recommended for higher resolutions and longer clips.",
+  "last_verified": "2026-12-28",
+  "recommended_vram_gb": 32,
+  "vram_note": "8–12GB is enough for the LTX-Video 0.9.x 2B model only. LTX-2.3 (22B) is a 29 GB file even in FP8, and Lightricks' ComfyUI nodes ask for a 32GB+ GPU and 100GB+ of disk.",
   "setup_checklist": [
     "Confirm 8GB+ VRAM (or Apple Silicon unified memory) and 16GB+ RAM to avoid model layer offloading bottlenecks.",
     "Enable FP8 / NF4 / GGUF quantization or low-VRAM / tiled VAE settings in LTX-Video to generate assets without out-of-memory (OOM) crashes.",

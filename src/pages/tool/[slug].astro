@@ -6,6 +6,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import { fit, TITLE_MAX, DESC_MAX } from "../../utils/seo";
 import comparePairsAll from "../compare/_pairs.json";
 import { getToolWorkflowProfile } from "../../data/toolUseCases";
+import { TOOL_DEEP_DIVES } from "../../data/toolDeepDives";
 
 export async function getStaticPaths() {
   const tools = await getCollection("tools");
@@ -52,10 +53,10 @@ const vramShort = tool.min_vram_gb === 0 ? "CPU Only" : `${tool.min_vram_gb}GB V
 const customCtrTitles: Record<string, string> = {
   "flux-1-schnell": "FLUX.1 Schnell VRAM Requirements & 8GB/12GB Setup (2026)",
   "hunyuan3d-2": "Hunyuan3D-2 VRAM: 6GB Shape Only, 16GB With Texture",
-  "wan2-1": "Wan 2.1 VRAM: 1.3B on 8GB, 14B Needs 24GB+",
+  "wan2-1": "Wan 2.1 VRAM & Model Sizes: 1.3B on 8GB, 14B Needs 24GB+",
   "sillytavern": "SillyTavern VRAM Requirements: What GPU Do You Need?",
   "fooocus": "Fooocus Offline Setup & 4GB–8GB VRAM Requirements (2026)",
-  "kokoro-tts": "Kokoro TTS Requirements: Runs on CPU With 4GB RAM",
+  "kokoro-tts": "Kokoro TTS System Requirements: CPU Only, 327MB Model",
   "gpt-sovits": "GPT-SoVITS VRAM Requirements & Offline Voice Cloning (2026)",
   "real-esrgan": "Real-ESRGAN VRAM Requirements & Offline 4x Upscaling (2026)",
   "instantmesh": "InstantMesh VRAM Requirements & Local Image-to-3D Setup",
@@ -71,9 +72,9 @@ const customCtrTitles: Record<string, string> = {
   "cline": "Cline Local LLM Setup & RAM/VRAM Requirements (2026)",
   "openhands": "OpenHands Local PC Setup & RAM Requirements (2026)",
   "faster-whisper": "Faster-Whisper VRAM & CPU Requirements (2026)",
-  "wan2-2": "Wan 2.2 VRAM Requirements: 8GB (5B) to 24GB (14B)",
+  "wan2-2": "Wan 2.2 Size & System Requirements: 18–36GB, 24GB VRAM",
   "comfyui": "ComfyUI System Requirements: Min 4GB VRAM, 8GB RAM (2026)",
-  "ltx-video": "LTX-Video VRAM Requirements: 8GB Min, 12GB Recommended",
+  "ltx-video": "LTX-Video & LTX-2.3 VRAM Requirements: 8GB vs 32GB",
   "anythingllm": "AnythingLLM Hardware & RAM Requirements (CPU/GPU 2026)",
   "librechat": "LibreChat System Requirements & Windows Setup (2026)",
   "koboldcpp": "KoboldCpp Requirements: CPU or 6GB VRAM for 8B Models",
@@ -103,15 +104,16 @@ const vramRange = tool.recommended_vram_gb && tool.recommended_vram_gb > tool.mi
   : `${tool.min_vram_gb}GB+ VRAM`;
 const customCtrDescs: Record<string, string> = {
   "sillytavern": "SillyTavern itself runs on CPU; VRAM goes to the model. An 8B model at Q4 needs about 6GB, a cloud API needs none. Backend setup with KoboldCpp or Ollama.",
-  "wan2-2": "Wan 2.2 5B runs on 8GB VRAM with ComfyUI offloading (slow); 24GB handles 720p. GPU-by-GPU settings plus GGUF and FP8 tips for the 14B models.",
+  "wan2-2": "Wan 2.2 download size per model (about 18 GB for the 5B in ComfyUI, 36 GB for 14B FP8), the official 24GB VRAM minimum, 720P sizes and 16GB tips.",
   "hunyuan3d-2": "Hunyuan3D-2 needs about 6GB VRAM for shape generation and about 16GB for shape plus texture (official figures). Which GPUs fit and offline setup.",
   "comfyui": "ComfyUI runs from 4GB VRAM and 8GB RAM; what fits depends on the model (SD 1.5, SDXL, FLUX, Wan). Specs per GPU and low-VRAM launch flags.",
-  "wan2-1": "Wan 2.1's 1.3B text-to-video model needs about 8.2GB VRAM at 480p; the 14B models need 24GB+ or heavy offloading. Setup and low-VRAM tips.",
+  "wan2-1": "Wan 2.1 1.3B needs 8.19 GB VRAM and a 2.8 GB download; the 14B models are 14–33 GB and need offloading below 24GB. Every model's size and settings.",
   "docling": "Docling runs on CPU, no GPU needed: about 3 s a page on an 8-thread x86 CPU, 1.3 s on an M3 Max, 0.5 s on an L4 GPU. Setup and speed tips.",
-  "kokoro-tts": "Kokoro TTS (82M) runs on CPU with about 4GB RAM, no GPU needed. Offline install, voice options and CPU vs GPU speed.",
+  "kokoro-tts": "Kokoro TTS (82M) needs no GPU: a 327 MB model, 8 languages and 54 voices. Install with pip plus espeak-ng, and how to run it fully offline.",
   "paddleocr": "PaddleOCR runs on CPU with about 4GB RAM; a GPU is optional. Offline install, model download and setup steps.",
   "koboldcpp": "KoboldCpp runs 3B–4B models on CPU (about 3GB RAM); 7B–8B at Q4 run smoothly with about 6GB VRAM. GPU layers, context size and setup.",
-  "ltx-video": "LTX-Video's 2B model runs on about 8GB VRAM at 768×512 with offloading; 12GB+ suits higher resolutions and longer clips. Setup and settings.",
+  "ltx-video": "LTX-Video 0.9.x 2B fits 8–12GB GPUs; LTX-2.3 (22B) is a 29–46 GB download and Lightricks asks for 32GB+ VRAM. Which model fits your card.",
+  "instantmesh": "InstantMesh downloads about 3.2 GB by default (Zero123++ UNet plus the large mesh model). Python, CUDA and xformers versions, commands and output options.",
 };
 const seoDescription = customCtrDescs[tool.slug] ? customCtrDescs[tool.slug] : tool.slug === "perplexica"
   ? "Perplexica setup guide and VRAM benchmarks (2026). Run a private, $0/mo Perplexity Pro alternative with Docker, SearXNG and local Ollama models."
@@ -305,6 +307,30 @@ const workflowProfile = getToolWorkflowProfile({
       </p>
     </section>
 
+
+    {TOOL_DEEP_DIVES[tool.slug] && (
+      <div class="space-y-4">
+        {TOOL_DEEP_DIVES[tool.slug].sections.map((sec) => (
+          <section class="rounded-xl border border-slate-700 bg-slate-900/60 p-4 text-sm space-y-3" id={sec.id}>
+            <h2 class="text-lg font-bold text-white">{sec.h2}</h2>
+            {(sec.paras ?? []).map((t) => <p class="text-slate-300 leading-relaxed">{t}</p>)}
+            {sec.table && (
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                  <thead class="text-slate-400 border-b border-slate-700"><tr>{sec.table.head.map((h) => <th class="py-2 pr-3">{h}</th>)}</tr></thead>
+                  <tbody class="text-slate-200">
+                    {sec.table.rows.map((r) => <tr class="border-b border-slate-800">{r.map((c, i) => i === 0 ? <td class="py-2 pr-3 font-medium">{c}</td> : <td class="py-2 pr-3">{c}</td>)}</tr>)}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {sec.table?.note && <p class="text-xs text-slate-500">{sec.table.note}</p>}
+            {(sec.after ?? []).map((t) => <p class="text-slate-300 leading-relaxed">{t}</p>)}
+          </section>
+        ))}
+        <p class="text-xs text-slate-500">Sources: {TOOL_DEEP_DIVES[tool.slug].sources.map((src, i) => <>{i > 0 && "; "}<a href={src.url} class="text-indigo-400 hover:underline" rel="noopener">{src.name}</a></>)}. Checked 28 December 2026. These are official figures, not our own benchmarks.</p>
+      </div>
+    )}
 
     {tool.slug === "docling" && (
       <section class="rounded-xl border border-slate-700 bg-slate-900/60 p-4 text-sm space-y-3" id="docling-speed">

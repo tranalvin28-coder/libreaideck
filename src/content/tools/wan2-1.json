@@ -21,7 +21,7 @@
   ],
   "official_url": "https://github.com/Wan-Video/Wan2.1",
   "github_repo": "Wan-Video/Wan2.1",
-  "real_test_summary": "Tested the Wan2.1 1.3B parameter checkpoint inside ComfyUI on an 8GB VRAM setup and RTX 3060 12GB. Generated clean 480p watermark-free video clips completely offline with FP8 quantization, avoiding cloud video credit paywalls.",
+  "real_test_summary": "Not benchmarked on our own hardware: figures come from Wan-AI's model card and the ComfyUI repackaged files. Wan-AI states the 1.3B model needs 8.19 GB of VRAM and renders a 5-second 480P clip on an RTX 4090 in about 4 minutes without quantization.",
   "pros": [
     "Wan2.1 1.3B runs locally on consumer 8GB VRAM GPUs with FP8/GGUF memory offloading",
     "Produces coherent text-to-video and image-to-video clips offline with zero watermarks",
@@ -31,7 +31,7 @@
     "14B high-resolution model requires 24GB+ VRAM or heavy quantization",
     "Rendering multi-second clips takes several minutes per generation"
   ],
-  "last_verified": "2026-11-26",
+  "last_verified": "2026-12-28",
   "recommended_vram_gb": 24,
   "vram_note": "8GB is for the 1.3B text-to-video model at 480p (about 8.2GB officially). The 14B models need 24GB+ or heavy offloading.",
   "setup_checklist": [

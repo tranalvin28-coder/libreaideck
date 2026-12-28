@@ -1,7 +1,7 @@
 {
   "name": "InstantMesh",
   "slug": "instantmesh",
-  "tagline": "Feed-forward 3D mesh generation framework creating textured 3D assets from a single image via multi-view diffusion.",
+  "tagline": "Tencent ARC's image-to-3D framework: Zero123++ generates multiple views, then a sparse-view reconstruction model builds a mesh in seconds.",
   "category": "3D",
   "pricing_model": "Open-Source",
   "license": "Apache-2.0",
@@ -21,7 +21,7 @@
   ],
   "official_url": "https://github.com/TencentARC/InstantMesh",
   "github_repo": "TencentARC/InstantMesh",
-  "real_test_summary": "Tested generating multi-view consistent 3D OBJ and GLB assets locally from single reference images. Produces cleaner back-side geometry than single-step reconstruction models.",
+  "real_test_summary": "Not benchmarked on our own hardware: figures come from the TencentARC/InstantMesh repo, its Hugging Face files and the paper, which reports meshes in about 10 seconds on the authors' hardware.",
   "pros": [
     "Multi-view diffusion improves 360-degree geometry consistency",
     "Apache-2.0 open-source license with Gradio web demo and CLI",
@@ -31,8 +31,8 @@
     "Requires 8GB+ VRAM and takes longer per asset than TripoSR",
     "Surface textures may need minor touch-ups for close-up rendering"
   ],
-  "last_verified": "2026-11-26",
-  "vram_note": "InstantMesh starts at 8GB VRAM and 16GB system RAM.",
+  "last_verified": "2026-12-28",
+  "vram_note": "The repo gives no VRAM figure. Our 8GB is a working floor for the default large model; the demo can split across two GPUs to save memory.",
   "setup_checklist": [
     "Confirm 8GB+ VRAM (or Apple Silicon unified memory) and 16GB+ RAM to avoid model layer offloading bottlenecks.",
     "Enable FP8 / NF4 / GGUF quantization or low-VRAM / tiled VAE settings in InstantMesh to generate assets without out-of-memory (OOM) crashes.",
