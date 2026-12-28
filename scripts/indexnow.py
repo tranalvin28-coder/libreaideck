@@ -7,7 +7,7 @@ Usage:
 import json, pathlib, re, subprocess, sys, urllib.request
 
 HOST = "libreaideck.com"
-KEY = "feaf625eaa1c411da29dd49933b8eae5"
+KEY = "d37a2dd161fc4997a4878a34122c731c"
 
 
 def _diff(path):

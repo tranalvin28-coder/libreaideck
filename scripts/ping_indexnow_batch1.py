@@ -4,7 +4,7 @@ import re
 import urllib.request
 
 HOST = "libreaideck.com"
-KEY_FILE = pathlib.Path("public/feaf625eaa1c411da29dd49933b8eae5.txt")
+KEY_FILE = pathlib.Path("public/d37a2dd161fc4997a4878a34122c731c.txt")
 KEY = KEY_FILE.read_text(encoding="utf-8").strip()
 KEY_LOC = f"https://{HOST}/{KEY_FILE.name}"
 
