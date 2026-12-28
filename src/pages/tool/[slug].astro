@@ -421,7 +421,6 @@ const workflowProfile = getToolWorkflowProfile({
 
     {({
       "flux-1-schnell": "Weights: ~6.8 GB (GGUF Q4_K_S) to ~12.7 GB (GGUF Q8_0) or ~23.8 GB (BF16). Add ~3.5–5.5 GB disk for quantized T5-XXL + CLIP-L + VAE (~11–19 GB total).",
-      "wan2-2": "TI2V-5B FP16 (wan2.2_ti2v_5b_fp16.safetensors) is ~10 GB (~17–22 GB total with UMT5-XXL + VAE). A14B MoE dual-expert weights take ~16–20 GB (GGUF Q4_K_M) or ~28–30 GB (FP8).",
       "llama-cpp": "Compiled binary is only ~50–150 MB (CPU/CUDA/Metal). Total disk usage depends on GGUF models (~2.5 GB for 4B Q4_K_M, ~4.9 GB for 8B Q4_K_M, ~9 GB for 14B Q4_K_M).",
       "paddleocr": "Python package & runtime take ~200–400 MB. PP-OCRv4/v5 mobile models are ~15–25 MB per language (~100–200 MB for server models), keeping standalone Windows/Linux installs under 1 GB.",
       "lm-studio": "Desktop installer is ~450–600 MB (~1.2–1.5 GB installed with runtime backends). Reserve 10–50 GB of free SSD space for downloaded GGUF models.",
@@ -431,7 +430,6 @@ const workflowProfile = getToolWorkflowProfile({
         <h2 class="text-sm font-semibold text-white">Download &amp; Disk Size ({tool.name})</h2>
         <p class="text-slate-300">{({
           "flux-1-schnell": "Weights: ~6.8 GB (GGUF Q4_K_S) to ~12.7 GB (GGUF Q8_0) or ~23.8 GB (BF16). Add ~3.5–5.5 GB disk for quantized T5-XXL + CLIP-L + VAE (~11–19 GB total).",
-          "wan2-2": "TI2V-5B FP16 (wan2.2_ti2v_5b_fp16.safetensors) is ~10 GB (~17–22 GB total with UMT5-XXL + VAE). A14B MoE dual-expert weights take ~16–20 GB (GGUF Q4_K_M) or ~28–30 GB (FP8).",
           "llama-cpp": "Compiled binary is only ~50–150 MB (CPU/CUDA/Metal). Total disk usage depends on GGUF models (~2.5 GB for 4B Q4_K_M, ~4.9 GB for 8B Q4_K_M, ~9 GB for 14B Q4_K_M).",
           "paddleocr": "Python package & runtime take ~200–400 MB. PP-OCRv4/v5 mobile models are ~15–25 MB per language (~100–200 MB for server models), keeping standalone Windows/Linux installs under 1 GB.",
           "lm-studio": "Desktop installer is ~450–600 MB (~1.2–1.5 GB installed with runtime backends). Reserve 10–50 GB of free SSD space for downloaded GGUF models.",

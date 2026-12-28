@@ -6,11 +6,13 @@ interface Props {
   description?: string;
   ogType?: 'website' | 'article';
   noindex?: boolean;
+  /** Hide from Google only (meta name="googlebot"); Bing and others may still index the page. */
+  noindexGoogle?: boolean;
 }
 
 const { title,
   description = "Open-source and local AI tools directory reviewed for offline use, hardware specs, and privacy.",
-  ogType = 'website', noindex = false } = Astro.props;
+  ogType = 'website', noindex = false, noindexGoogle = false } = Astro.props;
 
 const siteOrigin = (Astro.site ?? new URL('https://libreaideck.com')).toString().replace(/\/$/, '');
 const canonicalURL = new URL(Astro.url.pathname, siteOrigin).toString();
@@ -91,6 +93,7 @@ const safeDescription = _trimWord(description, 158);
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageURL} />
     {noindex && <meta name="robots" content="noindex, follow" />}
+    {!noindex && noindexGoogle && <meta name="googlebot" content="noindex, follow" />}
   </head>
   <body class="bg-slate-950 text-slate-100 min-h-screen antialiased overflow-x-hidden">
     <header class="border-b border-slate-800/80 bg-slate-950/90 backdrop-blur sticky top-0 z-40">

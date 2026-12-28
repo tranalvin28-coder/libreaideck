@@ -1,8 +1,9 @@
 // Which auto-generated pages may be indexed (Dec 28 2026).
 // After the sitewide drop on 2026-12-20 (GSC impressions 1,034 -> ~15/day, 307 pages still indexed, no manual
 // action), template pages under /vram-requirements/, /gpu/ and /errors/ are indexable only if Google already showed
-// them (GSC 2026-09-20..12-26). Every other page in these groups is "noindex, follow" and left out of the sitemap
-// until it is rewritten by hand (then add its path here). New pipeline pages start noindex by default.
+// them (GSC 2026-09-20..12-26). Every other page in these groups gets <meta name="googlebot" content="noindex, follow">
+// (Google only: Bing still indexes them, since Bing shows some of them) and is left out of the sitemap until it is
+// rewritten by hand (then add its path here). New pipeline pages start Google-noindex by default.
 export const AUTO_INDEX_KEEP = new Set<string>([
   "/errors/",
   "/errors/key-not-found-deepseek41/",
