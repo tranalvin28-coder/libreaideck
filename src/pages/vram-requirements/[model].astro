@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { autoIndexable } from "../../data/indexPolicy";
 import archData from "../../data/archErrors.json";
 import { canHref,
   HARDWARE_LIST,
@@ -21,6 +22,7 @@ interface Props {
 }
 
 const { model } = Astro.props;
+const indexable = autoIndexable(`/vram-requirements/${model.slug}/`);
 const isLLM = model.type === "llm";
 const loadError = (((archData as any).archs ?? []) as any[]).find((a) =>
   (a.models ?? []).some((m: any) => m.slugGuess === model.slug || (model.slug.length > 6 && m.slugGuess.startsWith(model.slug))));
@@ -92,7 +94,7 @@ const related = MODEL_LIST.filter((m) => m.slug !== model.slug && m.type === mod
   .slice(0, 8);
 ---
 
-<BaseLayout title={title} description={description}>
+<BaseLayout title={title} description={description} noindex={!indexable}>
   <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
   <div class="max-w-5xl mx-auto px-4 py-10 text-slate-100">
     <nav class="text-xs text-slate-400 mb-5 flex flex-wrap gap-1.5">

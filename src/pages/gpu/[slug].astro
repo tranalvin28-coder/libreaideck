@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { autoIndexable } from "../../data/indexPolicy";
 import {
   HARDWARE_LIST,
   MODEL_LIST,
@@ -20,6 +21,7 @@ interface Props {
 }
 
 const { hw } = Astro.props;
+const indexable = autoIndexable(`/gpu/${hw.slug}/`);
 
 function hashStr(s: string): number {
   let h = 2166136261;
@@ -188,7 +190,7 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout title={pageTitle} description={pageDesc}>
+<BaseLayout title={pageTitle} description={pageDesc} noindex={!indexable}>
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   <div class="max-w-5xl mx-auto px-4 py-10 space-y-10">
     <nav class="text-xs text-slate-400 flex items-center gap-2" aria-label="Breadcrumb">
