@@ -27,3 +27,4 @@ _backups/
 
 # python
 __pycache__/
+.indexnow-pending.json
